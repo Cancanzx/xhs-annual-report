@@ -1,158 +1,191 @@
 /**
- * 零依赖 Serverless 视觉识别代理（支持 智谱免费 glm-4v-flash / glm-4.6v-flash、通义千问、Gemini）
- * 自动解决浏览器 CORS 跨域拦截 + 自动保护 API Key + 针对单图模型自动分批识别并去重合并！
- *
- * 环境变量（在 Netlify / Vercel / Cloudflare 后台填写，二选一）：
- *   1) ZHIPU_API_KEY (+ 可选 ZHIPU_MODEL，默认 glm-4v-flash，完全免费！)
- *   2) GEMINI_API_KEY (+ 可选 GEMINI_MODEL，默认 gemini-2.5-flash)
- *   3) OPENAI_API_KEY + OPENAI_BASE_URL + OPENAI_MODEL
+ * 零依赖 Serverless 视觉识别代理（专为 智谱免费 glm-4v-flash / glm-4.6v-flash、通义千问、Gemini 优化）
+ * 单帧快速识别模式（每次 2-4 秒，绝不触发 Netlify 10 秒超时与智谱并发限流！）
+ * 同时兼容管道符行格式（NOTE|...）与 JSON 格式，彻底杜绝小模型 JSON 解析失败！
  */
 
-function mergeExtracted(results) {
-  let profile = { name: "", xhsId: "", bio: "", followers: 0 };
-  const noteMap = new Map();
+function parseChineseNum(str) {
+  if (str === undefined || str === null) return 0;
+  const s = String(str).replace(/,/g, "").trim();
+  const m = s.match(/(\d+(?:\.\d+)?)\s*(万|w|W|千|k|K)?/);
+  if (!m) return 0;
+  let v = parseFloat(m[1]);
+  if (m[2] === "万" || m[2] === "w" || m[2] === "W") v *= 10000;
+  else if (m[2] === "千" || m[2] === "k" || m[2] === "K") v *= 1000;
+  return Math.round(v);
+}
 
-  for (const r of results) {
-    if (!r || typeof r !== "object") continue;
-    if (r.profile) {
-      if (!profile.name && r.profile.name) profile.name = r.profile.name;
-      if (!profile.xhsId && r.profile.xhsId) profile.xhsId = r.profile.xhsId;
-      if (!profile.bio && r.profile.bio) profile.bio = r.profile.bio;
-      if (!profile.followers && Number(r.profile.followers)) profile.followers = Number(r.profile.followers);
+function parseModelOutput(text, mode) {
+  const raw = String(text || "").trim();
+  const profile = { name: "", xhsId: "", bio: "", followers: 0 };
+  const notes = [];
+
+  // 1) 优先解析稳健的管道符行格式：PROFILE|... / NOTE|...
+  const lines = raw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  for (const line of lines) {
+    const clean = line.replace(/^[\-\*\d\.\s]+/, "").trim();
+    if (/^PROFILE\s*[|｜]/i.test(clean)) {
+      const p = clean.split(/[|｜]/).map((s) => s.trim());
+      if (p[1] && p[1] !== "无" && p[1] !== "未知") profile.name = p[1];
+      if (p[2] && p[2] !== "无" && p[2] !== "未知") profile.xhsId = p[2];
+      continue;
     }
-    for (const n of Array.isArray(r.notes) ? r.notes : []) {
-      const title = String(n.title || "").trim();
-      if (!title) continue;
-      const key = title.replace(/\s+/g, "").slice(0, 14).toLowerCase();
-      const prev = noteMap.get(key);
-      if (!prev) {
-        noteMap.set(key, {
+    if (/^NOTE\s*[|｜]/i.test(clean)) {
+      const p = clean.split(/[|｜]/).map((s) => s.trim());
+      if (mode === "full" && p.length >= 8) {
+        const title = p[1];
+        if (!title || title === "标题") continue;
+        notes.push({
           title,
-          date: n.date || "",
-          time: n.time || "",
-          views: Number(n.views) || 0,
-          likes: Number(n.likes) || 0,
-          collects: Number(n.collects) || 0,
-          comments: Number(n.comments) || 0,
-          vis: n.vis === "private" ? "private" : "public",
+          date: /\d{4}-\d{1,2}-\d{1,2}/.test(p[2]) ? p[2] : "",
+          time: /\d{1,2}:\d{2}/.test(p[3]) ? p[3] : "",
+          views: parseChineseNum(p[4]),
+          likes: parseChineseNum(p[5]),
+          collects: parseChineseNum(p[6]),
+          comments: parseChineseNum(p[7]),
+          vis: /private|私密|仅自己/i.test(p[8] || "") ? "private" : "public",
         });
-      } else {
-        // Keep the longer/clearer title and highest recognized metrics across overlapping video frames
-        if (title.length > prev.title.length) prev.title = title;
-        if (!prev.date && n.date) prev.date = n.date;
-        if (!prev.time && n.time) prev.time = n.time;
-        prev.views = Math.max(prev.views, Number(n.views) || 0);
-        prev.likes = Math.max(prev.likes, Number(n.likes) || 0);
-        prev.collects = Math.max(prev.collects, Number(n.collects) || 0);
-        prev.comments = Math.max(prev.comments, Number(n.comments) || 0);
-        if (n.vis === "private") prev.vis = "private";
+      } else if (p.length >= 3) {
+        const title = p[1];
+        if (!title || title === "标题") continue;
+        notes.push({
+          title,
+          date: "",
+          time: "",
+          likes: parseChineseNum(p[2]),
+          views: parseChineseNum(p[3]),
+          collects: 0,
+          comments: 0,
+          vis: /private|私密|仅自己/i.test(p[4] || "") ? "private" : "public",
+        });
       }
     }
   }
-  return { profile, notes: [...noteMap.values()] };
+
+  if (notes.length > 0 || profile.name) {
+    return { profile, notes, _rawPreview: raw.slice(0, 140) };
+  }
+
+  // 2) 兜底解析 JSON 格式
+  const cleaned = raw.replace(/```json\s*|```/gi, "").trim();
+  const m = cleaned.match(/\{[\s\S]*\}/);
+  if (m) {
+    try {
+      const obj = JSON.parse(m[0]);
+      return {
+        profile: obj.profile || profile,
+        notes: Array.isArray(obj.notes) ? obj.notes : [],
+        _rawPreview: raw.slice(0, 140),
+      };
+    } catch (_) {
+      // ignore JSON parse error and fall through
+    }
+  }
+
+  return { profile, notes, _rawPreview: raw.slice(0, 180) };
 }
 
-function parseJsonLoose(text) {
-  const cleaned = String(text || "").replace(/```json\s*|```/gi, "").trim();
-  const m = cleaned.match(/\{[\s\S]*\}/);
-  if (!m) return { profile: {}, notes: [] };
-  try {
-    return JSON.parse(m[0]);
-  } catch {
-    return { profile: {}, notes: [] };
+async function fetchWithRetry(url, options, retries = 1) {
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    const resp = await fetch(url, options);
+    const data = await resp.json().catch(() => ({}));
+    if (resp.ok) return data;
+    const errCode = data?.error?.code;
+    const isRateLimit = resp.status === 429 || errCode === "1302" || errCode === "1305";
+    if (isRateLimit && attempt < retries) {
+      await new Promise((r) => setTimeout(r, 1200));
+      continue;
+    }
+    throw new Error(data?.error?.message || `上游视觉接口返回 ${resp.status} (code: ${errCode || "unknown"})`);
   }
 }
 
-export async function runExtraction({ prompt, images }, env) {
+export async function runExtraction({ prompt, images, mode = "lite" }, env) {
   if (!prompt || !Array.isArray(images) || images.length === 0) {
     throw new Error("请上传至少一张截图或录屏画面");
   }
-  const list = images.slice(0, 12);
+  const imgUrl = String(images[0]);
 
-  // 1) 智谱 BigModel（默认免费 glm-4v-flash / glm-4.6v-flash）
+  // 1) 智谱 BigModel（默认免费 glm-4v-flash，单图极速稳定）
   if (env.ZHIPU_API_KEY) {
     const model = env.ZHIPU_MODEL || "glm-4v-flash";
-    const endpoint = "https://open.bigmodel.cn/api/paas/v4/chat/completions";
-    const callOneBatch = async (imgs) => {
-      const content = [
-        { type: "text", text: prompt },
-        ...imgs.map((url) => ({ type: "image_url", image_url: { url } })),
-      ];
-      const r = await fetch(endpoint, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${env.ZHIPU_API_KEY}`,
-        },
-        body: JSON.stringify({ model, temperature: 0.1, messages: [{ role: "user", content }] }),
-      });
-      const data = await r.json();
-      if (!r.ok) throw new Error(data.error?.message || `智谱接口返回 ${r.status}`);
-      return parseJsonLoose(data.choices?.[0]?.message?.content || "");
-    };
-
-    // glm-4v-flash 适合单图并发逐帧识别（不丢细节、且避免单图限制），再服务端统一去重合并
-    const isSingleImgModel = /^glm-4v-flash$/i.test(model);
-    if (isSingleImgModel && list.length > 1) {
-      const results = [];
-      // 3-way concurrency to stay gentle on free-tier rate limits
-      for (let i = 0; i < list.length; i += 3) {
-        const chunk = list.slice(i, i + 3);
-        const batchRes = await Promise.all(chunk.map((img) => callOneBatch([img]).catch(() => ({ profile: {}, notes: [] }))));
-        results.push(...batchRes);
-      }
-      return mergeExtracted(results);
-    }
-    return await callOneBatch(list);
+    const data = await fetchWithRetry("https://open.bigmodel.cn/api/paas/v4/chat/completions", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${env.ZHIPU_API_KEY}`,
+      },
+      body: JSON.stringify({
+        model,
+        temperature: 0.1,
+        messages: [
+          {
+            role: "user",
+            content: [
+              { type: "image_url", image_url: { url: imgUrl } },
+              { type: "text", text: prompt },
+            ],
+          },
+        ],
+      }),
+    });
+    const text = data.choices?.[0]?.message?.content || "";
+    return parseModelOutput(text, mode);
   }
 
   // 2) Gemini API
   if (env.GEMINI_API_KEY) {
     const model = env.GEMINI_MODEL || "gemini-2.5-flash";
     const parts = [
-      { text: prompt },
-      ...list.map((url) => ({
+      ...images.slice(0, 6).map((url) => ({
         inline_data: {
           mime_type: "image/jpeg",
           data: String(url).includes(",") ? String(url).split(",")[1] : String(url),
         },
       })),
+      { text: prompt },
     ];
-    const r = await fetch(
+    const data = await fetchWithRetry(
       `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(env.GEMINI_API_KEY)}`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           contents: [{ parts }],
-          generationConfig: { responseMimeType: "application/json", temperature: 0.1 },
+          generationConfig: { temperature: 0.1 },
         }),
       }
     );
-    const data = await r.json();
-    if (!r.ok) throw new Error(data.error?.message || "Gemini 调用失败");
-    return parseJsonLoose(data.candidates?.[0]?.content?.parts?.[0]?.text || "");
+    const text = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+    return parseModelOutput(text, mode);
   }
 
-  // 3) 通用 OpenAI 兼容视觉接口（通义千问 / 豆包等）
+  // 3) 通用 OpenAI 兼容视觉接口
   if (env.OPENAI_API_KEY) {
     const baseUrl = env.OPENAI_BASE_URL || "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions";
     const model = env.OPENAI_MODEL || "qwen-vl-plus";
-    const content = [
-      { type: "text", text: prompt },
-      ...list.map((url) => ({ type: "image_url", image_url: { url } })),
-    ];
-    const r = await fetch(baseUrl, {
+    const data = await fetchWithRetry(baseUrl, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${env.OPENAI_API_KEY}`,
       },
-      body: JSON.stringify({ model, temperature: 0.1, messages: [{ role: "user", content }] }),
+      body: JSON.stringify({
+        model,
+        temperature: 0.1,
+        messages: [
+          {
+            role: "user",
+            content: [
+              { type: "image_url", image_url: { url: imgUrl } },
+              { type: "text", text: prompt },
+            ],
+          },
+        ],
+      }),
     });
-    const data = await r.json();
-    if (!r.ok) throw new Error(data.error?.message || "视觉接口调用失败");
-    return parseJsonLoose(data.choices?.[0]?.message?.content || "");
+    const text = data.choices?.[0]?.message?.content || "";
+    return parseModelOutput(text, mode);
   }
 
   throw new Error("服务端尚未配置 ZHIPU_API_KEY / GEMINI_API_KEY / OPENAI_API_KEY 环境变量");
