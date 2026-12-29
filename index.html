@@ -771,17 +771,17 @@
         const img = new Image();
         img.onload = () => {
           URL.revokeObjectURL(url);
-          const maxW = 1280;
+          const maxW = 1024;
           const scale = Math.min(1, maxW / img.width);
           const w = Math.round(img.width * scale);
           const h = Math.round(img.height * scale);
-          const tileH = 1920;
+          const tileH = 1600;
           const out = [];
           if (h <= tileH * 1.2) {
             const c = document.createElement("canvas");
             c.width = w; c.height = h;
             c.getContext("2d").drawImage(img, 0, 0, w, h);
-            out.push({ dataUrl: c.toDataURL("image/jpeg", 0.84), label: file.name });
+            out.push({ dataUrl: c.toDataURL("image/jpeg", 0.75), label: file.name });
           } else {
             const step = Math.round(tileH * 0.85);
             for (let y = 0; y < h; y += step) {
@@ -790,8 +790,8 @@
               const c = document.createElement("canvas");
               c.width = w; c.height = sliceH;
               c.getContext("2d").drawImage(img, 0, y / scale, img.width, sliceH / scale, 0, 0, w, sliceH);
-              out.push({ dataUrl: c.toDataURL("image/jpeg", 0.84), label: `${file.name} #${out.length + 1}` });
-              if (y + sliceH >= h || out.length >= 16) break;
+              out.push({ dataUrl: c.toDataURL("image/jpeg", 0.75), label: `${file.name} #${out.length + 1}` });
+              if (y + sliceH >= h || out.length >= 10) break;
             }
           }
           resolve(out);
@@ -814,15 +814,15 @@
         video.onloadedmetadata = async () => {
           const dur = video.duration || 0;
           if (!dur || !isFinite(dur)) { URL.revokeObjectURL(url); reject(new Error("无法读取视频时长")); return; }
-          const maxFrames = 14;
+          const maxFrames = 10;
           const step = Math.max(0.8, dur / maxFrames);
           const times = [];
           for (let t = 0.2; t < dur; t += step) {
             times.push(Math.min(dur - 0.05, t));
             if (times.length >= maxFrames) break;
           }
-          const maxW = 1080;
-          const scale = Math.min(1, maxW / (video.videoWidth || 1080));
+          const maxW = 840;
+          const scale = Math.min(1, maxW / (video.videoWidth || 840));
           const cw = Math.round((video.videoWidth || 720) * scale);
           const ch = Math.round((video.videoHeight || 1280) * scale);
           const c = document.createElement("canvas");
@@ -837,7 +837,7 @@
               video.currentTime = times[i];
             });
             ctx.drawImage(video, 0, 0, cw, ch);
-            frames.push({ dataUrl: c.toDataURL("image/jpeg", 0.8), label: `录屏 ${times[i].toFixed(1)}s` });
+            frames.push({ dataUrl: c.toDataURL("image/jpeg", 0.72), label: `录屏 ${times[i].toFixed(1)}s` });
           }
           URL.revokeObjectURL(url);
           resolve(frames);
@@ -858,7 +858,7 @@
             preparedFrames.push(...imf);
           }
         }
-        if (preparedFrames.length > 20) preparedFrames = preparedFrames.slice(0, 20);
+        if (preparedFrames.length > 12) preparedFrames = preparedFrames.slice(0, 12);
         renderThumbs();
         setProgress(null, `✅ 已准备 ${preparedFrames.length} 张画面，点击下方红色按钮开始识别`, "var(--matcha)");
       } catch (err) {
