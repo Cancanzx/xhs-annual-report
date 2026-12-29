@@ -514,6 +514,40 @@
     .skin-dot.active { border-color: var(--ink); }
     .skin-dot i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
 
+    .patience-banner {
+      margin-top: 8px;
+      padding: 9px 11px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #FFF7EC, #FFF0F3);
+      border: 1px solid #F6D5BE;
+      color: #8E471E;
+      font-size: 11.5px;
+      line-height: 1.5;
+      font-weight: 700;
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+    }
+    .patience-banner.hidden { display: none; }
+    .mbti-box {
+      background: rgba(0, 0, 0, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 13px;
+      padding: 9px 11px;
+    }
+    .mbti-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .mbti-code {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: #fff; color: var(--ink);
+      font-weight: 900; font-size: 12.5px; letter-spacing: 0.06em;
+      padding: 2.5px 9px; border-radius: 999px;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.14);
+    }
+    .mbti-name { font-size: 12.5px; font-weight: 800; color: #fff; }
+    .mbti-desc { font-size: 10.8px; opacity: 0.92; line-height: 1.45; margin-top: 5px; }
+    .mbti-axes { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+    .mbti-axis { font-size: 9.5px; font-weight: 700; background: rgba(255, 255, 255, 0.18); padding: 2px 7px; border-radius: 999px; }
+
     .sheet-mask { position: absolute; inset: 0; z-index: 80; background: rgba(24, 18, 16, 0.56); backdrop-filter: blur(5px); display: none; align-items: flex-end; }
     .sheet-mask.open { display: flex; }
     .sheet { width: 100%; max-height: 86%; background: var(--cream); border-radius: 26px 26px 0 0; padding: 14px 16px 22px; display: flex; flex-direction: column; gap: 10px; }
@@ -605,6 +639,7 @@
 
           <button class="cta-btn" id="analyzeBtn" style="margin-top:10px;" disabled>✨ 开始识别并生成年度报告</button>
           <div class="prog-track" id="progTrack"><div class="prog-fill" id="progFill"></div></div>
+          <div class="patience-banner hidden" id="patienceBanner"></div>
           <div class="status-bar" id="hubStatus"></div>
         </div>
 
@@ -865,10 +900,10 @@
           const isFullPc = selectedMode === "full";
           const probeCount = Math.min(180, Math.max(16, Math.ceil(dur / 0.35)));
           const step = dur / probeCount;
-          const maxKeep = 60;
-          const maxW = isFullPc ? 1440 : 960;
-          const jpegQ = isFullPc ? 0.85 : 0.80;
-          const changeThreshold = isFullPc ? 0.065 : 0.40;
+          const maxKeep = 48;
+          const maxW = isFullPc ? 1440 : 840;
+          const jpegQ = isFullPc ? 0.84 : 0.72;
+          const changeThreshold = isFullPc ? 0.068 : 0.46;
 
           const vw = video.videoWidth || (isFullPc ? 1440 : 720);
           const vh = video.videoHeight || (isFullPc ? 900 : 1280);
@@ -969,7 +1004,8 @@ NOTE|完整笔记标题|点赞数|浏览数|public或private
 4. 只输出 PROFILE 和 NOTE 开头的行，不要任何多余解释或序号。`;
       }
       return `这是【电脑版小红书创作服务平台-笔记管理】的截图，页面是左右两列白色卡片（每屏约6到8篇笔记）。
-每张卡片右侧从上到下固定为：
+⚠️ 务必忽略页面最左侧的导航栏菜单（如：首页、笔记管理、Builder hub、Red Skill、小工具、数据看板、账号概览、内容分析、粉丝数据、活动中心、笔记灵感、创作学院、创作百科、收起侧边栏），绝对不要把侧边栏文字当成笔记标题！
+只提取中间与右侧白色卡片里的笔记，每张卡片右侧从上到下固定为：
 - 第1行：笔记标题（如果标题里有竖线｜请替换为空格，不要影响分列）
 - 第2行：发布时间（格式如 2026-10-29 19:32）
 - 第3行：从左到右固定 5 个图标与数字，依次是：第1个小眼睛(浏览)、第2个气泡(评论)、第3个爱心(点赞)、第4个五角星(收藏)、第5个箭头(转发，忽略)。
@@ -982,6 +1018,12 @@ NOTE|完整标题|发布时间YYYY-MM-DD HH:mm|小眼睛浏览数|气泡评论�
 2. 数字写纯整数（1.2万写12000，看不到写0）；
 3. 带“仅自己可见”或锁标写 private，否则写 public；
 4. 只输出 PROFILE 和 NOTE 开头的行，不要多余解释。`;
+    }
+
+    function isCreatorUiNoise(title) {
+      const t = String(title || "").trim();
+      if (!t || t.length < 2) return true;
+      return /^(?:完整标题|完整笔记标题|标题|首页|笔记管理|builder\s*hub|red\s*skill|小工具|数据看板|账号概览|内容分析|粉丝数据|活动中心|笔记灵感|创作学院|创作百科|收起侧边栏|发布笔记|创作服务平台|小红书创作服务平台|全部\s*\d*|已发布|审核中|未通过|搜索已发布的笔记)$/i.test(t);
     }
 
     function normTitleForDedupe(t) {
@@ -1020,15 +1062,16 @@ NOTE|完整标题|发布时间YYYY-MM-DD HH:mm|小眼睛浏览数|气泡评论�
         }
         for (const n of Array.isArray(r.notes) ? r.notes : []) {
           const title = String(n.title || "").trim();
+          if (isCreatorUiNoise(title)) continue;
           const norm = normTitleForDedupe(title);
           if (!norm || norm.length < 2) continue;
 
           const digits = norm.replace(/[^0-9]/g, "");
-          const dateKey = (n.date || "") + (n.time || "");
+          const dateKey = (n.date && n.time) ? `${n.date} ${n.time}` : "";
           const existing = items.find(it => {
             if (it._norm === norm) return true;
-            // Exact same publish timestamp on PC Creator Center = definitely same note!
-            if (dateKey && it._dateKey && dateKey === it._dateKey && bigramDice(it._norm, norm) >= 0.4) return true;
+            // Exact same publish minute (YYYY-MM-DD HH:mm) on PC Creator Center = same note!
+            if (dateKey.length >= 15 && it._dateKey === dateKey) return true;
             // Protect series titles like Part 1 vs Part 2 / Day 1 vs Day 2 when digits differ
             if (it._digits !== digits) return false;
             const shorter = Math.min(it._norm.length, norm.length);
@@ -1122,44 +1165,53 @@ NOTE|完整标题|发布时间YYYY-MM-DD HH:mm|小眼睛浏览数|气泡评论�
 
       if (cfg.provider === "proxy") {
         const endpoint = cfg.endpoint || "/api/extract";
-        const results = [];
+        const results = new Array(frames.length).fill(null);
         let lastErr = "";
         let lastRaw = "";
         let failedFrames = 0;
+        let doneCount = 0;
+        let cursor = 0;
+        const CONCURRENCY = Math.min(3, frames.length);
 
-        for (let i = 0; i < frames.length; i++) {
-          const curMerged = mergeExtractedFrames(results);
-          const pct = Math.round(10 + ((i + 1) / frames.length) * 86);
-          setProgress(pct, `🤖 正在识别第 ${i + 1} / ${frames.length} 张（已累计识别 ${curMerged.notes.length} 篇）...`);
-          let ok = false;
-          for (let attempt = 0; attempt < 2; attempt++) {
-            try {
-              const resp = await fetch(endpoint, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ mode, year: targetYear, prompt, images: [frames[i].dataUrl] })
-              });
-              const data = await resp.json().catch(() => ({}));
-              if (!resp.ok) {
-                lastErr = data.error || `代理接口返回 ${resp.status}`;
-                if (attempt === 0) { await new Promise(r => setTimeout(r, 1400)); continue; }
+        const worker = async () => {
+          while (true) {
+            const idx = cursor++;
+            if (idx >= frames.length) break;
+            let ok = false;
+            for (let attempt = 0; attempt < 3; attempt++) {
+              try {
+                const resp = await fetch(endpoint, {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ mode, year: targetYear, prompt, images: [frames[idx].dataUrl] })
+                });
+                const data = await resp.json().catch(() => ({}));
+                if (!resp.ok) {
+                  lastErr = data.error || `代理接口返回 ${resp.status}`;
+                  if (attempt < 2) { await new Promise(r => setTimeout(r, 1500 * (attempt + 1))); continue; }
+                  break;
+                }
+                if (data._rawPreview) lastRaw = data._rawPreview;
+                results[idx] = data;
+                ok = true;
                 break;
+              } catch (e) {
+                lastErr = e.message;
+                if (attempt < 2) await new Promise(r => setTimeout(r, 1300 * (attempt + 1)));
               }
-              if (data._rawPreview) lastRaw = data._rawPreview;
-              results.push(data);
-              ok = true;
-              break;
-            } catch (e) {
-              lastErr = e.message;
-              if (attempt === 0) await new Promise(r => setTimeout(r, 1200));
             }
+            if (!ok) failedFrames++;
+            doneCount++;
+            const curMerged = mergeExtractedFrames(results.filter(Boolean));
+            const pct = Math.round(10 + (doneCount / frames.length) * 86);
+            setProgress(pct, `🤖 并行识别中 ${doneCount} / ${frames.length} 张（已累计识别 ${curMerged.notes.length} 篇）...`);
           }
-          if (!ok) failedFrames++;
-          // Gentle 220ms spacing so free tier rate limits don't drop frames
-          if (i + 1 < frames.length) await new Promise(r => setTimeout(r, 220));
-        }
+        };
 
-        const merged = mergeExtractedFrames(results);
+        setProgress(12, `🤖 正在开启 ${CONCURRENCY} 线程并行识别 ${frames.length} 张画面...`);
+        await Promise.all(Array.from({ length: CONCURRENCY }, () => worker()));
+
+        const merged = mergeExtractedFrames(results.filter(Boolean));
         if (!merged.notes.length) {
           throw new Error(lastErr ? `识别出错：${lastErr}` : `未从画面提取到笔记（模型返回片段：${lastRaw || "空"}）`);
         }
@@ -1208,10 +1260,20 @@ NOTE|完整标题|发布时间YYYY-MM-DD HH:mm|小眼睛浏览数|气泡评论�
     document.getElementById("analyzeBtn").onclick = async () => {
       if (!preparedFrames.length) return;
       const btn = document.getElementById("analyzeBtn");
+      const banner = document.getElementById("patienceBanner");
       btn.disabled = true;
+      const startedAt = Date.now();
+      const updateBanner = () => {
+        const sec = Math.floor((Date.now() - startedAt) / 1000);
+        const minStr = sec >= 60 ? `${Math.floor(sec / 60)}分${sec % 60}秒` : `${sec}秒`;
+        banner.innerHTML = `<span style="font-size:15px;line-height:1.2;">⏳</span><div><strong>温馨提示：笔记数量较多，识别时间可能会比较长，请耐心等待～</strong><div style="font-size:10.5px;font-weight:500;opacity:0.86;margin-top:2px;">已开启 3 线程加速逐屏精读（共 ${preparedFrames.length} 张画面 · 已用时 ${minStr}），识别期间请保持页面在前台不要关闭。</div></div>`;
+      };
+      banner.classList.remove("hidden");
+      updateBanner();
+      const timerId = setInterval(updateBanner, 1000);
       try {
         const yr = Number(document.getElementById("yearSelect").value);
-        setProgress(70, `🤖 正在用多模态视觉模型识别 ${preparedFrames.length} 张画面（${selectedMode === "lite" ? "精简版" : "完整版"}）...`);
+        setProgress(12, `🤖 正在用多模态视觉模型并行识别 ${preparedFrames.length} 张画面（${selectedMode === "lite" ? "精简版" : "完整版"}）...`);
         const extracted = await callVisionApi(preparedFrames, selectedMode, yr);
         const userNick = document.getElementById("nickInput").value.trim();
         const bundle = {
@@ -1233,6 +1295,8 @@ NOTE|完整标题|发布时间YYYY-MM-DD HH:mm|小眼睛浏览数|气泡评论�
       } catch (err) {
         setProgress(null, "❌ " + err.message, "var(--xhs)");
       } finally {
+        clearInterval(timerId);
+        banner.classList.add("hidden");
         btn.disabled = preparedFrames.length === 0;
       }
     };
@@ -1382,7 +1446,7 @@ NOTE|完整标题|发布时间YYYY-MM-DD HH:mm|小眼睛浏览数|气泡评论�
         return [list.length, list.reduce((s, n) => s + n.likes, 0), list[0] ? list[0].title : ""];
       });
 
-      return {
+      const result = {
         v: 1,
         mode,
         allowPrivate,
@@ -1407,6 +1471,88 @@ NOTE|完整标题|发布时间YYYY-MM-DD HH:mm|小眼睛浏览数|气泡评论�
         kw: extractKeywords(effectiveNotes),
         q: qArr,
         _fullNotes: effectiveNotes
+      };
+      result.mbti = computeCreatorMBTI(result);
+      return result;
+    }
+
+    const MBTI_PROFILES = {
+      ESFJ: { name: "宝藏热心安利官", em: "🌟", desc: "吃到好东西、发现宝藏店第一反应就是分享给大家，堪称全网最暖心的种草课代表！" },
+      ESFP: { name: "人间烟火表演家", em: "🎉", desc: "哪里有热气腾腾的快乐哪里就有你，用镜头和热情把普通日常过成高光现场！" },
+      ENFP: { name: "快乐种草小太阳", em: "☀️", desc: "好奇心与分享欲永远满格，每篇笔记都像拉着全网朋友一起奔赴下一场惊喜！" },
+      ENFJ: { name: "温暖氛围感主理人", em: "💛", desc: "既懂烟火日常又有细腻共鸣，你的表达自带感染力，总能把善意和好品味传给他人！" },
+      ESTJ: { name: "硬核攻略统筹官", em: "📋", desc: "节奏稳、信息密、条理清，发笔记像在做高质量项目，跟着你的清单走绝不踩雷！" },
+      ESTP: { name: "现世冲浪体验派", em: "⚡", desc: "行动力拉满的潮流先锋，新品新店永远抢先打卡，主打一个真实爽快不废话！" },
+      ENTJ: { name: "爆款节奏操盘手", em: "👑", desc: "内容定位清晰、更新稳定有章法，天生自带高产与破圈气场，是妥妥的流量指挥官！" },
+      ENTP: { name: "脑洞话题制造机", em: "💡", desc: "视角犀利又好玩，总能从日常里挖出别人没想到的切入点，评论区永远聊得火热！" },
+      ISFJ: { name: "温柔生活守望者", em: "🍵", desc: "细水长流地记录每一份踏实的小确幸，不喧哗却极具陪伴感，越翻你的主页越治愈！" },
+      ISFP: { name: "慢生活美学收藏家", em: "🎨", desc: "对风味、色彩与瞬间格外敏感，按自己的步调捕捉美好，每篇笔记都是一帧生活画报！" },
+      INFP: { name: "浪漫情绪日记家", em: "🌙", desc: "字里行间藏着柔软细腻的内心世界，发笔记是写给时光的情书，懂你的人一眼沦陷！" },
+      INFJ: { name: "深度灵魂观察者", em: "🔮", desc: "看似安静却很有主见，作品兼顾温度与洞察，总能在不经意间精准戳中读者心坎！" },
+      ISTJ: { name: "严谨实用测评官", em: "🧭", desc: "实打实体验、老老实实记录，不搞虚头巴脑的滤镜，大家收藏你的笔记就是因为够靠谱！" },
+      ISTP: { name: "冷静极客实测派", em: "🛠️", desc: "话不多但每句都在点子上，靠真实体验和硬核细节说话，自带松弛酷感的高效创作者！" },
+      INTJ: { name: "清醒质感策展人", em: "♟️", desc: "审美在线、逻辑自洽，不随大流迎合热闹，把主页经营成了极具个人风格的精品展馆！" },
+      INTP: { name: "奇思妙想研究员", em: "🔭", desc: "对世界保持独立好奇，想到什么好玩的就顺手记一笔，藏着许多让人眼前一亮的冷门宝藏！" }
+    };
+
+    function computeCreatorMBTI(d) {
+      if (d && d.mbti && d.mbti.code && MBTI_PROFILES[d.mbti.code]) return d.mbti;
+      const k = d.k || { t: 0, lk: 0, cl: 0, cm: 0, stk: 0, days: 0 };
+      const h = d.h || Array(24).fill(0);
+      const m = d.m || Array.from({ length: 12 }, () => [0, 0]);
+      const titles = (d._fullNotes && d._fullNotes.length)
+        ? d._fullNotes.map(n => n.title || "")
+        : (d.top || []).map(r => r[0] || "");
+      const corpus = titles.join(" ") + " " + (d.kw || []).map(x => x[0]).join(" ");
+      const total = Math.max(1, titles.length);
+      const countHit = (re) => (corpus.match(re) || []).length;
+
+      // 1. E vs I (Extraverted Sharing vs Introverted Curation)
+      const exclamRatio = countHit(/[!！~～]|冲|集合|推荐|安利|大家|宝子|姐妹|朋友|同学|聚|一起|打卡/g) / total;
+      const cmRatio = k.cm / Math.max(1, k.lk);
+      let eScore = 44 + Math.min(24, k.t * 0.28) + Math.min(18, exclamRatio * 14) + Math.min(14, cmRatio * 36);
+      if (k.t < 15) eScore -= 12;
+      eScore = Math.max(18, Math.min(88, Math.round(eScore)));
+      const E = eScore >= 50;
+
+      // 2. S vs N (Grounded Sensory/Food/Daily vs Abstract/Creative/Ideas)
+      const sHits = countHit(/吃|饭|面|肉|菜|锅|食堂|探店|美味|好吃|甜品|咖啡|茶|面包|店|穿|买|日常|超市|校园|学校|交大|广州|上海|攻略|测评|外卖|零食|早餐|午餐|晚餐|早茶/g);
+      const nHits = countHit(/思考|灵感|书|电影|摄影|随笔|情绪|宇宙|浪漫|治愈|艺术|设计|代码|AI|学习|哲学|成长|梦|诗|音乐|展览|画|观点|复盘/g);
+      let sScore = 52 + Math.min(34, (sHits / total) * 18) - Math.min(34, (nHits / total) * 26);
+      sScore = Math.max(16, Math.min(89, Math.round(sScore)));
+      const S = sScore >= 50;
+
+      // 3. F vs T (Emotional Resonance vs Analytical Utility)
+      const fHits = countHit(/好吃|豪吃|绝了|香|喜欢|爱|幸福|开心|治愈|温柔|可爱|迷糊|哭|感动|快乐|超绝|宝藏|😋|😍|🥰|❤️|😭|✨|🔥/g);
+      const tHits = countHit(/攻略|清单|榜单|合集|测评|对比|干货|教程|避雷|性价比|盘点|实测|方法|总结|复盘|附|测评|排名|教程|价格|参数/g);
+      const clRatio = k.cl / Math.max(1, k.lk);
+      let fScore = 53 + Math.min(28, (fHits / total) * 18) - Math.min(26, (tHits / total) * 24) - (clRatio > 0.55 ? 10 : 0);
+      fScore = Math.max(18, Math.min(88, Math.round(fScore)));
+      const F = fScore >= 50;
+
+      // 4. J vs P (Structured Rhythm vs Spontaneous Flow)
+      const activeMonths = m.filter(x => x[0] > 0).length;
+      const mealShare = (h[11] + h[12] + h[17] + h[18]) / Math.max(1, k.t);
+      const lateShare = (h[23] + h[0] + h[1] + h[2] + h[3]) / Math.max(1, k.t);
+      const structuredTitles = titles.filter(t => /[｜|【】\[\]()]|第\d|Part|合集|系列/i.test(t)).length / total;
+      let jScore = 44 + Math.min(20, structuredTitles * 32) + (d.hasDates ? Math.min(16, activeMonths * 1.6) : 4) + (d.hasTimes ? Math.min(18, mealShare * 28) - Math.min(16, lateShare * 35) : 0) + Math.min(8, (k.stk || 0) * 1.5);
+      jScore = Math.max(18, Math.min(88, Math.round(jScore)));
+      const J = jScore >= 50;
+
+      const code = `${E ? "E" : "I"}${S ? "S" : "N"}${F ? "F" : "T"}${J ? "J" : "P"}`;
+      const prof = MBTI_PROFILES[code] || MBTI_PROFILES.ESFJ;
+      const pct = (isFirst, score) => Math.max(52, isFirst ? score : 100 - score);
+      return {
+        code,
+        name: prof.name,
+        em: prof.em,
+        desc: prof.desc,
+        axes: [
+          `${E ? "E 外向分享" : "I 内向沉淀"} ${pct(E, eScore)}%`,
+          `${S ? "S 烟火实感" : "N 灵感脑洞"} ${pct(S, sScore)}%`,
+          `${F ? "F 感性共鸣" : "T 理性攻略"} ${pct(F, fScore)}%`,
+          `${J ? "J 规律打卡" : "P 随性即兴"} ${pct(J, jScore)}%`
+        ]
       };
     }
 
@@ -1488,6 +1634,7 @@ NOTE|完整标题|发布时间YYYY-MM-DD HH:mm|小眼睛浏览数|气泡评论�
       const isLite = mode === "lite";
       const hasViews = k.vw > 0;
       const persona = buildPersona(d);
+      const mbti = computeCreatorMBTI(d);
       const avatarChar = (u.n || "红").trim().slice(0, 1);
 
       let peakMCnt = 0, peakMIdx = 0, peakMLk = -1, peakMLkIdx = 0;
@@ -1791,16 +1938,26 @@ NOTE|完整标题|发布时间YYYY-MM-DD HH:mm|小眼睛浏览数|气泡评论�
           ${slideHeaderHtml(8, d)}
           <div class="slide-body">
             <div class="anim d1" style="text-align:center;">
-              <span class="kicker">FINALE · 专属纪念海报</span>
-              <h2 class="s-title" style="font-size:20px;">你的 ${y} 小红书年度名片</h2>
+              <span class="kicker">FINALE · 专属纪念海报 & MBTI</span>
+              <h2 class="s-title" style="font-size:19px;">你的 ${y} 小红书年度名片</h2>
             </div>
             <div class="anim d2">
               <div class="poster-card coral" id="posterCard" data-year="${y}">
                 <div>
                   <div style="font-size:10px;letter-spacing:0.14em;opacity:0.86;font-weight:700;">XIAOHONGSHU · ${y} ${isLite ? "LITE" : "FULL"} REPORT</div>
-                  <div style="font-size:22px;font-weight:900;line-height:1.26;margin-top:5px;">${escHtml(persona.title)}</div>
-                  <div style="font-size:11.5px;opacity:0.92;margin-top:6px;line-height:1.5;">
+                  <div style="font-size:20px;font-weight:900;line-height:1.25;margin-top:4px;">${escHtml(persona.title)}</div>
+                  <div style="font-size:11px;opacity:0.92;margin-top:4px;line-height:1.45;">
                     ${y} 年共统计 ${k.t} 篇笔记，收获 ${fmtNum(k.lk)} 点赞${!isLite && k.cl ? `、${fmtNum(k.cl)} 收藏` : ""}${!isLite && k.cm ? `、${fmtNum(k.cm)} 评论` : ""}。
+                  </div>
+                </div>
+                <div class="mbti-box">
+                  <div class="mbti-head">
+                    <span class="mbti-code">${mbti.em} ${mbti.code}</span>
+                    <span class="mbti-name">笔记适配 · ${escHtml(mbti.name)}</span>
+                  </div>
+                  <div class="mbti-desc">${escHtml(mbti.desc)}</div>
+                  <div class="mbti-axes">
+                    ${mbti.axes.map(ax => `<span class="mbti-axis">${escHtml(ax)}</span>`).join("")}
                   </div>
                 </div>
                 <div>
@@ -1809,10 +1966,10 @@ NOTE|完整标题|发布时间YYYY-MM-DD HH:mm|小眼睛浏览数|气泡评论�
                     <div class="p-stat"><strong>${fmtNum(k.lk)}</strong><span>累计点赞</span></div>
                     <div class="p-stat"><strong>${hasViews ? fmtNum(k.vw) : fmtNum(k.maxLk)}</strong><span>${hasViews ? "累计浏览" : "最高单赞"}</span></div>
                   </div>
-                  <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;">
-                    ${persona.tags.map(tg => `<span style="font-size:10px;font-weight:700;background:rgba(255,255,255,0.2);padding:3px 8px;border-radius:999px;">${escHtml(tg)}</span>`).join("")}
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:7px;">
+                    <div style="font-size:10px;opacity:0.85;">@${escHtml(u.n)}${u.id ? " · ID " + escHtml(u.id) : ""}</div>
+                    <div style="font-size:9.5px;opacity:0.86;font-weight:700;">#${mbti.code}创作人格</div>
                   </div>
-                  <div style="font-size:10px;opacity:0.8;margin-top:7px;">@${escHtml(u.n)}${u.id ? " · ID " + escHtml(u.id) : ""}</div>
                 </div>
               </div>
               <div class="skin-row" id="skinRow">
@@ -1849,7 +2006,7 @@ NOTE|完整标题|发布时间YYYY-MM-DD HH:mm|小眼睛浏览数|气泡评论�
 
       if (hasDates) { bindMonthChart(d); bindSeasons(d); }
       bindViralDeck(d);
-      bindPoster(d, persona);
+      bindPoster(d, persona, mbti);
     }
 
     function goSlide(idx) {
@@ -2012,7 +2169,8 @@ NOTE|完整标题|发布时间YYYY-MM-DD HH:mm|小眼睛浏览数|气泡评论�
       draw();
     }
 
-    function bindPoster(d, persona) {
+    function bindPoster(d, persona, mbti) {
+      mbti = mbti || computeCreatorMBTI(d);
       activeSkin = "coral";
       const SKINS = {
         coral:   { stops: ["#D81332", "#FF425B", "#FF8C64"], accent: "#FFE4E8" },
@@ -2040,23 +2198,53 @@ NOTE|完整标题|发布时间YYYY-MM-DD HH:mm|小眼睛浏览数|气泡评论�
         ctx.strokeStyle = "rgba(255,255,255,0.28)"; ctx.lineWidth = 2; ctx.strokeRect(42, 42, 816, 1116);
 
         ctx.fillStyle = "rgba(255,255,255,0.86)";
-        ctx.font = "bold 22px 'PingFang SC','Microsoft YaHei',sans-serif";
-        ctx.fillText(`XIAOHONGSHU · ${d.y} ${d.mode === "lite" ? "LITE" : "FULL"} REPORT`, 80, 116);
+        ctx.font = "bold 21px 'PingFang SC','Microsoft YaHei',sans-serif";
+        ctx.fillText(`XIAOHONGSHU · ${d.y} ${d.mode === "lite" ? "LITE" : "FULL"} REPORT`, 80, 104);
         ctx.fillStyle = "#FFFFFF";
-        ctx.font = "bold 30px 'PingFang SC','Microsoft YaHei',sans-serif";
-        ctx.fillText(`@${d.u.n}${d.u.id ? "  ·  ID " + d.u.id : ""}`, 80, 168);
+        ctx.font = "bold 28px 'PingFang SC','Microsoft YaHei',sans-serif";
+        ctx.fillText(`@${d.u.n}${d.u.id ? "  ·  ID " + d.u.id : ""}`, 80, 150);
 
-        ctx.font = "900 48px 'PingFang SC','Microsoft YaHei',sans-serif";
+        ctx.font = "900 44px 'PingFang SC','Microsoft YaHei',sans-serif";
         const pt = persona.title;
-        if (pt.length > 11) {
-          ctx.fillText(pt.slice(0, Math.ceil(pt.length / 2)), 80, 276);
-          ctx.fillText(pt.slice(Math.ceil(pt.length / 2)), 80, 344);
-        } else ctx.fillText(pt, 80, 300);
+        if (pt.length > 12) {
+          ctx.fillText(pt.slice(0, Math.ceil(pt.length / 2)), 80, 224);
+          ctx.fillText(pt.slice(Math.ceil(pt.length / 2)), 80, 282);
+        } else ctx.fillText(pt, 80, 246);
 
         ctx.fillStyle = "rgba(255,255,255,0.92)";
-        ctx.font = "24px 'PingFang SC','Microsoft YaHei',sans-serif";
-        ctx.fillText(`这一年共统计 ${d.k.t} 篇笔记（${d.allowPrivate ? "含私密" : "仅公开"}），`, 80, 426);
-        ctx.fillText(d.mode === "lite" ? `累计收获 ${fmtNum(d.k.lk)} 点赞 · 最高单篇 ${fmtNum(d.k.maxLk)} 赞。` : `收获 ${fmtNum(d.k.lk)} 点赞 · ${fmtNum(d.k.cl)} 收藏 · ${fmtNum(d.k.cm)} 评论。`, 80, 468);
+        ctx.font = "22px 'PingFang SC','Microsoft YaHei',sans-serif";
+        ctx.fillText(
+          d.mode === "lite"
+            ? `这一年共统计 ${d.k.t} 篇笔记（${d.allowPrivate ? "含私密" : "仅公开"}），累计收获 ${fmtNum(d.k.lk)} 点赞。`
+            : `共统计 ${d.k.t} 篇笔记 · ${fmtNum(d.k.lk)} 赞 · ${fmtNum(d.k.cl)} 藏 · ${fmtNum(d.k.cm)} 评`,
+          80, 336
+        );
+
+        // MBTI Persona Card baked right onto the 3:4 HD Poster!
+        ctx.fillStyle = "rgba(0,0,0,0.18)";
+        ctx.beginPath(); ctx.roundRect(80, 368, 740, 178, 22); ctx.fill();
+        ctx.strokeStyle = "rgba(255,255,255,0.28)"; ctx.stroke();
+
+        ctx.fillStyle = "#FFFFFF";
+        ctx.beginPath(); ctx.roundRect(108, 392, 160, 46, 23); ctx.fill();
+        ctx.fillStyle = "#231A17";
+        ctx.font = "900 24px 'PingFang SC','Microsoft YaHei',sans-serif";
+        ctx.fillText(`${mbti.em} ${mbti.code}`, 128, 423);
+
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = "bold 26px 'PingFang SC','Microsoft YaHei',sans-serif";
+        ctx.fillText(`笔记适配性格 · ${mbti.name}`, 286, 424);
+
+        ctx.fillStyle = "rgba(255,255,255,0.92)";
+        ctx.font = "20px 'PingFang SC','Microsoft YaHei',sans-serif";
+        const descLine1 = mbti.desc.slice(0, 30);
+        const descLine2 = mbti.desc.slice(30);
+        ctx.fillText(descLine1, 108, 474);
+        if (descLine2) ctx.fillText(descLine2, 108, 504);
+
+        ctx.fillStyle = s.accent;
+        ctx.font = "bold 18px 'PingFang SC','Microsoft YaHei',sans-serif";
+        ctx.fillText(mbti.axes.join("   ·   "), 108, 532);
 
         const kpis = [
           [`${d.k.t} 篇`, "统计笔记数"],
@@ -2066,26 +2254,26 @@ NOTE|完整标题|发布时间YYYY-MM-DD HH:mm|小眼睛浏览数|气泡评论�
         kpis.forEach((item, i) => {
           const x = 80 + i * 252;
           ctx.fillStyle = "rgba(255,255,255,0.16)";
-          ctx.beginPath(); ctx.roundRect(x, 560, 232, 138, 22); ctx.fill();
+          ctx.beginPath(); ctx.roundRect(x, 578, 232, 128, 22); ctx.fill();
           ctx.strokeStyle = "rgba(255,255,255,0.28)"; ctx.stroke();
-          ctx.fillStyle = "#FFFFFF"; ctx.font = "bold 44px Georgia,serif"; ctx.fillText(item[0], x + 20, 626);
-          ctx.fillStyle = "rgba(255,255,255,0.88)"; ctx.font = "20px 'PingFang SC','Microsoft YaHei',sans-serif"; ctx.fillText(item[1], x + 20, 670);
+          ctx.fillStyle = "#FFFFFF"; ctx.font = "bold 42px Georgia,serif"; ctx.fillText(item[0], x + 20, 640);
+          ctx.fillStyle = "rgba(255,255,255,0.88)"; ctx.font = "20px 'PingFang SC','Microsoft YaHei',sans-serif"; ctx.fillText(item[1], x + 20, 682);
         });
 
         ctx.fillStyle = "rgba(0,0,0,0.16)";
-        ctx.beginPath(); ctx.roundRect(80, 740, 740, 240, 22); ctx.fill();
+        ctx.beginPath(); ctx.roundRect(80, 738, 740, 240, 22); ctx.fill();
         ctx.fillStyle = s.accent; ctx.font = "bold 22px 'PingFang SC','Microsoft YaHei',sans-serif";
-        ctx.fillText(`🏆 ${d.y} 年度高光 TOP 3`, 110, 788);
+        ctx.fillText(`🏆 ${d.y} 年度高光 TOP 3`, 110, 786);
         ctx.fillStyle = "#FFFFFF"; ctx.font = "23px 'PingFang SC','Microsoft YaHei',sans-serif";
         d.top.slice(0, 3).forEach((n, i) => {
           const shortT = n[0].length > 18 ? n[0].slice(0, 18) + "…" : n[0];
-          ctx.fillText(`${["🥇","🥈","🥉"][i]} ${shortT}（${fmtNum(n[3])}赞）`, 110, 842 + i * 48);
+          ctx.fillText(`${["🥇","🥈","🥉"][i]} ${shortT}（${fmtNum(n[3])}赞）`, 110, 840 + i * 48);
         });
 
-        ctx.fillStyle = "rgba(255,255,255,0.92)"; ctx.font = "bold 22px 'PingFang SC','Microsoft YaHei',sans-serif";
-        ctx.fillText(persona.tags.join("   "), 80, 1066);
+        ctx.fillStyle = "rgba(255,255,255,0.92)"; ctx.font = "bold 21px 'PingFang SC','Microsoft YaHei',sans-serif";
+        ctx.fillText([...persona.tags.slice(0, 3), `#${mbti.code}${mbti.name}`].join("   "), 80, 1058);
         ctx.fillStyle = "rgba(255,255,255,0.68)"; ctx.font = "18px 'PingFang SC','Microsoft YaHei',sans-serif";
-        ctx.fillText("小红书年度报告生成器 · 祝下一年继续闪闪发光！", 80, 1122);
+        ctx.fillText("小红书年度报告生成器 · 祝下一年继续闪闪发光！", 80, 1114);
 
         latestUrl = canvas.toDataURL("image/png");
         document.getElementById("posterImg").src = latestUrl;
@@ -2117,18 +2305,25 @@ NOTE|完整标题|发布时间YYYY-MM-DD HH:mm|小眼睛浏览数|气泡评论�
       const q = document.getElementById("arSearch").value.trim().toLowerCase();
       const list = notes.filter(n => !q || n.title.toLowerCase().includes(q));
       document.getElementById("arCount").textContent = `匹配 ${list.length} / ${notes.length} 篇（${CURRENT_DATA.allowPrivate ? "含私密" : "仅公开"}）`;
-      document.getElementById("arList").innerHTML = list.map(n => `
+      document.getElementById("arList").innerHTML = list.map(n => {
+        const metaParts = [];
+        if (n.date) metaParts.push((n.date + " " + (n.time || "")).trim());
+        if (n.vis === "private") metaParts.push("🔒私密");
+        const statStr = [n.views ? "👀" + fmtNum(n.views) : "", n.collects ? "⭐" + fmtNum(n.collects) : "", n.comments ? "💬" + fmtNum(n.comments) : ""].filter(Boolean).join(" ");
+        if (statStr) metaParts.push(statStr);
+        return `
         <div class="ar-item">
           <div style="min-width:0;flex:1;">
             <div style="font-size:13px;font-weight:700;line-height:1.4;">${escHtml(n.title)}</div>
-            <div style="font-size:11px;color:var(--ink-muted);margin-top:2px;">${n.date ? n.date + " " + n.time + " · " : ""}${n.vis === "private" ? "🔒私密 · " : ""}${n.views ? "👀" + fmtNum(n.views) + " " : ""}${n.collects ? "⭐" + fmtNum(n.collects) + " " : ""}${n.comments ? "💬" + fmtNum(n.comments) : ""}</div>
+            <div style="font-size:11px;color:var(--ink-muted);margin-top:2px;">${metaParts.join(" · ")}</div>
           </div>
           <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
             <span style="color:var(--xhs);font-weight:800;font-size:12px;white-space:nowrap;">❤️ ${fmtNum(n.likes)}</span>
             ${LAST_RAW_BUNDLE ? `<button onclick="deleteNoteById('${escHtml(n.id)}')" title="删除这条误识别记录" style="border:none;background:#F6ECE4;color:var(--ink-muted);width:24px;height:24px;border-radius:50%;cursor:pointer;font-size:12px;">×</button>` : ""}
           </div>
         </div>
-      `).join("");
+      `;
+      }).join("");
     }
     document.getElementById("arSearch").addEventListener("input", renderArchiveList);
     window.deleteNoteById = (id) => {
