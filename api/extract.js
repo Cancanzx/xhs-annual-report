@@ -2,9 +2,9 @@ import crypto from "node:crypto";
 
 /**
  * 零依赖 Serverless 视觉识别代理（专为 智谱免费 glm-4v-flash / glm-4.6v-flash、通义千问、Gemini 优化）
- * - 自动使用智谱官方 HS256 JWT 鉴权（彻底兼容全版本智谱账号）
- * - 单帧快速识别（每次 2-4 秒，绝不触发 Netlify 10 秒超时与智谱并发限流）
- * - 同时兼容管道符行格式（NOTE|...）与 JSON 格式
+ * - 智谱官方 HS256 JWT 鉴权
+ * - 完整版严格按屏幕从左到右自然顺序（观看|评论|点赞|收藏）提取，杜绝小模型心算重排导致串列
+ * - 自动兼容「日期+时间合在1列」与「日期、时间分成2列」，彻底消除列偏移 bug
  */
 
 function b64Url(input) {
@@ -37,15 +37,29 @@ function buildZhipuBearer(rawKey) {
 function parseChineseNum(str) {
   if (str === undefined || str === null) return 0;
   const s = String(str).replace(/,/g, "").trim();
+  // Guard: never parse a YYYY-MM-DD date string or HH:mm time string as a metric count!
+  if (/^\d{4}[-/.年]\d{1,2}/.test(s) || /^\d{1,2}:\d{2}$/.test(s)) return 0;
   const m = s.match(/(\d+(?:\.\d+)?)\s*(万|w|W|千|k|K)?/);
   if (!m) return 0;
   let v = parseFloat(m[1]);
   if (m[2] === "万" || m[2] === "w" || m[2] === "W") v *= 10000;
   else if (m[2] === "千" || m[2] === "k" || m[2] === "K") v *= 1000;
-  return Math.round(v);
+  const out = Math.round(v);
+  // Guard against absurd OCR hallucination numbers (> 5,000,000 on a single personal note)
+  return out > 5000000 ? 0 : out;
 }
 
-function parseModelOutput(text, mode) {
+function extractDateTimeParts(str) {
+  const s = String(str || "").trim();
+  const dm = s.match(/(20\d{2})\s*[-/.年]\s*(\d{1,2})\s*[-/.月]\s*(\d{1,2})/);
+  const tm = s.match(/(\d{1,2}):(\d{2})/);
+  return {
+    date: dm ? `${dm[1]}-${String(dm[2]).padStart(2, "0")}-${String(dm[3]).padStart(2, "0")}` : "",
+    time: tm ? `${String(tm[1]).padStart(2, "0")}:${tm[2]}` : "",
+  };
+}
+
+export function parseModelOutput(text, mode) {
   const raw = String(text || "").trim();
   const profile = { name: "", xhsId: "", bio: "", followers: 0 };
   const notes = [];
@@ -61,32 +75,68 @@ function parseModelOutput(text, mode) {
     }
     if (/^NOTE\s*[|｜]/i.test(clean)) {
       const p = clean.split(/[|｜]/).map((s) => s.trim());
-      if (mode === "full" && p.length >= 8) {
-        const title = p[1];
-        if (!title || title === "标题") continue;
+      if (mode === "full") {
+        // Full mode: robustly locate the date column (never fall back to Lite column positions!)
+        // Expected: NOTE | 标题 | 发布时间(YYYY-MM-DD HH:mm) | 观看 | 评论 | 点赞 | 收藏 | public/private
+        // Also gracefully handles if model split date & time into 2 columns, OR if title contained a "|" separator!
+        const dateIdx = p.findIndex((col, idx) => idx >= 2 && /20\d{2}\s*[-/.年]\s*\d{1,2}\s*[-/.月]\s*\d{1,2}/.test(col));
+        if (dateIdx < 2) continue;
+        const title = p.slice(1, dateIdx).join("｜").trim();
+        if (!title || title === "完整标题" || title === "标题") continue;
+
+        let dt = extractDateTimeParts(p[dateIdx]);
+        let numStart = dateIdx + 1;
+        // If model split HH:mm into the next column, consume it cleanly so numbers NEVER shift!
+        if (!dt.time && p[numStart] && /^\d{1,2}:\d{2}(:\d{2})?$/.test(p[numStart])) {
+          dt.time = extractDateTimeParts(p[numStart]).time;
+          numStart++;
+        }
+
+        // Exact screen left-to-right order on creator.xiaohongshu.com:
+        // [0]=👁观看, [1]=💬评论, [2]=♡点赞, [3]=☆收藏, (optional [4]=↗分享), last=public/private
+        const tailCols = p.slice(numStart);
+        let vis = "public";
+        const metricNums = [];
+        for (const col of tailCols) {
+          if (/private|私密|仅自己/i.test(col)) { vis = "private"; continue; }
+          if (/^public|公开$/i.test(col)) { continue; }
+          metricNums.push(parseChineseNum(col));
+        }
+
+        const views = metricNums[0] || 0;
+        const comments = metricNums[1] || 0;
+        const likes = metricNums[2] || 0;
+        const collects = metricNums[3] || 0;
+
         notes.push({
           title,
-          date: /\d{4}-\d{1,2}-\d{1,2}/.test(p[2]) ? p[2] : "",
-          time: /\d{1,2}:\d{2}/.test(p[3]) ? p[3] : "",
-          views: parseChineseNum(p[4]),
-          likes: parseChineseNum(p[5]),
-          collects: parseChineseNum(p[6]),
-          comments: parseChineseNum(p[7]),
-          vis: /private|私密|仅自己/i.test(p[8] || "") ? "private" : "public",
+          date: dt.date,
+          time: dt.time,
+          views,
+          likes,
+          collects,
+          comments,
+          vis,
         });
-      } else if (p.length >= 3) {
-        const title = p[1];
-        if (!title || title === "标题") continue;
-        notes.push({
-          title,
-          date: "",
-          time: "",
-          likes: parseChineseNum(p[2]),
-          views: parseChineseNum(p[3]),
-          collects: 0,
-          comments: 0,
-          vis: /private|私密|仅自己/i.test(p[4] || "") ? "private" : "public",
-        });
+      } else {
+        // Lite mode: NOTE | 标题(可能含｜) | 点赞数 | 浏览数 | public/private
+        if (p.length < 3) continue;
+        const last = p[p.length - 1] || "";
+        const hasVis = /public|private|公开|私密|仅自己/i.test(last);
+        const vis = /private|私密|仅自己/i.test(last) ? "private" : "public";
+        const endIdx = hasVis ? p.length - 1 : p.length;
+        // Last 2 columns before vis are likes & views (or last 1 if only likes)
+        let title = "", likes = 0, views = 0;
+        if (endIdx >= 4 && /^\d/.test(p[endIdx - 1]) && /^\d/.test(p[endIdx - 2])) {
+          title = p.slice(1, endIdx - 2).join("｜").trim();
+          likes = parseChineseNum(p[endIdx - 2]);
+          views = parseChineseNum(p[endIdx - 1]);
+        } else {
+          title = p.slice(1, endIdx - 1).join("｜").trim();
+          likes = parseChineseNum(p[endIdx - 1]);
+        }
+        if (!title || title === "完整笔记标题" || title === "标题") continue;
+        notes.push({ title, date: "", time: "", likes, views, collects: 0, comments: 0, vis });
       }
     }
   }
@@ -133,7 +183,6 @@ export async function runExtraction({ prompt, images, mode = "lite" }, env) {
   }
   const imgUrl = String(images[0]);
 
-  // 1) 智谱 BigModel（官方 HS256 JWT 鉴权 + 默认免费 glm-4v-flash）
   if (env.ZHIPU_API_KEY) {
     const model = env.ZHIPU_MODEL || "glm-4v-flash";
     const { token, diag } = buildZhipuBearer(env.ZHIPU_API_KEY);
@@ -141,10 +190,7 @@ export async function runExtraction({ prompt, images, mode = "lite" }, env) {
       "https://open.bigmodel.cn/api/paas/v4/chat/completions",
       {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
         body: JSON.stringify({
           model,
           temperature: 0.01,
@@ -166,7 +212,6 @@ export async function runExtraction({ prompt, images, mode = "lite" }, env) {
     return parseModelOutput(text, mode);
   }
 
-  // 2) Gemini API
   if (env.GEMINI_API_KEY) {
     const model = env.GEMINI_MODEL || "gemini-2.5-flash";
     const parts = [
@@ -183,26 +228,22 @@ export async function runExtraction({ prompt, images, mode = "lite" }, env) {
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ contents: [{ parts }], generationConfig: { temperature: 0.1 } }),
+        body: JSON.stringify({ contents: [{ parts }], generationConfig: { temperature: 0.01 } }),
       }
     );
     const text = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
     return parseModelOutput(text, mode);
   }
 
-  // 3) 通用 OpenAI 兼容视觉接口
   if (env.OPENAI_API_KEY) {
     const baseUrl = env.OPENAI_BASE_URL || "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions";
     const model = env.OPENAI_MODEL || "qwen-vl-plus";
     const data = await fetchWithRetry(baseUrl, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${env.OPENAI_API_KEY.trim()}`,
-      },
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${env.OPENAI_API_KEY.trim()}` },
       body: JSON.stringify({
         model,
-        temperature: 0.1,
+        temperature: 0.01,
         messages: [
           {
             role: "user",
@@ -221,7 +262,6 @@ export async function runExtraction({ prompt, images, mode = "lite" }, env) {
   throw new Error("服务端尚未配置 ZHIPU_API_KEY / GEMINI_API_KEY / OPENAI_API_KEY 环境变量");
 }
 
-// Vercel Serverless Handler
 export default async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
