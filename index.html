@@ -94,7 +94,7 @@
       height: 100%;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
-      padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(28px + env(safe-area-inset-bottom, 0px));
+      padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(68px + env(safe-area-inset-bottom, 0px));
       background:
         radial-gradient(circle at 88% 8%, rgba(255, 36, 66, 0.14), transparent 38%),
         radial-gradient(circle at 12% 88%, rgba(78, 140, 90, 0.14), transparent 44%),
@@ -362,7 +362,7 @@
     .slide {
       height: 100%; min-height: 100%; width: 100%; scroll-snap-align: start; scroll-snap-stop: always;
       position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between;
-      padding: calc(10px + env(safe-area-inset-top, 0px)) 16px calc(16px + env(safe-area-inset-bottom, 0px));
+      padding: calc(10px + env(safe-area-inset-top, 0px)) 16px calc(54px + env(safe-area-inset-bottom, 0px));
       gap: 8px;
     }
     .slide-top { flex-shrink: 0; display: flex; flex-direction: column; gap: 7px; }
@@ -801,7 +801,29 @@
       });
     }
 
-    // Sample keyframes from mobile/PC screen recording directly in browser (zero upload of raw huge MP4!)
+    // Smart Visual-Diff Adaptive Keyframe Extractor:
+    // Scans every 0.3s, skips identical/paused frames, and captures every distinct scrolled screen (up to 45 frames -> covers 100-180+ notes!)
+    function computeFrameSig(ctx, w, h) {
+      const sw = 48, sh = 64;
+      const tmp = document.createElement("canvas");
+      tmp.width = sw; tmp.height = sh;
+      const tctx = tmp.getContext("2d", { willReadFrequently: true });
+      tctx.drawImage(ctx.canvas, 0, 0, w, h, 0, 0, sw, sh);
+      const data = tctx.getImageData(0, 0, sw, sh).data;
+      const gray = new Uint8Array(sw * sh);
+      for (let i = 0, j = 0; i < data.length; i += 4, j++) {
+        gray[j] = (data[i] * 77 + data[i + 1] * 150 + data[i + 2] * 29) >> 8;
+      }
+      return gray;
+    }
+
+    function frameMad(a, b) {
+      if (!a || !b || a.length !== b.length) return 255;
+      let sum = 0;
+      for (let i = 0; i < a.length; i++) sum += Math.abs(a[i] - b[i]);
+      return sum / a.length;
+    }
+
     function processVideoFile(file) {
       return new Promise((resolve, reject) => {
         const url = URL.createObjectURL(file);
@@ -814,15 +836,13 @@
         video.onloadedmetadata = async () => {
           const dur = video.duration || 0;
           if (!dur || !isFinite(dur)) { URL.revokeObjectURL(url); reject(new Error("无法读取视频时长")); return; }
-          const maxFrames = 10;
-          const step = Math.max(0.8, dur / maxFrames);
-          const times = [];
-          for (let t = 0.2; t < dur; t += step) {
-            times.push(Math.min(dur - 0.05, t));
-            if (times.length >= maxFrames) break;
-          }
-          const maxW = 840;
-          const scale = Math.min(1, maxW / (video.videoWidth || 840));
+
+          // Scan finely (every ~0.35s, up to 140 probe points) so fast scrolling never skips notes and slow pauses are deduplicated
+          const probeCount = Math.min(140, Math.max(12, Math.ceil(dur / 0.35)));
+          const step = dur / probeCount;
+          const maxKeep = 45;
+          const maxW = 960;
+          const scale = Math.min(1, maxW / (video.videoWidth || 960));
           const cw = Math.round((video.videoWidth || 720) * scale);
           const ch = Math.round((video.videoHeight || 1280) * scale);
           const c = document.createElement("canvas");
@@ -830,17 +850,33 @@
           const ctx = c.getContext("2d");
 
           const frames = [];
-          for (let i = 0; i < times.length; i++) {
-            setProgress(Math.round(((i + 1) / times.length) * 60), `🎬 正在本地抽取录屏关键帧 (${i + 1}/${times.length})...`);
+          let lastKeptSig = null;
+          let skippedDup = 0;
+
+          for (let i = 0; i <= probeCount; i++) {
+            const t = Math.min(dur - 0.05, i * step + 0.1);
+            if (i % 3 === 0) {
+              setProgress(Math.round((i / probeCount) * 40), `🎬 智能扫描录屏去重中 (${Math.round((i / probeCount) * 100)}%，已保留 ${frames.length} 张不重复画面)...`);
+            }
             await new Promise(res => {
               video.onseeked = res;
-              video.currentTime = times[i];
+              video.currentTime = t;
             });
             ctx.drawImage(video, 0, 0, cw, ch);
-            frames.push({ dataUrl: c.toDataURL("image/jpeg", 0.72), label: `录屏 ${times[i].toFixed(1)}s` });
+            const sig = computeFrameSig(ctx, cw, ch);
+            const diff = frameMad(sig, lastKeptSig);
+
+            // Keep first frame, or whenever screen scrolled significantly (MAD >= 22)
+            if (!lastKeptSig || diff >= 22) {
+              frames.push({ dataUrl: c.toDataURL("image/jpeg", 0.80), label: `录屏 ${t.toFixed(1)}s` });
+              lastKeptSig = sig;
+              if (frames.length >= maxKeep) break;
+            } else {
+              skippedDup++;
+            }
           }
           URL.revokeObjectURL(url);
-          resolve(frames);
+          resolve({ frames, skippedDup });
         };
         video.onerror = () => { URL.revokeObjectURL(url); reject(new Error("浏览器不支持该视频编码，请转为 MP4 或上传截图")); };
       });
@@ -848,19 +884,22 @@
 
     async function ingestMediaFiles(files) {
       try {
-        setProgress(15, "📂 正在预处理截图 / 录屏...");
+        setProgress(10, "📂 正在预处理截图 / 智能扫描录屏...");
+        let totalSkipped = 0;
         for (const f of files) {
           if (f.type.startsWith("video/")) {
-            const vf = await processVideoFile(f);
-            preparedFrames.push(...vf);
+            const res = await processVideoFile(f);
+            preparedFrames.push(...res.frames);
+            totalSkipped += res.skippedDup;
           } else if (f.type.startsWith("image/")) {
             const imf = await processImageFile(f);
             preparedFrames.push(...imf);
           }
         }
-        if (preparedFrames.length > 12) preparedFrames = preparedFrames.slice(0, 12);
+        if (preparedFrames.length > 50) preparedFrames = preparedFrames.slice(0, 50);
         renderThumbs();
-        setProgress(null, `✅ 已准备 ${preparedFrames.length} 张画面，点击下方红色按钮开始识别`, "var(--matcha)");
+        const dupNote = totalSkipped > 0 ? `（已自动跳过 ${totalSkipped} 帧重复停顿画面）` : "";
+        setProgress(null, `✅ 已准备 ${preparedFrames.length} 张不重复画面${dupNote}，点击红色按钮开始识别`, "var(--matcha)");
       } catch (err) {
         setProgress(null, "❌ " + err.message, "var(--xhs)");
       }
@@ -884,34 +923,42 @@
       renderThumbs();
     };
 
-    // === 3. MULTIMODAL EXTRACTION (Reliable Line Format + 1-Frame-At-A-Time Streaming!) ===
+    // === 3. MULTIMODAL EXTRACTION (Exhaustive 2-Column Prompt + Smart Dedupe + Gentle Pacing) ===
     function buildExtractionPrompt(mode, targetYear) {
       const yearRule = targetYear ? `如果是电脑笔记管理页且有年份，尽量保留 ${targetYear} 年笔记。` : "";
       if (mode === "lite") {
-        return `请仔细识别这张【手机小红书App个人主页】截图里的所有笔记卡片。
-如果图片顶部能看到博主昵称或小红书号，第一行按此格式输出：
+        return `这是【手机小红书App个人主页】的截图，画面下方是双列瀑布流笔记（每行左边1篇、右边1篇，通常一屏有4到6篇笔记）。
+请按【从上到下、先左后右】的顺序，把画面里**每一篇能看到标题的笔记卡片**全部提取出来，不要漏掉任何一篇！
+如果顶部能看到博主昵称或小红书号，第一行输出：
 PROFILE|博主昵称|小红书号
-然后每识别到一篇笔记卡片就输出一行，严格用竖线 | 分隔，共 5 列：
-NOTE|笔记标题|点赞数|浏览数|public或private
+然后每篇笔记输出一行，严格用竖线 | 分隔，共 5 列：
+NOTE|完整笔记标题|点赞数|浏览数|public或private
 规则：
-1. 点赞数和浏览数只写纯整数（例如 1.2万 写成 12000，看不到浏览数写 0）；
-2. 封面右上角或标题旁有小锁图标或“仅自己可见”写 private，否则写 public；
-3. 只输出 PROFILE 和 NOTE 开头的行，不要输出任何多余解释或序号。`;
+1. 点赞数（右下角爱心旁数字）和浏览数（左下角小眼睛旁数字，看不到写0）只写纯整数，例如 1.2万 写 12000，无数字写 0；
+2. 卡片上标有小锁图标或“仅自己可见”写 private，否则写 public；
+3. 严禁漏提右侧列或底部半露的笔记，只输出 PROFILE 和 NOTE 开头的行，不要多余解释。`;
       }
-      return `请仔细识别这张【电脑版小红书创作服务平台-笔记管理】截图里的每一行笔记。
-如果能看到博主昵称，第一行按此格式输出：
+      return `这是【电脑版小红书创作服务平台-笔记管理】的截图，请从上到下提取**每一行笔记**，不要遗漏任何一行！
+如果能看到博主昵称，第一行输出：
 PROFILE|博主昵称|小红书号
-然后每识别到一篇笔记就输出一行，严格用竖线 | 分隔，共 9 列：
-NOTE|笔记标题|发布日期YYYY-MM-DD|发布时间HH:mm|观看数|点赞数|收藏数|评论数|public或private
+然后每篇笔记输出一行，严格用竖线 | 分隔，共 9 列：
+NOTE|完整笔记标题|发布日期YYYY-MM-DD|发布时间HH:mm|观看数|点赞数|收藏数|评论数|public或private
 规则：
 1. 观看/点赞/收藏/评论只写纯整数（1.2万写12000，看不到写0）；
 2. 标有“仅自己可见”或“私密”写 private，否则写 public；
-3. ${yearRule}只输出 PROFILE 和 NOTE 开头的行，不要输出任何多余解释。`;
+3. ${yearRule}只输出 PROFILE 和 NOTE 开头的行，不要多余解释。`;
+    }
+
+    function normTitleForDedupe(t) {
+      return String(t || "")
+        .toLowerCase()
+        .replace(/[\s｜|：:，,。！？!?.、（）()【】\[\]「」《》“”"'~～\-—·…]/g, "");
     }
 
     function mergeExtractedFrames(results) {
       const profile = { name: "", xhsId: "", bio: "", followers: 0 };
-      const map = new Map();
+      const items = [];
+
       for (const r of results) {
         if (!r) continue;
         if (r.profile) {
@@ -922,11 +969,23 @@ NOTE|笔记标题|发布日期YYYY-MM-DD|发布时间HH:mm|观看数|点赞数|�
         }
         for (const n of Array.isArray(r.notes) ? r.notes : []) {
           const title = String(n.title || "").trim();
-          if (!title || title.length < 2) continue;
-          const key = title.replace(/\s+/g, "").slice(0, 12).toLowerCase();
-          const prev = map.get(key);
-          if (!prev) {
-            map.set(key, {
+          const norm = normTitleForDedupe(title);
+          if (!norm || norm.length < 2) continue;
+
+          // Match existing only if exact normalized match, OR one is a long truncated prefix (>= 10 chars) of the other AND digits match (so Part 1 != Part 2!)
+          const digits = norm.replace(/[^0-9]/g, "");
+          const existing = items.find(it => {
+            if (it._norm === norm) return true;
+            if (it._digits !== digits) return false;
+            const shorter = Math.min(it._norm.length, norm.length);
+            if (shorter >= 10 && (it._norm.startsWith(norm) || norm.startsWith(it._norm))) return true;
+            return false;
+          });
+
+          if (!existing) {
+            items.push({
+              _norm: norm,
+              _digits: digits,
               title,
               date: n.date || "",
               time: n.time || "",
@@ -937,18 +996,21 @@ NOTE|笔记标题|发布日期YYYY-MM-DD|发布时间HH:mm|观看数|点赞数|�
               vis: n.vis === "private" ? "private" : "public"
             });
           } else {
-            if (title.length > prev.title.length) prev.title = title;
-            if (!prev.date && n.date) prev.date = n.date;
-            if (!prev.time && n.time) prev.time = n.time;
-            prev.views = Math.max(prev.views, Number(n.views) || 0);
-            prev.likes = Math.max(prev.likes, Number(n.likes) || 0);
-            prev.collects = Math.max(prev.collects, Number(n.collects) || 0);
-            prev.comments = Math.max(prev.comments, Number(n.comments) || 0);
-            if (n.vis === "private") prev.vis = "private";
+            if (title.length > existing.title.length) { existing.title = title; existing._norm = norm; }
+            if (!existing.date && n.date) existing.date = n.date;
+            if (!existing.time && n.time) existing.time = n.time;
+            existing.views = Math.max(existing.views, Number(n.views) || 0);
+            existing.likes = Math.max(existing.likes, Number(n.likes) || 0);
+            existing.collects = Math.max(existing.collects, Number(n.collects) || 0);
+            existing.comments = Math.max(existing.comments, Number(n.comments) || 0);
+            if (n.vis === "private") existing.vis = "private";
           }
         }
       }
-      return { profile, notes: [...map.values()] };
+      return {
+        profile,
+        notes: items.map(({ _norm, _digits, ...rest }) => rest)
+      };
     }
 
     function parseLineOutputClient(text, mode) {
@@ -987,37 +1049,50 @@ NOTE|笔记标题|发布日期YYYY-MM-DD|发布时间HH:mm|观看数|点赞数|�
       const cfg = saveCfg();
       const prompt = buildExtractionPrompt(mode, targetYear);
 
-      // Stream 1 frame at a time through /api/extract so Netlify NEVER times out and free glm-4v-flash NEVER hits concurrency limit!
       if (cfg.provider === "proxy") {
         const endpoint = cfg.endpoint || "/api/extract";
         const results = [];
         let lastErr = "";
         let lastRaw = "";
+        let failedFrames = 0;
+
         for (let i = 0; i < frames.length; i++) {
           const curMerged = mergeExtractedFrames(results);
-          const pct = Math.round(15 + ((i + 1) / frames.length) * 80);
-          setProgress(pct, `🤖 正在识别第 ${i + 1} / ${frames.length} 张画面（已累计识别 ${curMerged.notes.length} 篇笔记）...`);
-          try {
-            const resp = await fetch(endpoint, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ mode, year: targetYear, prompt, images: [frames[i].dataUrl] })
-            });
-            const data = await resp.json().catch(() => ({}));
-            if (!resp.ok) {
-              lastErr = data.error || `代理接口返回 ${resp.status}`;
-              continue;
+          const pct = Math.round(10 + ((i + 1) / frames.length) * 86);
+          setProgress(pct, `🤖 正在识别第 ${i + 1} / ${frames.length} 张（已累计识别 ${curMerged.notes.length} 篇）...`);
+          let ok = false;
+          for (let attempt = 0; attempt < 2; attempt++) {
+            try {
+              const resp = await fetch(endpoint, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ mode, year: targetYear, prompt, images: [frames[i].dataUrl] })
+              });
+              const data = await resp.json().catch(() => ({}));
+              if (!resp.ok) {
+                lastErr = data.error || `代理接口返回 ${resp.status}`;
+                if (attempt === 0) { await new Promise(r => setTimeout(r, 1400)); continue; }
+                break;
+              }
+              if (data._rawPreview) lastRaw = data._rawPreview;
+              results.push(data);
+              ok = true;
+              break;
+            } catch (e) {
+              lastErr = e.message;
+              if (attempt === 0) await new Promise(r => setTimeout(r, 1200));
             }
-            if (data._rawPreview) lastRaw = data._rawPreview;
-            results.push(data);
-          } catch (e) {
-            lastErr = e.message;
           }
+          if (!ok) failedFrames++;
+          // Gentle 220ms spacing so free tier rate limits don't drop frames
+          if (i + 1 < frames.length) await new Promise(r => setTimeout(r, 220));
         }
+
         const merged = mergeExtractedFrames(results);
         if (!merged.notes.length) {
           throw new Error(lastErr ? `识别出错：${lastErr}` : `未从画面提取到笔记（模型返回片段：${lastRaw || "空"}）`);
         }
+        merged._failedFrames = failedFrames;
         return merged;
       }
 
@@ -1027,13 +1102,13 @@ NOTE|笔记标题|发布日期YYYY-MM-DD|发布时间HH:mm|观看数|点赞数|�
         const model = cfg.model || "gemini-2.5-flash";
         const base = (cfg.endpoint || "https://generativelanguage.googleapis.com/v1beta").replace(/\/$/, "");
         const parts = [
-          ...frames.map(f => ({ inline_data: { mime_type: "image/jpeg", data: f.dataUrl.split(",")[1] } })),
+          ...frames.slice(0, 16).map(f => ({ inline_data: { mime_type: "image/jpeg", data: f.dataUrl.split(",")[1] } })),
           { text: prompt }
         ];
         const resp = await fetch(`${base}/models/${model}:generateContent?key=${encodeURIComponent(cfg.key)}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ contents: [{ parts }], generationConfig: { temperature: 0.1 } })
+          body: JSON.stringify({ contents: [{ parts }], generationConfig: { temperature: 0.01 } })
         });
         const data = await resp.json();
         if (!resp.ok) throw new Error(data.error ? data.error.message : "Gemini 请求失败");
@@ -1042,13 +1117,13 @@ NOTE|笔记标题|发布日期YYYY-MM-DD|发布时间HH:mm|观看数|点赞数|�
 
       const results = [];
       for (let i = 0; i < frames.length; i++) {
-        setProgress(Math.round(15 + ((i + 1) / frames.length) * 80), `🤖 正在识别第 ${i + 1} / ${frames.length} 张...`);
+        setProgress(Math.round(10 + ((i + 1) / frames.length) * 86), `🤖 正在识别第 ${i + 1} / ${frames.length} 张...`);
         const resp = await fetch(cfg.endpoint, {
           method: "POST",
           headers: { "Content-Type": "application/json", "Authorization": `Bearer ${cfg.key}` },
           body: JSON.stringify({
             model: cfg.model || "qwen-vl-plus",
-            temperature: 0.1,
+            temperature: 0.01,
             messages: [{ role: "user", content: [{ type: "image_url", image_url: { url: frames[i].dataUrl } }, { type: "text", text: prompt }] }]
           })
         });
