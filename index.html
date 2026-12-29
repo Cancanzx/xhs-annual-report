@@ -504,13 +504,29 @@
     .poster-card.coral { background: linear-gradient(150deg, #D81332 0%, #FF425B 52%, #FF8C64 100%); }
     .poster-card.matcha { background: linear-gradient(150deg, #244F2E 0%, #4E8C5A 54%, #8BBE82 100%); }
     .poster-card.caramel { background: linear-gradient(150deg, #47281B 0%, #8C4E27 54%, #DC9046 100%); }
+    .poster-card.sakura { background: linear-gradient(150deg, #C74B74 0%, #EC7FA1 52%, #FFB3C6 100%); }
+    .poster-card.ocean { background: linear-gradient(150deg, #163E59 0%, #2E6F9E 54%, #6DB4DC 100%); }
+    .poster-card.taro { background: linear-gradient(150deg, #43246F 0%, #764EB8 54%, #AE91E0 100%); }
+    .poster-card.obsidian { background: linear-gradient(150deg, #17171B 0%, #2C2935 54%, #524B60 100%); }
     .poster-card::after { content: attr(data-year); position: absolute; right: -10px; bottom: -20px; font-family: var(--font-serif); font-size: 92px; font-weight: 900; opacity: 0.11; pointer-events: none; }
+    .p-top-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .p-avatar {
+      width: 48px; height: 48px; border-radius: 50%; flex-shrink: 0;
+      border: 2px solid rgba(255, 255, 255, 0.72);
+      background: rgba(255, 255, 255, 0.22);
+      box-shadow: 0 5px 14px rgba(0, 0, 0, 0.18);
+      display: grid; place-items: center; overflow: hidden;
+      font-family: var(--font-serif); font-size: 20px; font-weight: 900; color: #fff;
+      cursor: pointer; position: relative;
+    }
+    .p-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .p-avatar-tip { font-size: 9px; opacity: 0.78; text-align: center; margin-top: 3px; white-space: nowrap; }
     .p-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
     .p-stat { background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.24); border-radius: 11px; padding: 6px 5px; text-align: center; }
     .p-stat strong { display: block; font-family: var(--font-serif); font-size: 17px; line-height: 1.1; }
     .p-stat span { font-size: 9.5px; opacity: 0.88; }
-    .skin-row { display: flex; justify-content: center; gap: 7px; margin-top: 8px; }
-    .skin-dot { border: 2px solid transparent; background: #fff; border-radius: 999px; padding: 4.5px 10px; font-size: 11px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.06); }
+    .skin-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; margin-top: 8px; }
+    .skin-dot { border: 2px solid transparent; background: #fff; border-radius: 999px; padding: 4px 8.5px; font-size: 10.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.06); }
     .skin-dot.active { border-color: var(--ink); }
     .skin-dot i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
 
@@ -992,14 +1008,17 @@
       const yearRule = targetYear ? `如果是电脑笔记管理页且有年份，尽量保留 ${targetYear} 年笔记。` : "";
       if (mode === "lite") {
         return `这是【手机小红书App个人主页】的截图，画面下方是双列瀑布流笔记（每行左、右各1篇，通常一屏4到6篇）。
-请按【从上到下、先左后右】提取画面里**每一篇完整可见或标题可见的笔记卡片**，不要漏掉右侧列！
+请按【从上到下、先左后右】只提取**底部数字完整可见**的笔记卡片（被屏幕最底部截断、看不到底部数字的残缺卡片直接跳过不要输出！）。
+每张卡片最底部的数字从左到右固定是：
+- 左侧小眼睛图标旁 = 【浏览数】（如果看不到小眼睛写 0）
+- 右侧小爱心图标旁 = 【点赞数】（通常远小于浏览数，绝不要把小眼睛浏览数填成点赞数！）
 如果顶部能看到博主昵称或小红书号，第一行输出：
 PROFILE|博主昵称|小红书号
-然后每篇笔记输出一行，严格用竖线 | 分隔，共 5 列：
-NOTE|完整笔记标题|点赞数|浏览数|public或private
+然后每篇完整笔记输出一行，**严格按屏幕从左到右原顺序**，用竖线 | 分隔共 5 列：
+NOTE|完整笔记标题|左下角小眼睛浏览数|右下角小爱心点赞数|public或private
 重要规则：
-1. 仔细区分数字：卡片右下角小爱心旁边是【点赞数】，左下角小眼睛旁边是【浏览数】（浏览数通常远大于点赞数，看不到写0，被截断看不清写0不要瞎猜）；
-2. 中文单位如 1.2万 写成纯整数 12000；
+1. 如果标题里有竖线｜请替换为空格；
+2. 中文单位如 1.2万 写成纯整数 12000，看清数字切勿乱猜；
 3. 卡片带有小锁图标或“仅自己可见”写 private，否则写 public；
 4. 只输出 PROFILE 和 NOTE 开头的行，不要任何多余解释或序号。`;
       }
@@ -1048,7 +1067,24 @@ NOTE|完整标题|发布时间YYYY-MM-DD HH:mm|小眼睛浏览数|气泡评论�
       return (2 * hit) / (bgA.size + bgB.size);
     }
 
-    function mergeExtractedFrames(results) {
+    function pickConsensusNum(samples) {
+      const valid = samples.filter(v => Number.isFinite(v) && v > 0);
+      if (!valid.length) return 0;
+      if (valid.length === 1) return valid[0];
+      // Prefer most-frequent exact value (mode); break ties with lower median so single-frame OCR spikes never win
+      const freq = new Map();
+      let bestV = valid[0], bestC = 0;
+      for (const v of valid) {
+        const c = (freq.get(v) || 0) + 1;
+        freq.set(v, c);
+        if (c > bestC || (c === bestC && v < bestV)) { bestC = c; bestV = v; }
+      }
+      if (bestC >= 2) return bestV;
+      const sorted = [...valid].sort((a, b) => a - b);
+      return sorted[Math.floor((sorted.length - 1) / 2)];
+    }
+
+    function mergeExtractedFrames(results, mode = selectedMode) {
       const profile = { name: "", xhsId: "", bio: "", followers: 0 };
       const items = [];
 
@@ -1066,6 +1102,13 @@ NOTE|完整标题|发布时间YYYY-MM-DD HH:mm|小眼睛浏览数|气泡评论�
           const norm = normTitleForDedupe(title);
           if (!norm || norm.length < 2) continue;
 
+          let vw = Number(n.views) || 0;
+          let lk = Number(n.likes) || 0;
+          // Sanity guard: likes can NEVER exceed views on Xiaohongshu
+          if (vw > 0 && lk > vw) { const tmp = vw; vw = lk; lk = tmp; }
+          const cl = Number(n.collects) || 0;
+          const cm = Number(n.comments) || 0;
+
           const digits = norm.replace(/[^0-9]/g, "");
           const dateKey = (n.date && n.time) ? `${n.date} ${n.time}` : "";
           const existing = items.find(it => {
@@ -1075,23 +1118,21 @@ NOTE|完整标题|发布时间YYYY-MM-DD HH:mm|小眼睛浏览数|气泡评论�
             // Protect series titles like Part 1 vs Part 2 / Day 1 vs Day 2 when digits differ
             if (it._digits !== digits) return false;
             const shorter = Math.min(it._norm.length, norm.length);
-            if (shorter >= 8 && (it._norm.startsWith(norm) || norm.startsWith(it._norm))) return true;
+            if (shorter >= 6 && (it._norm.startsWith(norm) || norm.startsWith(it._norm))) return true;
             if (shorter >= 6 && bigramDice(it._norm, norm) >= 0.62) return true;
             return false;
           });
 
+          const obs = { vw, lk, cl, cm, verified: vw > 0 && lk > 0 && lk <= vw };
           if (!existing) {
             items.push({
               _norm: norm,
               _digits: digits,
               _dateKey: dateKey,
+              _obs: [obs],
               title,
               date: n.date || "",
               time: n.time || "",
-              views: Number(n.views) || 0,
-              likes: Number(n.likes) || 0,
-              collects: Number(n.collects) || 0,
-              comments: Number(n.comments) || 0,
               vis: n.vis === "private" ? "private" : "public"
             });
           } else {
@@ -1099,22 +1140,50 @@ NOTE|完整标题|发布时间YYYY-MM-DD HH:mm|小眼睛浏览数|气泡评论�
             if (!existing.date && n.date) existing.date = n.date;
             if (!existing.time && n.time) existing.time = n.time;
             if (!existing._dateKey && dateKey) existing._dateKey = dateKey;
-            // Prefer non-zero consistent value; guard against views accidentally misread as likes
-            const newLk = Number(n.likes) || 0;
-            const newVw = Number(n.views) || 0;
-            existing.views = Math.max(existing.views, newVw);
-            if (existing.likes === 0) existing.likes = newLk;
-            else if (newLk > 0 && newLk < existing.likes * 8) existing.likes = Math.max(existing.likes, newLk);
-            existing.collects = Math.max(existing.collects, Number(n.collects) || 0);
-            existing.comments = Math.max(existing.comments, Number(n.comments) || 0);
+            existing._obs.push(obs);
             if (n.vis === "private") existing.vis = "private";
           }
         }
       }
-      return {
-        profile,
-        notes: items.map(({ _norm, _digits, _dateKey, ...rest }) => rest)
-      };
+
+      // Resolve consensus numbers from multi-frame observations (eliminates single-frame OCR spikes!)
+      const resolved = items.map(it => {
+        const verified = it._obs.filter(o => o.verified);
+        const vwPool = (verified.length ? verified : it._obs).map(o => o.vw);
+        const vw = pickConsensusNum(vwPool);
+        // Prefer verified (views > 0 & likes <= views) observations for likes; also filter out any obs whose likes accidentally equals views
+        const cleanLkPool = (verified.length
+          ? verified
+          : it._obs.filter(o => !(vw > 0 && o.vw === 0 && o.lk >= vw * 0.7))
+        ).map(o => o.lk);
+        let lk = pickConsensusNum(cleanLkPool);
+        if (vw > 0 && lk > vw) lk = 0;
+        return {
+          title: it.title,
+          date: it.date,
+          time: it.time,
+          views: vw,
+          likes: lk,
+          collects: pickConsensusNum(it._obs.map(o => o.cl)),
+          comments: pickConsensusNum(it._obs.map(o => o.cm)),
+          vis: it.vis
+        };
+      });
+
+      // Lite-mode own-profile guard: if >= 40% of cards display 👁 views, a lone edge-cropped card with views===0 & huge likes (>=200) almost certainly had its view count misread as likes
+      if (mode === "lite" && resolved.length >= 6) {
+        const withViewsCnt = resolved.filter(n => n.views > 0).length;
+        if (withViewsCnt / resolved.length >= 0.4) {
+          for (const n of resolved) {
+            if (n.views === 0 && n.likes >= 200) {
+              n.views = n.likes;
+              n.likes = 0;
+            }
+          }
+        }
+      }
+
+      return { profile, notes: resolved };
     }
 
     function parseLineOutputClient(text, mode) {
@@ -1149,7 +1218,10 @@ NOTE|完整标题|发布时间YYYY-MM-DD HH:mm|小眼睛浏览数|气泡评论�
               notes.push({ title: ttl, date: dm ? `${dm[1]}-${String(dm[2]).padStart(2,"0")}-${String(dm[3]).padStart(2,"0")}` : "", time: tm, views: nums[0] || 0, comments: nums[1] || 0, likes: nums[2] || 0, collects: nums[3] || 0, vis });
             }
           } else if (p.length >= 3) {
-            notes.push({ title: p[1], date: "", time: "", likes: toNum(p[2]), views: toNum(p[3]), collects: 0, comments: 0, vis: /private|私密|仅自己/i.test(p[4] || "") ? "private" : "public" });
+            let vw = toNum(p[2]), lk = toNum(p[3]);
+            if (p.length === 3 || (p.length === 4 && /public|private|公开|私密|仅自己/i.test(p[3]))) { lk = toNum(p[2]); vw = 0; }
+            if (vw > 0 && lk > vw) { const tmp = vw; vw = lk; lk = tmp; }
+            notes.push({ title: p[1], date: "", time: "", views: vw, likes: lk, collects: 0, comments: 0, vis: /private|私密|仅自己/i.test(p[p.length - 1] || "") ? "private" : "public" });
           }
         }
       }
@@ -1202,7 +1274,7 @@ NOTE|完整标题|发布时间YYYY-MM-DD HH:mm|小眼睛浏览数|气泡评论�
             }
             if (!ok) failedFrames++;
             doneCount++;
-            const curMerged = mergeExtractedFrames(results.filter(Boolean));
+            const curMerged = mergeExtractedFrames(results.filter(Boolean), mode);
             const pct = Math.round(10 + (doneCount / frames.length) * 86);
             setProgress(pct, `🤖 并行识别中 ${doneCount} / ${frames.length} 张（已累计识别 ${curMerged.notes.length} 篇）...`);
           }
@@ -1211,7 +1283,7 @@ NOTE|完整标题|发布时间YYYY-MM-DD HH:mm|小眼睛浏览数|气泡评论�
         setProgress(12, `🤖 正在开启 ${CONCURRENCY} 线程并行识别 ${frames.length} 张画面...`);
         await Promise.all(Array.from({ length: CONCURRENCY }, () => worker()));
 
-        const merged = mergeExtractedFrames(results.filter(Boolean));
+        const merged = mergeExtractedFrames(results.filter(Boolean), mode);
         if (!merged.notes.length) {
           throw new Error(lastErr ? `识别出错：${lastErr}` : `未从画面提取到笔记（模型返回片段：${lastRaw || "空"}）`);
         }
@@ -1943,11 +2015,18 @@ NOTE|完整标题|发布时间YYYY-MM-DD HH:mm|小眼睛浏览数|气泡评论�
             </div>
             <div class="anim d2">
               <div class="poster-card coral" id="posterCard" data-year="${y}">
-                <div>
-                  <div style="font-size:10px;letter-spacing:0.14em;opacity:0.86;font-weight:700;">XIAOHONGSHU · ${y} ${isLite ? "LITE" : "FULL"} REPORT</div>
-                  <div style="font-size:20px;font-weight:900;line-height:1.25;margin-top:4px;">${escHtml(persona.title)}</div>
-                  <div style="font-size:11px;opacity:0.92;margin-top:4px;line-height:1.45;">
-                    ${y} 年共统计 ${k.t} 篇笔记，收获 ${fmtNum(k.lk)} 点赞${!isLite && k.cl ? `、${fmtNum(k.cl)} 收藏` : ""}${!isLite && k.cm ? `、${fmtNum(k.cm)} 评论` : ""}。
+                <div class="p-top-row">
+                  <div style="min-width:0;flex:1;">
+                    <div style="font-size:10px;letter-spacing:0.14em;opacity:0.86;font-weight:700;">XIAOHONGSHU · ${y} ${isLite ? "LITE" : "FULL"} REPORT</div>
+                    <div style="font-size:19.5px;font-weight:900;line-height:1.25;margin-top:4px;">${escHtml(persona.title)}</div>
+                    <div style="font-size:11px;opacity:0.92;margin-top:4px;line-height:1.45;">
+                      ${y} 年共统计 ${k.t} 篇笔记，收获 ${fmtNum(k.lk)} 点赞${!isLite && k.cl ? `、${fmtNum(k.cl)} 收藏` : ""}${!isLite && k.cm ? `、${fmtNum(k.cm)} 评论` : ""}。
+                    </div>
+                  </div>
+                  <div style="flex-shrink:0;text-align:center;">
+                    <div class="p-avatar" id="posterAvatarBtn" title="点击可更换自己的小红书头像">${escHtml(avatarChar)}</div>
+                    <div class="p-avatar-tip">点换头像</div>
+                    <input type="file" id="posterAvatarInput" accept="image/*" style="display:none;" />
                   </div>
                 </div>
                 <div class="mbti-box">
@@ -1955,7 +2034,6 @@ NOTE|完整标题|发布时间YYYY-MM-DD HH:mm|小眼睛浏览数|气泡评论�
                     <span class="mbti-code">${mbti.em} ${mbti.code}</span>
                     <span class="mbti-name">笔记适配 · ${escHtml(mbti.name)}</span>
                   </div>
-                  <div class="mbti-desc">${escHtml(mbti.desc)}</div>
                   <div class="mbti-axes">
                     ${mbti.axes.map(ax => `<span class="mbti-axis">${escHtml(ax)}</span>`).join("")}
                   </div>
@@ -1976,6 +2054,10 @@ NOTE|完整标题|发布时间YYYY-MM-DD HH:mm|小眼睛浏览数|气泡评论�
                 <button class="skin-dot active" data-skin="coral"><i style="background:#FF2442"></i>赤焰红</button>
                 <button class="skin-dot" data-skin="matcha"><i style="background:#4E8C5A"></i>抹茶绿</button>
                 <button class="skin-dot" data-skin="caramel"><i style="background:#B5652A"></i>焦糖棕</button>
+                <button class="skin-dot" data-skin="sakura"><i style="background:#EC7FA1"></i>樱花粉</button>
+                <button class="skin-dot" data-skin="ocean"><i style="background:#2E6F9E"></i>海盐蓝</button>
+                <button class="skin-dot" data-skin="taro"><i style="background:#764EB8"></i>香芋紫</button>
+                <button class="skin-dot" data-skin="obsidian"><i style="background:#2C2935"></i>曜石黑</button>
               </div>
             </div>
             <div class="anim d3" style="display:flex;flex-direction:column;gap:7px;">
@@ -2173,10 +2255,34 @@ NOTE|完整标题|发布时间YYYY-MM-DD HH:mm|小眼睛浏览数|气泡评论�
       mbti = mbti || computeCreatorMBTI(d);
       activeSkin = "coral";
       const SKINS = {
-        coral:   { stops: ["#D81332", "#FF425B", "#FF8C64"], accent: "#FFE4E8" },
-        matcha:  { stops: ["#244F2E", "#4E8C5A", "#8BBE82"], accent: "#E3F5E6" },
-        caramel: { stops: ["#47281B", "#8C4E27", "#DC9046"], accent: "#FCEBD6" }
+        coral:    { stops: ["#D81332", "#FF425B", "#FF8C64"], accent: "#FFE4E8" },
+        matcha:   { stops: ["#244F2E", "#4E8C5A", "#8BBE82"], accent: "#E3F5E6" },
+        caramel:  { stops: ["#47281B", "#8C4E27", "#DC9046"], accent: "#FCEBD6" },
+        sakura:   { stops: ["#C74B74", "#EC7FA1", "#FFB3C6"], accent: "#FFF0F5" },
+        ocean:    { stops: ["#163E59", "#2E6F9E", "#6DB4DC"], accent: "#E2F4FF" },
+        taro:     { stops: ["#43246F", "#764EB8", "#AE91E0"], accent: "#F2EBFF" },
+        obsidian: { stops: ["#17171B", "#2C2935", "#524B60"], accent: "#F3E5AB" }
       };
+      let customAvatarImg = null;
+      const avatarBtn = document.getElementById("posterAvatarBtn");
+      const avatarInput = document.getElementById("posterAvatarInput");
+      if (avatarBtn && avatarInput) {
+        avatarBtn.onclick = () => avatarInput.click();
+        avatarInput.onchange = (e) => {
+          const f = e.target.files && e.target.files[0];
+          if (!f) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            const img = new Image();
+            img.onload = () => {
+              customAvatarImg = img;
+              avatarBtn.innerHTML = `<img src="${reader.result}" alt="avatar" />`;
+            };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(f);
+        };
+      }
       document.querySelectorAll("#skinRow .skin-dot").forEach(b => b.onclick = () => {
         document.querySelectorAll("#skinRow .skin-dot").forEach(x => x.classList.remove("active"));
         b.classList.add("active");
@@ -2188,7 +2294,7 @@ NOTE|完整标题|发布时间YYYY-MM-DD HH:mm|小眼睛浏览数|气泡评论�
         const canvas = document.createElement("canvas");
         canvas.width = 900; canvas.height = 1200;
         const ctx = canvas.getContext("2d");
-        const s = SKINS[activeSkin];
+        const s = SKINS[activeSkin] || SKINS.coral;
         const g = ctx.createLinearGradient(0, 0, 900, 1200);
         g.addColorStop(0, s.stops[0]); g.addColorStop(0.54, s.stops[1]); g.addColorStop(1, s.stops[2]);
         ctx.fillStyle = g; ctx.fillRect(0, 0, 900, 1200);
@@ -2197,19 +2303,51 @@ NOTE|完整标题|发布时间YYYY-MM-DD HH:mm|小眼睛浏览数|气泡评论�
         ctx.beginPath(); ctx.arc(130, 1050, 240, 0, Math.PI * 2); ctx.fill();
         ctx.strokeStyle = "rgba(255,255,255,0.28)"; ctx.lineWidth = 2; ctx.strokeRect(42, 42, 816, 1116);
 
+        // Top-right circular avatar on the 3:4 poster!
+        const avCx = 762, avCy = 138, avR = 58;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(avCx, avCy, avR, 0, Math.PI * 2);
+        ctx.closePath();
+        ctx.clip();
+        if (customAvatarImg) {
+          const iw = customAvatarImg.width, ih = customAvatarImg.height;
+          const side = Math.min(iw, ih);
+          ctx.drawImage(customAvatarImg, (iw - side) / 2, (ih - side) / 2, side, side, avCx - avR, avCy - avR, avR * 2, avR * 2);
+        } else {
+          const avGrad = ctx.createLinearGradient(avCx - avR, avCy - avR, avCx + avR, avCy + avR);
+          avGrad.addColorStop(0, "rgba(255,255,255,0.34)");
+          avGrad.addColorStop(1, "rgba(255,255,255,0.12)");
+          ctx.fillStyle = avGrad;
+          ctx.fillRect(avCx - avR, avCy - avR, avR * 2, avR * 2);
+          ctx.fillStyle = "#FFFFFF";
+          ctx.font = "900 50px 'PingFang SC','Microsoft YaHei',sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText((d.u.n || "红").trim().slice(0, 1), avCx, avCy + 3);
+        }
+        ctx.restore();
+        ctx.beginPath();
+        ctx.arc(avCx, avCy, avR, 0, Math.PI * 2);
+        ctx.strokeStyle = "rgba(255,255,255,0.82)";
+        ctx.lineWidth = 4;
+        ctx.stroke();
+        ctx.textAlign = "left";
+        ctx.textBaseline = "alphabetic";
+
         ctx.fillStyle = "rgba(255,255,255,0.86)";
         ctx.font = "bold 21px 'PingFang SC','Microsoft YaHei',sans-serif";
-        ctx.fillText(`XIAOHONGSHU · ${d.y} ${d.mode === "lite" ? "LITE" : "FULL"} REPORT`, 80, 104);
+        ctx.fillText(`XIAOHONGSHU · ${d.y} ${d.mode === "lite" ? "LITE" : "FULL"} REPORT`, 80, 114);
         ctx.fillStyle = "#FFFFFF";
         ctx.font = "bold 28px 'PingFang SC','Microsoft YaHei',sans-serif";
-        ctx.fillText(`@${d.u.n}${d.u.id ? "  ·  ID " + d.u.id : ""}`, 80, 150);
+        ctx.fillText(`@${d.u.n}${d.u.id ? "  ·  ID " + d.u.id : ""}`, 80, 162);
 
         ctx.font = "900 44px 'PingFang SC','Microsoft YaHei',sans-serif";
         const pt = persona.title;
-        if (pt.length > 12) {
-          ctx.fillText(pt.slice(0, Math.ceil(pt.length / 2)), 80, 224);
-          ctx.fillText(pt.slice(Math.ceil(pt.length / 2)), 80, 282);
-        } else ctx.fillText(pt, 80, 246);
+        if (pt.length > 11) {
+          ctx.fillText(pt.slice(0, Math.ceil(pt.length / 2)), 80, 244);
+          ctx.fillText(pt.slice(Math.ceil(pt.length / 2)), 80, 302);
+        } else ctx.fillText(pt, 80, 266);
 
         ctx.fillStyle = "rgba(255,255,255,0.92)";
         ctx.font = "22px 'PingFang SC','Microsoft YaHei',sans-serif";
@@ -2217,34 +2355,27 @@ NOTE|完整标题|发布时间YYYY-MM-DD HH:mm|小眼睛浏览数|气泡评论�
           d.mode === "lite"
             ? `这一年共统计 ${d.k.t} 篇笔记（${d.allowPrivate ? "含私密" : "仅公开"}），累计收获 ${fmtNum(d.k.lk)} 点赞。`
             : `共统计 ${d.k.t} 篇笔记 · ${fmtNum(d.k.lk)} 赞 · ${fmtNum(d.k.cl)} 藏 · ${fmtNum(d.k.cm)} 评`,
-          80, 336
+          80, 358
         );
 
-        // MBTI Persona Card baked right onto the 3:4 HD Poster!
+        // Concise MBTI Persona Card (clean & minimal, no long paragraph!)
         ctx.fillStyle = "rgba(0,0,0,0.18)";
-        ctx.beginPath(); ctx.roundRect(80, 368, 740, 178, 22); ctx.fill();
-        ctx.strokeStyle = "rgba(255,255,255,0.28)"; ctx.stroke();
+        ctx.beginPath(); ctx.roundRect(80, 396, 740, 126, 22); ctx.fill();
+        ctx.strokeStyle = "rgba(255,255,255,0.28)"; ctx.lineWidth = 2; ctx.stroke();
 
         ctx.fillStyle = "#FFFFFF";
-        ctx.beginPath(); ctx.roundRect(108, 392, 160, 46, 23); ctx.fill();
+        ctx.beginPath(); ctx.roundRect(108, 418, 160, 44, 22); ctx.fill();
         ctx.fillStyle = "#231A17";
         ctx.font = "900 24px 'PingFang SC','Microsoft YaHei',sans-serif";
-        ctx.fillText(`${mbti.em} ${mbti.code}`, 128, 423);
+        ctx.fillText(`${mbti.em} ${mbti.code}`, 128, 448);
 
         ctx.fillStyle = "#FFFFFF";
         ctx.font = "bold 26px 'PingFang SC','Microsoft YaHei',sans-serif";
-        ctx.fillText(`笔记适配性格 · ${mbti.name}`, 286, 424);
-
-        ctx.fillStyle = "rgba(255,255,255,0.92)";
-        ctx.font = "20px 'PingFang SC','Microsoft YaHei',sans-serif";
-        const descLine1 = mbti.desc.slice(0, 30);
-        const descLine2 = mbti.desc.slice(30);
-        ctx.fillText(descLine1, 108, 474);
-        if (descLine2) ctx.fillText(descLine2, 108, 504);
+        ctx.fillText(`笔记适配性格 · ${mbti.name}`, 286, 449);
 
         ctx.fillStyle = s.accent;
-        ctx.font = "bold 18px 'PingFang SC','Microsoft YaHei',sans-serif";
-        ctx.fillText(mbti.axes.join("   ·   "), 108, 532);
+        ctx.font = "bold 19px 'PingFang SC','Microsoft YaHei',sans-serif";
+        ctx.fillText(mbti.axes.join("   ·   "), 108, 498);
 
         const kpis = [
           [`${d.k.t} 篇`, "统计笔记数"],
@@ -2254,26 +2385,26 @@ NOTE|完整标题|发布时间YYYY-MM-DD HH:mm|小眼睛浏览数|气泡评论�
         kpis.forEach((item, i) => {
           const x = 80 + i * 252;
           ctx.fillStyle = "rgba(255,255,255,0.16)";
-          ctx.beginPath(); ctx.roundRect(x, 578, 232, 128, 22); ctx.fill();
+          ctx.beginPath(); ctx.roundRect(x, 556, 232, 132, 22); ctx.fill();
           ctx.strokeStyle = "rgba(255,255,255,0.28)"; ctx.stroke();
-          ctx.fillStyle = "#FFFFFF"; ctx.font = "bold 42px Georgia,serif"; ctx.fillText(item[0], x + 20, 640);
-          ctx.fillStyle = "rgba(255,255,255,0.88)"; ctx.font = "20px 'PingFang SC','Microsoft YaHei',sans-serif"; ctx.fillText(item[1], x + 20, 682);
+          ctx.fillStyle = "#FFFFFF"; ctx.font = "bold 42px Georgia,serif"; ctx.fillText(item[0], x + 20, 620);
+          ctx.fillStyle = "rgba(255,255,255,0.88)"; ctx.font = "20px 'PingFang SC','Microsoft YaHei',sans-serif"; ctx.fillText(item[1], x + 20, 664);
         });
 
         ctx.fillStyle = "rgba(0,0,0,0.16)";
-        ctx.beginPath(); ctx.roundRect(80, 738, 740, 240, 22); ctx.fill();
+        ctx.beginPath(); ctx.roundRect(80, 724, 740, 248, 22); ctx.fill();
         ctx.fillStyle = s.accent; ctx.font = "bold 22px 'PingFang SC','Microsoft YaHei',sans-serif";
-        ctx.fillText(`🏆 ${d.y} 年度高光 TOP 3`, 110, 786);
+        ctx.fillText(`🏆 ${d.y} 年度高光 TOP 3`, 110, 774);
         ctx.fillStyle = "#FFFFFF"; ctx.font = "23px 'PingFang SC','Microsoft YaHei',sans-serif";
         d.top.slice(0, 3).forEach((n, i) => {
           const shortT = n[0].length > 18 ? n[0].slice(0, 18) + "…" : n[0];
-          ctx.fillText(`${["🥇","🥈","🥉"][i]} ${shortT}（${fmtNum(n[3])}赞）`, 110, 840 + i * 48);
+          ctx.fillText(`${["🥇","🥈","🥉"][i]} ${shortT}（${fmtNum(n[3])}赞）`, 110, 830 + i * 50);
         });
 
         ctx.fillStyle = "rgba(255,255,255,0.92)"; ctx.font = "bold 21px 'PingFang SC','Microsoft YaHei',sans-serif";
-        ctx.fillText([...persona.tags.slice(0, 3), `#${mbti.code}${mbti.name}`].join("   "), 80, 1058);
+        ctx.fillText([...persona.tags.slice(0, 3), `#${mbti.code}${mbti.name}`].join("   "), 80, 1054);
         ctx.fillStyle = "rgba(255,255,255,0.68)"; ctx.font = "18px 'PingFang SC','Microsoft YaHei',sans-serif";
-        ctx.fillText("小红书年度报告生成器 · 祝下一年继续闪闪发光！", 80, 1114);
+        ctx.fillText("小红书年度报告生成器 · 祝下一年继续闪闪发光！", 80, 1112);
 
         latestUrl = canvas.toDataURL("image/png");
         document.getElementById("posterImg").src = latestUrl;
