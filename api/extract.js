@@ -119,7 +119,7 @@ async function fetchWithRetry(url, options, retries = 1, diagHint = "") {
     const errCode = data?.error?.code;
     const isRateLimit = resp.status === 429 || errCode === "1302" || errCode === "1305";
     if (isRateLimit && attempt < retries) {
-      await new Promise((r) => setTimeout(r, 1200));
+      await new Promise((r) => setTimeout(r, 1800 * (attempt + 1)));
       continue;
     }
     const baseMsg = data?.error?.message || `上游视觉接口返回 ${resp.status} (code: ${errCode || "unknown"})`;
@@ -147,7 +147,7 @@ export async function runExtraction({ prompt, images, mode = "lite" }, env) {
         },
         body: JSON.stringify({
           model,
-          temperature: 0.1,
+          temperature: 0.01,
           messages: [
             {
               role: "user",
