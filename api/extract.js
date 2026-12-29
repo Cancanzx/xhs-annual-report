@@ -59,6 +59,12 @@ function extractDateTimeParts(str) {
   };
 }
 
+function isCreatorUiNoise(title) {
+  const t = String(title || "").trim();
+  if (!t || t.length < 2) return true;
+  return /^(?:完整标题|完整笔记标题|标题|首页|笔记管理|builder\s*hub|red\s*skill|小工具|数据看板|账号概览|内容分析|粉丝数据|活动中心|笔记灵感|创作学院|创作百科|收起侧边栏|发布笔记|创作服务平台|小红书创作服务平台|全部\s*\d*|已发布|审核中|未通过|搜索已发布的笔记)$/i.test(t);
+}
+
 export function parseModelOutput(text, mode) {
   const raw = String(text || "").trim();
   const profile = { name: "", xhsId: "", bio: "", followers: 0 };
@@ -82,7 +88,7 @@ export function parseModelOutput(text, mode) {
         const dateIdx = p.findIndex((col, idx) => idx >= 2 && /20\d{2}\s*[-/.年]\s*\d{1,2}\s*[-/.月]\s*\d{1,2}/.test(col));
         if (dateIdx < 2) continue;
         const title = p.slice(1, dateIdx).join("｜").trim();
-        if (!title || title === "完整标题" || title === "标题") continue;
+        if (isCreatorUiNoise(title)) continue;
 
         let dt = extractDateTimeParts(p[dateIdx]);
         let numStart = dateIdx + 1;
@@ -135,7 +141,7 @@ export function parseModelOutput(text, mode) {
           title = p.slice(1, endIdx - 1).join("｜").trim();
           likes = parseChineseNum(p[endIdx - 1]);
         }
-        if (!title || title === "完整笔记标题" || title === "标题") continue;
+        if (isCreatorUiNoise(title)) continue;
         notes.push({ title, date: "", time: "", likes, views, collects: 0, comments: 0, vis });
       }
     }
@@ -161,7 +167,7 @@ export function parseModelOutput(text, mode) {
   return { profile, notes, _rawPreview: raw.slice(0, 180) };
 }
 
-async function fetchWithRetry(url, options, retries = 1, diagHint = "") {
+async function fetchWithRetry(url, options, retries = 2, diagHint = "") {
   for (let attempt = 0; attempt <= retries; attempt++) {
     const resp = await fetch(url, options);
     const data = await resp.json().catch(() => ({}));
@@ -169,7 +175,7 @@ async function fetchWithRetry(url, options, retries = 1, diagHint = "") {
     const errCode = data?.error?.code;
     const isRateLimit = resp.status === 429 || errCode === "1302" || errCode === "1305";
     if (isRateLimit && attempt < retries) {
-      await new Promise((r) => setTimeout(r, 1800 * (attempt + 1)));
+      await new Promise((r) => setTimeout(r, 1400 * (attempt + 1)));
       continue;
     }
     const baseMsg = data?.error?.message || `上游视觉接口返回 ${resp.status} (code: ${errCode || "unknown"})`;
@@ -205,7 +211,7 @@ export async function runExtraction({ prompt, images, mode = "lite" }, env) {
           ],
         }),
       },
-      1,
+      2,
       diag
     );
     const text = data.choices?.[0]?.message?.content || "";
