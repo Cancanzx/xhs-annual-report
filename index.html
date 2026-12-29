@@ -1,0 +1,1945 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#FFF7F0" />
+  <title>小红书年度创作报告 · 截图/录屏一键生成 H5</title>
+  <style>
+    :root {
+      --cream: #FFF9F3;
+      --card: rgba(255, 255, 255, 0.94);
+      --ink: #231A17;
+      --ink-sub: #695951;
+      --ink-muted: #9A887E;
+      --border: rgba(120, 82, 56, 0.13);
+      --xhs: #FF2442;
+      --xhs-deep: #D81332;
+      --xhs-soft: #FFECEF;
+      --matcha: #4E8C5A;
+      --matcha-soft: #E8F4EA;
+      --amber: #D9822B;
+      --amber-soft: #FDF2E4;
+      --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-serif: Georgia, "Songti SC", serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      font-family: var(--font-sans);
+      color: var(--ink);
+      background: var(--cream);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .stage {
+      width: 100%;
+      min-height: 100%;
+      height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(255, 36, 66, 0.22), transparent 42%),
+        radial-gradient(circle at 80% 80%, rgba(78, 140, 90, 0.22), transparent 45%),
+        #181210;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .desktop-hint {
+      position: fixed;
+      left: 26px;
+      bottom: 22px;
+      color: rgba(255, 245, 238, 0.72);
+      font-size: 12px;
+      line-height: 1.7;
+      max-width: 260px;
+      pointer-events: none;
+    }
+    .desktop-hint strong { color: #fff; display: block; font-size: 13px; margin-bottom: 2px; }
+
+    .phone-frame {
+      width: 100%;
+      max-width: 420px;
+      height: 100%;
+      max-height: 860px;
+      position: relative;
+      overflow: hidden;
+      background: var(--cream);
+      border-radius: 34px;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.55), 0 0 0 8px rgba(255, 255, 255, 0.08);
+    }
+
+    @media (max-width: 560px) {
+      .desktop-hint { display: none; }
+      .stage { background: var(--cream); }
+      .phone-frame {
+        max-width: 100%;
+        max-height: none;
+        height: 100dvh;
+        border-radius: 0;
+        box-shadow: none;
+      }
+    }
+
+    .hidden { display: none !important; }
+
+    /* === VIEW 1: GENERATOR HUB === */
+    .hub {
+      height: 100%;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(28px + env(safe-area-inset-bottom, 0px));
+      background:
+        radial-gradient(circle at 88% 8%, rgba(255, 36, 66, 0.14), transparent 38%),
+        radial-gradient(circle at 12% 88%, rgba(78, 140, 90, 0.14), transparent 44%),
+        linear-gradient(170deg, #FFFDF9 0%, #FFF4EA 100%);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      padding: 3.5px 9px;
+      border-radius: 999px;
+      background: var(--xhs-soft);
+      color: var(--xhs);
+      margin-bottom: 5px;
+    }
+    .hub-title {
+      font-size: 25px;
+      font-weight: 900;
+      line-height: 1.24;
+      letter-spacing: -0.02em;
+    }
+    .hub-title .grad {
+      background: linear-gradient(120deg, var(--xhs), #FF6F47 65%, var(--amber));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hub-sub { font-size: 12px; color: var(--ink-sub); margin-top: 4px; line-height: 1.5; }
+
+    .glass-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 13px;
+      box-shadow: 0 6px 18px rgba(55, 30, 18, 0.055);
+    }
+
+    /* Version Mode Selector (Lite vs Full) */
+    .mode-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .mode-card {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      border-radius: 15px;
+      padding: 11px 10px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.18s;
+      position: relative;
+    }
+    .mode-card.active {
+      border-color: var(--xhs);
+      background: linear-gradient(155deg, #FFF3F5, #FFFFFF);
+      box-shadow: 0 6px 16px rgba(255, 36, 66, 0.14);
+    }
+    .mode-card .m-tag {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--matcha-soft);
+      color: #2E6338;
+      margin-bottom: 5px;
+    }
+    .mode-card.active .m-tag { background: var(--xhs); color: #fff; }
+    .mode-card .m-name { font-size: 14px; font-weight: 900; color: var(--ink); }
+    .mode-card .m-desc { font-size: 11px; color: var(--ink-sub); margin-top: 3px; line-height: 1.4; }
+
+    /* Private Notes Toggle Row */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--cream);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 10px 12px;
+      margin-top: 10px;
+    }
+    .switch {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background: #D8CCC2;
+      border-radius: 999px;
+      transition: 0.22s;
+    }
+    .slider::before {
+      content: "";
+      position: absolute;
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: 0.22s;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+    }
+    .switch input:checked + .slider { background: var(--xhs); }
+    .switch input:checked + .slider::before { transform: translateX(20px); }
+
+    /* Media Upload Zone (Screenshots + Screen Recording) */
+    .drop-zone {
+      border: 1.5px dashed #E5B4BC;
+      background: #FFF7F8;
+      border-radius: 15px;
+      padding: 16px 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-top: 8px;
+    }
+    .drop-zone:hover, .drop-zone.dragover { border-color: var(--xhs); background: #FFECEF; }
+    .thumb-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 8px 0 2px;
+      scrollbar-width: none;
+    }
+    .thumb-strip::-webkit-scrollbar { display: none; }
+    .thumb-box {
+      position: relative;
+      width: 54px;
+      height: 74px;
+      border-radius: 9px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+      background: #eee;
+    }
+    .thumb-box img { width: 100%; height: 100%; object-fit: cover; }
+    .thumb-del {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(0, 0, 0, 0.6);
+      color: #fff;
+      font-size: 11px;
+      line-height: 17px;
+      cursor: pointer;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .text-in, .select-in {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 12px;
+      font-family: inherit;
+      outline: none;
+    }
+    .text-in:focus, .select-in:focus { border-color: var(--xhs); }
+
+    .cta-btn {
+      width: 100%;
+      border: none;
+      border-radius: 999px;
+      padding: 12px 18px;
+      font-size: 14px;
+      font-weight: 800;
+      color: #fff;
+      background: linear-gradient(135deg, var(--xhs), #FF566B);
+      box-shadow: 0 8px 20px rgba(255, 36, 66, 0.28);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      text-decoration: none;
+    }
+    .cta-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .ghost-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 9px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      text-decoration: none;
+    }
+
+    details.cfg-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 10px 12px;
+      font-size: 12px;
+    }
+    details.cfg-box summary {
+      font-weight: 800;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .status-bar {
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.5;
+      margin-top: 8px;
+      min-height: 18px;
+    }
+    .prog-track {
+      height: 6px;
+      background: #EFE4D8;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
+      display: none;
+    }
+    .prog-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--xhs), var(--amber));
+      transition: width 0.25s ease;
+    }
+
+    /* === VIEW 2: 8-SLIDE VERTICAL STORY REPORT === */
+    .report-root { height: 100%; width: 100%; position: relative; overflow: hidden; }
+    .slides {
+      height: 100%; width: 100%; overflow-y: auto; scroll-snap-type: y mandatory;
+      scroll-behavior: smooth; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    }
+    .slides::-webkit-scrollbar { display: none; }
+    .slide {
+      height: 100%; min-height: 100%; width: 100%; scroll-snap-align: start; scroll-snap-stop: always;
+      position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between;
+      padding: calc(10px + env(safe-area-inset-top, 0px)) 16px calc(16px + env(safe-area-inset-bottom, 0px));
+      gap: 8px;
+    }
+    .slide-top { flex-shrink: 0; display: flex; flex-direction: column; gap: 7px; }
+    .story-bars { display: grid; grid-template-columns: repeat(8, 1fr); gap: 5px; }
+    .s-bar { height: 3.5px; border-radius: 999px; background: rgba(35, 26, 23, 0.14); overflow: hidden; cursor: pointer; }
+    .s-bar-fill { height: 100%; width: 0%; background: var(--xhs); border-radius: 999px; }
+    .s-bar.filled .s-bar-fill { width: 100%; }
+    .bg-clock .s-bar { background: rgba(255, 255, 255, 0.22); }
+    .bg-clock .s-bar-fill { background: #FFB454; }
+    .hud-row { display: flex; justify-content: space-between; align-items: center; gap: 5px; }
+    .hud-pill {
+      display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700;
+      padding: 4.5px 9px; border-radius: 999px; background: rgba(255, 255, 255, 0.88);
+      border: 1px solid var(--border); color: var(--ink); cursor: pointer;
+    }
+    .bg-clock .hud-pill { background: rgba(255, 255, 255, 0.14); border-color: rgba(255, 255, 255, 0.22); color: #FFF8F2; }
+    .slide-body { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-evenly; gap: 8px; }
+
+    .bg-cover { background: radial-gradient(circle at 86% 14%, rgba(255,36,66,0.16), transparent 40%), radial-gradient(circle at 12% 84%, rgba(78,140,90,0.16), transparent 42%), linear-gradient(165deg, #FFFDF9 0%, #FFF3E8 55%, #F6FAF4 100%); }
+    .bg-score { background: radial-gradient(circle at 90% 82%, rgba(255,36,66,0.12), transparent 42%), linear-gradient(170deg, #FFFBF6 0%, #FDF2EA 100%); }
+    .bg-month { background: radial-gradient(circle at 14% 20%, rgba(217,130,43,0.12), transparent 40%), linear-gradient(175deg, #FFFDF9 0%, #F9F2E8 100%); }
+    .bg-clock { background: radial-gradient(circle at 82% 16%, rgba(255,92,114,0.22), transparent 42%), radial-gradient(circle at 14% 84%, rgba(246,169,59,0.18), transparent 45%), linear-gradient(165deg, #211715 0%, #2F1F1B 55%, #1E1614 100%); color: #FFF8F2; }
+    .bg-viral { background: radial-gradient(circle at 15% 18%, rgba(255,36,66,0.13), transparent 42%), linear-gradient(170deg, #FFF9F5 0%, #FCEEEB 100%); }
+    .bg-dna { background: radial-gradient(circle at 85% 18%, rgba(78,140,90,0.15), transparent 42%), linear-gradient(170deg, #FBFDF9 0%, #EEF6EE 100%); }
+    .bg-season { background: radial-gradient(circle at 80% 80%, rgba(52,120,166,0.12), transparent 42%), linear-gradient(170deg, #FFFDF9 0%, #F4F0EA 100%); }
+    .bg-finale { background: radial-gradient(circle at 50% 10%, rgba(255,36,66,0.14), transparent 46%), linear-gradient(175deg, #FFF9F4 0%, #F6EBE2 100%); }
+
+    .bg-clock .kicker { background: rgba(255, 180, 84, 0.18); color: #FFC67A; }
+    .bg-dna .kicker { background: var(--matcha-soft); color: #2E6338; }
+    .bg-clock .glass-card { background: rgba(255, 255, 255, 0.07); border-color: rgba(255, 255, 255, 0.12); box-shadow: none; }
+
+    .slide:not(.in-view) .anim { opacity: 0; transform: translateY(12px); }
+    .anim { transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1), transform 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+    .slide.in-view .d1 { transition-delay: 0.04s; }
+    .slide.in-view .d2 { transition-delay: 0.10s; }
+    .slide.in-view .d3 { transition-delay: 0.16s; }
+    .slide.in-view .d4 { transition-delay: 0.22s; }
+
+    .s-title { font-size: 22px; font-weight: 900; line-height: 1.24; letter-spacing: -0.02em; }
+    .s-sub { font-size: 12px; color: var(--ink-sub); margin-top: 3px; line-height: 1.48; }
+    .bg-clock .s-sub { color: rgba(255, 240, 230, 0.72); }
+    .swipe-cue { flex-shrink: 0; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 11.5px; font-weight: 600; color: var(--ink-muted); padding-top: 4px; cursor: pointer; }
+    .bg-clock .swipe-cue { color: rgba(255, 238, 224, 0.55); }
+    .chevron { display: inline-block; animation: bounceDown 1.6s infinite; }
+    @keyframes bounceDown { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(4px); } }
+
+    .avatar-circle { width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, #FF2442, #FF8E53 55%, #4E8C5A 100%); color: #fff; font-size: 20px; font-weight: 900; display: grid; place-items: center; flex-shrink: 0; }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .mini-chip { font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 999px; background: #fff; border: 1px solid var(--border); color: var(--ink); }
+    .mini-chip.red { background: var(--xhs-soft); border-color: #FFD0D8; color: var(--xhs-deep); }
+    .mini-chip.green { background: var(--matcha-soft); border-color: #C9E3CD; color: #2E6338; }
+    .mini-chip.amber { background: var(--amber-soft); border-color: #F4DCC0; color: #9C5A12; }
+
+    .kpi-2x2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .kpi-tile { background: var(--card); border: 1px solid var(--border); border-radius: 15px; padding: 11px; }
+    .kpi-tile .num { font-family: var(--font-serif); font-size: 26px; font-weight: 900; line-height: 1.05; margin: 3px 0 2px; }
+    .kpi-tile .num.red { color: var(--xhs); }
+    .kpi-tile .num.green { color: var(--matcha); }
+    .kpi-tile .lbl { font-size: 11px; font-weight: 700; color: var(--ink-sub); }
+    .kpi-tile .sub { font-size: 10px; color: var(--ink-muted); margin-top: 2px; }
+    .be-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: rgba(255, 255, 255, 0.88); border: 1px solid var(--border); border-radius: 13px; padding: 9px 11px; font-size: 12px; }
+
+    .seg { display: inline-flex; background: rgba(120, 82, 56, 0.08); padding: 3px; border-radius: 999px; gap: 3px; flex-shrink: 0; }
+    .seg button { border: none; background: transparent; color: var(--ink-sub); font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 999px; cursor: pointer; }
+    .seg button.active { background: #fff; color: var(--xhs); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); }
+
+    .m-chart { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; align-items: end; height: 122px; padding: 10px 2px 3px; }
+    .m-col { display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; cursor: pointer; }
+    .m-val { font-size: 9px; font-weight: 800; color: var(--ink-muted); margin-bottom: 3px; min-height: 11px; }
+    .m-bar { width: 100%; max-width: 17px; border-radius: 6px 6px 3px 3px; background: linear-gradient(180deg, #FF7386, #FF2442); opacity: 0.55; }
+    .m-bar.likes { background: linear-gradient(180deg, #F5B04E, #D96B27); }
+    .m-bar.zero { background: #E3D6C8; }
+    .m-col.active .m-bar { opacity: 1; transform: scaleX(1.15); }
+    .m-col.active .m-lbl, .m-col.active .m-val { color: var(--xhs); font-weight: 900; }
+    .m-lbl { font-size: 10px; color: var(--ink-muted); margin-top: 4px; }
+
+    .clock-bars { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; align-items: end; height: 116px; padding-top: 8px; }
+    .c-col { display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; }
+    .c-num { font-size: 9px; font-weight: 700; color: rgba(255, 240, 230, 0.65); margin-bottom: 3px; min-height: 11px; }
+    .c-bar { width: 100%; border-radius: 5px 5px 2px 2px; background: rgba(255, 255, 255, 0.22); }
+    .c-bar.peak { background: linear-gradient(180deg, #FF7085, #FF2442); box-shadow: 0 0 10px rgba(255, 36, 66, 0.5); }
+    .c-bar.warm { background: linear-gradient(180deg, #FFD07A, #E88724); }
+    .c-lbl { font-size: 9px; color: rgba(255, 240, 230, 0.52); margin-top: 4px; }
+    .twin-box { border-radius: 12px; padding: 8px 9px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.12); }
+
+    .tier-row { display: grid; grid-template-columns: 76px 1fr 44px; align-items: center; gap: 8px; font-size: 12px; margin-bottom: 8px; }
+    .tier-track { height: 11px; background: #F1E6DB; border-radius: 999px; overflow: hidden; }
+    .tier-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--xhs), #FF7588); }
+
+    /* Slide 5: Vertical Conflict-Free Card Deck */
+    .viral-deck-shell { position: relative; display: flex; align-items: stretch; gap: 8px; touch-action: none; }
+    .viral-stage { flex: 1; min-width: 0; position: relative; min-height: 286px; padding-bottom: 12px; }
+    .viral-stage::before, .viral-stage::after {
+      content: ""; position: absolute; left: 10px; right: 10px; bottom: 6px; height: 22px;
+      border-radius: 0 0 18px 18px; background: rgba(255, 255, 255, 0.72); border: 1px solid var(--border); z-index: 1; pointer-events: none;
+    }
+    .viral-stage::after { left: 20px; right: 20px; bottom: 0; background: rgba(255, 255, 255, 0.45); z-index: 0; }
+    .v-card {
+      position: relative; z-index: 2; background: #fff; border: 1px solid var(--border); border-radius: 20px;
+      padding: 15px; box-shadow: 0 10px 24px rgba(55, 30, 18, 0.08);
+      display: flex; flex-direction: column; justify-content: space-between; min-height: 268px;
+    }
+    .v-card.top1 { background: linear-gradient(160deg, #FFF3F5 0%, #FFFFFF 55%); border-color: #FFC3CD; }
+    .v-card.flip-next { animation: cardRiseIn 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+    .v-card.flip-prev { animation: cardDropIn 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes cardRiseIn { from { opacity: 0; transform: translateY(24px) scale(0.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes cardDropIn { from { opacity: 0; transform: translateY(-24px) scale(0.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .v-badge { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 800; padding: 3.5px 10px; border-radius: 999px; background: var(--xhs); color: #fff; }
+    .v-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
+    .v-metrics.cols4 { grid-template-columns: repeat(4, 1fr); }
+    .v-metrics.cols2 { grid-template-columns: repeat(2, 1fr); }
+    .vm { background: var(--cream); border-radius: 10px; padding: 7px 3px; text-align: center; }
+    .vm strong { display: block; font-family: var(--font-serif); font-size: 16px; }
+    .vm span { font-size: 9.5px; color: var(--ink-muted); }
+    .v-rail { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 6px; padding: 4px 2px; }
+    .v-dot { width: 6px; height: 6px; border-radius: 999px; background: rgba(35, 26, 23, 0.16); cursor: pointer; transition: all 0.22s; }
+    .v-dot.active { height: 18px; background: var(--xhs); }
+    .v-controls { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
+    .v-nav-btn { flex: 1; border: 1px solid var(--border); background: #fff; color: var(--ink); border-radius: 999px; padding: 8px 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .v-nav-btn:disabled { opacity: 0.36; cursor: default; }
+    .v-nav-btn.primary { background: var(--xhs-soft); border-color: #FFC6D0; color: var(--xhs-deep); }
+    .v-counter { font-size: 12px; font-weight: 800; color: var(--ink-sub); min-width: 44px; text-align: center; font-family: var(--font-serif); }
+
+    .kw-btn { border: 1px solid var(--border); background: #fff; color: var(--ink); font-size: 12px; font-weight: 700; padding: 6px 11px; border-radius: 999px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
+    .kw-btn span { font-size: 10px; color: var(--matcha); background: var(--matcha-soft); padding: 1px 6px; border-radius: 999px; }
+    .j-pills { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .j-btn { border: 1px solid var(--border); background: rgba(255, 255, 255, 0.85); border-radius: 13px; padding: 7px 4px; text-align: center; cursor: pointer; }
+    .j-btn .em { font-size: 17px; display: block; }
+    .j-btn .ct { font-size: 11px; font-weight: 800; color: var(--ink); display: block; margin-top: 2px; }
+    .j-btn .sn { font-size: 9px; color: var(--ink-muted); }
+    .j-btn.active { background: var(--xhs); border-color: var(--xhs); }
+    .j-btn.active .ct, .j-btn.active .sn { color: #fff; }
+
+    .poster-card {
+      width: 100%; border-radius: 20px; padding: 15px; color: #fff; position: relative; overflow: hidden;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+      box-shadow: 0 12px 28px rgba(45, 20, 14, 0.22);
+    }
+    .poster-card.coral { background: linear-gradient(150deg, #D81332 0%, #FF425B 52%, #FF8C64 100%); }
+    .poster-card.matcha { background: linear-gradient(150deg, #244F2E 0%, #4E8C5A 54%, #8BBE82 100%); }
+    .poster-card.caramel { background: linear-gradient(150deg, #47281B 0%, #8C4E27 54%, #DC9046 100%); }
+    .poster-card::after { content: attr(data-year); position: absolute; right: -10px; bottom: -20px; font-family: var(--font-serif); font-size: 92px; font-weight: 900; opacity: 0.11; pointer-events: none; }
+    .p-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+    .p-stat { background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.24); border-radius: 11px; padding: 6px 5px; text-align: center; }
+    .p-stat strong { display: block; font-family: var(--font-serif); font-size: 17px; line-height: 1.1; }
+    .p-stat span { font-size: 9.5px; opacity: 0.88; }
+    .skin-row { display: flex; justify-content: center; gap: 7px; margin-top: 8px; }
+    .skin-dot { border: 2px solid transparent; background: #fff; border-radius: 999px; padding: 4.5px 10px; font-size: 11px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.06); }
+    .skin-dot.active { border-color: var(--ink); }
+    .skin-dot i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+
+    .sheet-mask { position: absolute; inset: 0; z-index: 80; background: rgba(24, 18, 16, 0.56); backdrop-filter: blur(5px); display: none; align-items: flex-end; }
+    .sheet-mask.open { display: flex; }
+    .sheet { width: 100%; max-height: 86%; background: var(--cream); border-radius: 26px 26px 0 0; padding: 14px 16px 22px; display: flex; flex-direction: column; gap: 10px; }
+    .sheet-handle { width: 40px; height: 4px; border-radius: 999px; background: rgba(35, 26, 23, 0.18); margin: 0 auto 2px; }
+    .sheet-head { display: flex; justify-content: space-between; align-items: center; }
+    .sheet-close { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--border); background: #fff; font-size: 16px; cursor: pointer; }
+    .sheet-search { width: 100%; padding: 10px 14px; border-radius: 999px; border: 1px solid var(--border); background: #fff; font-size: 13px; outline: none; }
+    .sheet-list { overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 2px; }
+    .ar-item { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px; text-decoration: none; color: inherit; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div class="desktop-hint">
+      <strong>📱 小红书年度报告生成器</strong>
+      支持「精简版 / 完整版」双模式！<br />
+      · 直接上传截图或 10 秒滑屏录屏<br />
+      · 支持自由开关「是否统计私密笔记」<br />
+      · 绝不要求登录小红书账号
+    </div>
+
+    <div class="phone-frame" id="phoneFrame">
+
+      <!-- === VIEW 1: DUAL-VERSION GENERATOR HUB === -->
+      <div class="hub" id="hubView">
+        <div>
+          <span class="kicker">🔒 无需登录小红书 · 截图/录屏一键生成</span>
+          <h1 class="hub-title">上传截图或录屏，<br /><span class="grad">生成你的小红书年度报告</span></h1>
+          <p class="hub-sub">自动识别笔记数据，生成 8 页竖屏翻页动画 H5 + 3:4 小红书高清海报。</p>
+        </div>
+
+        <!-- Step 1: Choose Version (Lite vs Full) + Private Toggle -->
+        <div class="glass-card">
+          <strong style="font-size:13.5px;">① 选择生成版本</strong>
+          <div class="mode-grid" id="modeGrid">
+            <button class="mode-card active" data-mode="lite">
+              <span class="m-tag">📱 纯手机 · 30秒</span>
+              <div class="m-name">精简版</div>
+              <div class="m-desc">上传<strong>手机小红书 App 个人主页</strong>截图或滑屏录屏（提取标题、点赞、浏览与关键词）</div>
+            </button>
+            <button class="mode-card" data-mode="full">
+              <span class="m-tag">💻 满血全指标</span>
+              <div class="m-name">完整版</div>
+              <div class="m-desc">上传<strong>电脑创作服务平台 → 笔记管理</strong>截图或录屏（含时间、浏览、赞、藏、评）</div>
+            </button>
+          </div>
+
+          <div class="toggle-row">
+            <div>
+              <div style="font-size:12.5px;font-weight:800;">🔒 统计私密笔记（仅自己可见）</div>
+              <div style="font-size:10.5px;color:var(--ink-muted);" id="privHint">已开启：报告将计入带锁/仅自己可见的笔记</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="includePrivateToggle" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Step 2: Upload Screenshots or Screen Recording -->
+        <div class="glass-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="font-size:13.5px;">② 上传截图或滑屏录屏</strong>
+            <span style="font-size:10.5px;color:var(--xhs);font-weight:700;" id="uploadTip">手机 App 主页图/录屏</span>
+          </div>
+
+          <div class="drop-zone" id="mediaDrop">
+            <div style="font-size:26px;">🖼️ 🎬</div>
+            <div style="font-size:13px;font-weight:800;margin-top:4px;">点击选择截图（可多选）或录屏视频</div>
+            <div style="font-size:11px;color:var(--ink-muted);margin-top:2px;">支持 JPG / PNG / 长截图 / MP4 / MOV（自动本地抽帧去重）</div>
+            <input type="file" id="mediaInput" accept="image/*,video/*" multiple style="display:none;" />
+          </div>
+
+          <div class="thumb-strip hidden" id="thumbStrip"></div>
+
+          <div class="field-row">
+            <input class="text-in" id="nickInput" placeholder="你的昵称（留空自动识别）" />
+            <select class="select-in" id="yearSelect">
+              <option value="2026" selected>2026 年度</option>
+              <option value="2025">2025 年度</option>
+              <option value="0">全部时间</option>
+            </select>
+          </div>
+
+          <button class="cta-btn" id="analyzeBtn" style="margin-top:10px;" disabled>✨ 开始识别并生成年度报告</button>
+          <div class="prog-track" id="progTrack"><div class="prog-fill" id="progFill"></div></div>
+          <div class="status-bar" id="hubStatus"></div>
+        </div>
+
+        <!-- Quick Demo Preview (Respects chosen Lite/Full + Private Toggle!) -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button class="ghost-btn" id="demoLiteBtn">📱 预览精简版示例</button>
+          <button class="ghost-btn" id="demoFullBtn">💻 预览完整版示例</button>
+        </div>
+
+        <!-- Collapsible AI Engine Config & JSON Import -->
+        <details class="cfg-box">
+          <summary><span>⚙️ 识别引擎设置（公开代理 / 自备 API Key）</span><span style="color:var(--ink-muted);font-size:11px;">展开 ▾</span></summary>
+          <div style="margin-top:10px;display:flex;flex-direction:column;gap:8px;">
+            <label style="font-size:11px;color:var(--ink-sub);">识别通道
+              <select class="select-in" id="apiProvider" style="margin-top:3px;">
+                <option value="proxy">公网代理接口（部署后所有人免填 Key）</option>
+                <option value="gemini">直连 Gemini API（推荐，免费额度高）</option>
+                <option value="openai">OpenAI 兼容接口（通义千问 VL / 豆包 / 智谱）</option>
+              </select>
+            </label>
+            <input class="text-in" id="apiEndpoint" placeholder="接口地址（代理如 /api/extract 或兼容 baseURL）" />
+            <input class="text-in" id="apiModel" placeholder="模型名（如 gemini-2.5-flash / qwen-vl-plus）" />
+            <input class="text-in" id="apiKey" type="password" placeholder="API Key（仅保存在本机浏览器，代理模式可留空）" />
+            <div style="font-size:10.5px;color:var(--ink-muted);">💡 也支持直接导入电脑端采集脚本导出的 JSON 或口令：</div>
+            <div style="display:flex;gap:6px;">
+              <button class="ghost-btn" id="importJsonBtn" style="flex:1;padding:7px;">📂 导入 JSON</button>
+              <button class="ghost-btn" id="pasteTokenBtn" style="flex:1;padding:7px;">📋 粘贴口令</button>
+              <input type="file" id="jsonFileInput" accept=".json,.txt" style="display:none;" />
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- === VIEW 2: 8-SLIDE VERTICAL STORY REPORT === -->
+      <div class="report-root hidden" id="reportView">
+        <div class="slides" id="slides"></div>
+
+        <!-- Bottom Sheet: Full Archive -->
+        <div class="sheet-mask" id="archiveSheet">
+          <div class="sheet">
+            <div class="sheet-handle"></div>
+            <div class="sheet-head">
+              <strong style="font-size:15px;">📕 全部已统计笔记</strong>
+              <button class="sheet-close" onclick="closeSheet('archiveSheet')">×</button>
+            </div>
+            <input class="sheet-search" id="arSearch" type="text" placeholder="🔍 搜标题关键词..." />
+            <div style="font-size:11px;color:var(--ink-muted);" id="arCount"></div>
+            <div class="sheet-list" id="arList"></div>
+          </div>
+        </div>
+
+        <!-- Bottom Sheet: 3:4 Poster Preview -->
+        <div class="sheet-mask" id="posterSheet">
+          <div class="sheet" style="align-items:center;">
+            <div class="sheet-handle"></div>
+            <div class="sheet-head" style="width:100%;">
+              <strong style="font-size:15px;">🎉 3:4 高清小红书海报已生成</strong>
+              <button class="sheet-close" onclick="closeSheet('posterSheet')">×</button>
+            </div>
+            <div style="font-size:12px;color:var(--xhs);font-weight:700;">👇 手机端可直接「长按下方图片」保存到相册发小红书！</div>
+            <img id="posterImg" alt="小红书年度报告海报" style="width:74%;max-height:52vh;object-fit:contain;border-radius:16px;box-shadow:0 10px 28px rgba(0,0,0,0.18);" />
+            <button class="cta-btn" id="directDlBtn" style="padding:11px 16px;font-size:13px;">⬇️ 下载 PNG 原图（900×1200）</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    const DEMO_BUNDLE = {"year": 2026, "profile": {"name": "徐安安吃吃", "xhsId": "312192212", "bio": "美美美美美食🥞🍝🍵🥩🍖｜好吃好喝｜沪广逛吃｜校园生活｜探店旅行", "followers": 171, "profileUrl": "https://www.xiaohongshu.com/user/profile/5f5b8ae200000000010070a9"}, "notes": [{"id": "6b168166000000000a03fb3b", "title": "交大老闵行｜被猪杂粥香迷糊了😋正宗认证！", "date": "2026-12-07", "time": "17:50", "views": 420, "likes": 2, "collects": 2, "comments": 0, "vis": "public"}, {"id": "6b0958a7000000002a00d563", "title": "自带这个鸭肠辣酱🌶️去食堂吃拌粉", "date": "2026-11-27", "time": "18:17", "views": 120, "likes": 3, "collects": 0, "comments": 0, "vis": "public"}, {"id": "6b06a10a000000002a00e1d0", "title": "交大老闵行｜吃过数不清次的东北菜😋", "date": "2026-11-25", "time": "16:49", "views": 608, "likes": 16, "collects": 0, "comments": 0, "vis": "public"}, {"id": "6b03bc83000000002a02dff7", "title": "交大闵行附近｜日式拉面🍜好香好香😋", "date": "2026-11-23", "time": "12:09", "views": 1368, "likes": 36, "collects": 0, "comments": 0, "vis": "public"}, {"id": "6b001f76000000002a02c390", "title": "交大四餐｜二楼新窗口开业怒排半小时", "date": "2026-11-20", "time": "18:22", "views": 3900, "likes": 72, "collects": 33, "comments": 36, "vis": "public"}, {"id": "6affc08b000000001803a816", "title": "吃上交大的免费biang biang面（附榜单", "date": "2026-11-20", "time": "11:37", "views": 228, "likes": 6, "collects": 0, "comments": 0, "vis": "public"}, {"id": "6afecaf70000000018038dab", "title": "罗森的新品🍵抹茶铜锣烧浓郁好吃不甜！", "date": "2026-11-19", "time": "18:09", "views": 152, "likes": 4, "collects": 0, "comments": 0, "vis": "public"}, {"id": "6afac9a5000000001802a12d", "title": "交大五餐｜新品韩式鱿鱼煲🦑香辣好吃😋", "date": "2026-11-16", "time": "17:15", "views": 2900, "likes": 48, "collects": 58, "comments": 18, "vis": "public"}, {"id": "6af2de10000000002a02c48b", "title": "交大又一仙品 吃热热脆脆鸡蛋仔在寒冷的天", "date": "2026-11-10", "time": "17:04", "views": 6400, "likes": 134, "collects": 49, "comments": 68, "vis": "public"}, {"id": "6aed4d180000000009010cab", "title": "交大玉兰苑｜新品香辣虾味道不错👍", "date": "2026-11-06", "time": "11:44", "views": 1520, "likes": 40, "collects": 0, "comments": 0, "vis": "public"}, {"id": "6ae32ee0000000001503f8b2", "title": "交大新开的面包店｜开业打折划算可冲😋", "date": "2026-10-29", "time": "19:32", "views": 5200, "likes": 85, "collects": 30, "comments": 107, "vis": "public"}, {"id": "6ae1a9c300000000340295f8", "title": "交大港式牛杂🥘软糯好吃！", "date": "2026-10-28", "time": "15:52", "views": 1786, "likes": 47, "collects": 0, "comments": 0, "vis": "public"}, {"id": "6ad33da7000000000b0046c2", "title": "交大六餐｜蘸水菜🥗糊辣椒和木姜子油香香😋", "date": "2026-10-17", "time": "17:19", "views": 912, "likes": 24, "collects": 0, "comments": 0, "vis": "public"}, {"id": "6ad04a5a000000000a0273fe", "title": "交大食堂｜我的重庆豌杂拌刀削它复活了？！🍜", "date": "2026-10-15", "time": "11:36", "views": 608, "likes": 16, "collects": 0, "comments": 0, "vis": "public"}, {"id": "6acca7590000000014003206", "title": "交大惊现生煎主理人！让我尝尝怎么个事儿", "date": "2026-10-12", "time": "17:24", "views": 1444, "likes": 38, "collects": 0, "comments": 0, "vis": "public"}, {"id": "6acb09d800000000180103cb", "title": "交大广式早茶｜我心中的Top 1它出现了！", "date": "2026-10-11", "time": "12:00", "views": 1102, "likes": 29, "collects": 0, "comments": 0, "vis": "public"}, {"id": "6ac8687400000000140021ec", "title": "交大三餐｜蛋白质拉满的一餐呐", "date": "2026-10-09", "time": "12:07", "views": 380, "likes": 10, "collects": 0, "comments": 0, "vis": "public"}, {"id": "6ac45cf8000000000a023cc9", "title": "交大泰餐｜浓郁！咖喱虾香爆了🦐", "date": "2026-10-06", "time": "10:29", "views": 380, "likes": 10, "collects": 0, "comments": 0, "vis": "public"}, {"id": "6abb88bd000000001303f877", "title": "交大四餐｜咖喱蛋包饭鸡腿好吃！椰香浓郁🥘", "date": "2026-09-29", "time": "17:45", "views": 570, "likes": 15, "collects": 0, "comments": 0, "vis": "public"}, {"id": "6ab8980a000000000b005594", "title": "交大三餐｜贵州蘸水菜 我承认之前声音太大了", "date": "2026-09-27", "time": "12:14", "views": 7100, "likes": 129, "collects": 28, "comments": 79, "vis": "public"}, {"id": "6ab7304200000000180101f3", "title": "罗森谁教你这么做的？我就说怎么这么眼熟", "date": "2026-09-26", "time": "10:38", "views": 418, "likes": 11, "collects": 0, "comments": 0, "vis": "public"}, {"id": "6ab504be000000001800636d", "title": "在交大 开学两周吃了啥🍜🍱", "date": "2026-09-24", "time": "19:08", "views": 608, "likes": 16, "collects": 0, "comments": 0, "vis": "public"}, {"id": "6ab24ca700000000340168b3", "title": "在交大吃正宗本帮麻酱拌面🍜（荷兰弟同款", "date": "2026-09-22", "time": "17:38", "views": 1330, "likes": 35, "collects": 0, "comments": 0, "vis": "public"}, {"id": "6ab0ee0d00000000340143c2", "title": "交大面包节最后一天！也是蹭上热度了", "date": "2026-09-21", "time": "16:42", "views": 120, "likes": 2, "collects": 0, "comments": 0, "vis": "public"}, {"id": "6ab0b04f000000000d027087", "title": "交大四餐｜广式点心阶段测评（品味过正宗茶点", "date": "2026-09-21", "time": "12:19", "views": 1824, "likes": 48, "collects": 0, "comments": 0, "vis": "public"}, {"id": "6aab6701000000002802ffea", "title": "交大哈乐｜菜煎饼来喽，本山东人认证豪吃！", "date": "2026-09-17", "time": "12:05", "views": 3500, "likes": 63, "collects": 38, "comments": 36, "vis": "public"}, {"id": "6aa90c650000000011033a13", "title": "交大三餐｜二楼老北京爆肚粉🍜很顶！👍", "date": "2026-09-15", "time": "17:14", "views": 1140, "likes": 30, "collects": 0, "comments": 0, "vis": "public"}, {"id": "6aa8000f00000000260170a8", "title": "交大五餐东南亚菜｜人爆多！附完整菜单展示", "date": "2026-09-14", "time": "22:09", "views": 4800, "likes": 89, "collects": 76, "comments": 68, "vis": "public"}, {"id": "6aa6affa00000000260141b5", "title": "交大三餐｜重庆小面抄手档口（还我豌杂刀削😭", "date": "2026-09-13", "time": "22:15", "views": 120, "likes": 3, "collects": 0, "comments": 0, "vis": "public"}, {"id": "6aa519a40000000025035146", "title": "返交第一顿｜依旧是四餐小众灵魂单品", "date": "2026-09-12", "time": "17:21", "views": 874, "likes": 23, "collects": 0, "comments": 0, "vis": "public"}, {"id": "6aa0fc48000000000d0279ec", "title": "重庆Day3: 戴公祠➡️白公馆➡️渣滓洞 路线", "date": "2026-09-09", "time": "14:27", "views": 120, "likes": 0, "collects": 0, "comments": 0, "vis": "public"}, {"id": "6a9a5f7a000000002802c00f", "title": "重庆Day2 山城步道➡️十八梯➡️解放碑 路线", "date": "2026-09-04", "time": "14:04", "views": 1330, "likes": 35, "collects": 0, "comments": 0, "vis": "public"}, {"id": "6a97982d000000001001d6a0", "title": "瑞幸咸法酪泰奶🧋｜对味了！", "date": "2026-09-02", "time": "11:29", "views": 120, "likes": 3, "collects": 0, "comments": 0, "vis": "public"}, {"id": "6a967b56000000002802c46b", "title": "重庆Day 1: 防空洞火锅➡️李子坝➡️洪崖洞", "date": "2026-09-01", "time": "15:14", "views": 120, "likes": 0, "collects": 0, "comments": 0, "vis": "public"}, {"id": "6a94f7220000000026005496", "title": "瑞幸新品泰奶鸳鸯拿铁 丝滑浓郁☕️🧋", "date": "2026-08-31", "time": "11:38", "views": 120, "likes": 0, "collects": 0, "comments": 0, "vis": "public"}, {"id": "6a8adb2e00000000260386d9", "title": "广州吃蚝好地方｜吃过的顶级蚝仔🦪", "date": "2026-08-23", "time": "19:36", "views": 120, "likes": 0, "collects": 0, "comments": 0, "vis": "private"}, {"id": "6a89a42100000000280026ce", "title": "个人认为朴朴超市坠值得购入的甜品", "date": "2026-08-22", "time": "21:29", "views": 120, "likes": 3, "collects": 0, "comments": 0, "vis": "public"}, {"id": "6a794169000000002403fd08", "title": "周末两天一晚珠海记忆🌊🐋", "date": "2026-08-10", "time": "11:11", "views": 120, "likes": 3, "collects": 0, "comments": 0, "vis": "private"}, {"id": "6a768c4000000000220324b1", "title": "瑞幸大西瓜椰椰冷萃，好喝的！没有烂西瓜味", "date": "2026-08-08", "time": "09:54", "views": 120, "likes": 1, "collects": 0, "comments": 0, "vis": "public"}, {"id": "6a730f99000000002403f389", "title": "煲珠公这一杯抹茶🍵真的浓郁好喝，配料干净", "date": "2026-08-05", "time": "18:25", "views": 228, "likes": 6, "collects": 0, "comments": 0, "vis": "public"}, {"id": "6a71be80000000000600504b", "title": "广州斑斓馒头吃到了！好吃好喝好香…", "date": "2026-08-04", "time": "18:27", "views": 950, "likes": 25, "collects": 0, "comments": 0, "vis": "public"}, {"id": "6a6f0f14000000002403fd79", "title": "广州番禺烧鹅全太顶了！会一直来吃…", "date": "2026-08-02", "time": "17:34", "views": 120, "likes": 3, "collects": 0, "comments": 0, "vis": "public"}, {"id": "6a6ac4870000000001033b22", "title": "麦麦新品大四角配芥末酱豪吃！😋", "date": "2026-07-30", "time": "11:27", "views": 152, "likes": 4, "collects": 0, "comments": 0, "vis": "public"}, {"id": "6a69cd63000000000301f5d8", "title": "每个山东人路过这里都会笑一声的吧🤣", "date": "2026-07-29", "time": "17:52", "views": 190, "likes": 5, "collects": 0, "comments": 0, "vis": "public"}, {"id": "6a68803d00000000040284e1", "title": "广州番禺真正的农庄桑拿鸡…新鲜", "date": "2026-07-28", "time": "18:11", "views": 120, "likes": 0, "collects": 0, "comments": 0, "vis": "public"}, {"id": "6a66e698000000000402beec", "title": "朴朴超市三重抹茶虎皮卷是好吃的！🍵", "date": "2026-07-27", "time": "13:03", "views": 190, "likes": 5, "collects": 0, "comments": 0, "vis": "public"}, {"id": "6a6196490000000004029f22", "title": "我倒要尝尝天天刷到的农庄柴火鸡好不好吃", "date": "2026-07-23", "time": "12:19", "views": 120, "likes": 3, "collects": 0, "comments": 0, "vis": "public"}, {"id": "6a604c5f00000000010314f0", "title": "寻味广州第7站滋粥楼｜鱼粥鱼皮好吃，芋泥双", "date": "2026-07-22", "time": "12:51", "views": 494, "likes": 13, "collects": 0, "comments": 0, "vis": "public"}, {"id": "6a5cb4b90000000004029643", "title": "分享一个广州吃烤黄油鸡的好地方，香拽了！", "date": "2026-07-19", "time": "19:27", "views": 532, "likes": 14, "collects": 0, "comments": 0, "vis": "public"}, {"id": "6a5c2494000000000101cf16", "title": "我喝这个茶的表情-沈腾皱眉痛苦，但忍不住再", "date": "2026-07-19", "time": "09:12", "views": 120, "likes": 1, "collects": 0, "comments": 0, "vis": "public"}, {"id": "6a5b7b400000000001000009", "title": "没人告诉我金银花露水这么好喝，从垃圾桶捡", "date": "2026-07-18", "time": "21:10", "views": 120, "likes": 0, "collects": 0, "comments": 0, "vis": "private"}, {"id": "6a544000000000001702d3cc", "title": "神奇的瑞幸乳酸菌美式", "date": "2026-07-13", "time": "09:31", "views": 24300, "likes": 565, "collects": 45, "comments": 207, "vis": "public"}, {"id": "6a5223d100000000170097f2", "title": "广州大学城吃到超满意的juejue煲，吃到光盘", "date": "2026-07-11", "time": "19:06", "views": 304, "likes": 8, "collects": 0, "comments": 0, "vis": "public"}, {"id": "6a4f6a47000000001603f7b9", "title": "被遇见小面的新品惊艳了！", "date": "2026-07-09", "time": "17:30", "views": 120, "likes": 3, "collects": 0, "comments": 0, "vis": "public"}, {"id": "6a4e147e000000001702f864", "title": "会为了这口蛋挞再去一次友诚早茶，没想到最", "date": "2026-07-08", "time": "17:12", "views": 120, "likes": 0, "collects": 0, "comments": 0, "vis": "private"}, {"id": "6a4b8d0b000000001c027c6a", "title": "广州早茶｜友诚鼎点有啥好吃啊（菜单在最后", "date": "2026-07-06", "time": "19:10", "views": 836, "likes": 22, "collects": 0, "comments": 0, "vis": "public"}, {"id": "6a4a3637000000001702d0e5", "title": "粥底火锅真是个伟大的发现🥹", "date": "2026-07-05", "time": "18:47", "views": 266, "likes": 7, "collects": 0, "comments": 0, "vis": "public"}, {"id": "6a44f4660000000017009496", "title": "落地广州第一顿｜番禺B记鱼粥啫鸡", "date": "2026-07-01", "time": "19:05", "views": 120, "likes": 3, "collects": 0, "comments": 0, "vis": "public"}, {"id": "6a3f485e000000001503ef19", "title": "交大老闵行｜山东人认证的山东菜馆！", "date": "2026-06-27", "time": "11:49", "views": 3600, "likes": 62, "collects": 58, "comments": 25, "vis": "public"}, {"id": "6a2fcbf6000000001702ad85", "title": "有如此美味的拌面进入交大，怎么才发现而连", "date": "2026-06-15", "time": "17:55", "views": 4100, "likes": 81, "collects": 66, "comments": 31, "vis": "public"}, {"id": "6a278c2d0000000015025e0b", "title": "在交大吃上小龙虾了，四餐蒜蓉、二餐香", "date": "2026-06-09", "time": "11:44", "views": 874, "likes": 23, "collects": 0, "comments": 0, "vis": "public"}, {"id": "6a224df90000000036018bbf", "title": "罗森新品迪拜软曲奇，是酥脆的，好吃！", "date": "2026-06-05", "time": "12:18", "views": 14200, "likes": 392, "collects": 58, "comments": 50, "vis": "public"}, {"id": "6a0455c20000000036019ee1", "title": "交大思源门外的披萨店香晕了🍕", "date": "2026-05-13", "time": "18:43", "views": 760, "likes": 20, "collects": 0, "comments": 0, "vis": "public"}, {"id": "6a005531000000003601b53c", "title": "分享在广州华工附近的美味：鱼粥鸡煲烧腊…", "date": "2026-05-10", "time": "17:51", "views": 380, "likes": 10, "collects": 0, "comments": 0, "vis": "public"}, {"id": "69f47fad000000003701cadd", "title": "鲍师傅两款抹茶新品🍵一夯一拉爆了", "date": "2026-05-01", "time": "18:25", "views": 120, "likes": 2, "collects": 0, "comments": 0, "vis": "public"}, {"id": "69e85417000000002102de75", "title": "打卡世界地球日", "date": "2026-04-22", "time": "12:52", "views": 120, "likes": 0, "collects": 0, "comments": 0, "vis": "private"}, {"id": "69e6195c000000002202768a", "title": "御陕坊不要只吃𰻝𰻝面，牛肉拉条子香爆", "date": "2026-04-20", "time": "20:17", "views": 9800, "likes": 203, "collects": 124, "comments": 67, "vis": "public"}, {"id": "69df5afa000000001a02060b", "title": "交大老闵行附近超绝正宗锅包肉，东北同学认", "date": "2026-04-15", "time": "17:31", "views": 18600, "likes": 596, "collects": 457, "comments": 108, "vis": "public"}, {"id": "69db647b000000001a033edf", "title": "交大｜下雨天来一碗热气腾腾的羊肉烩面", "date": "2026-04-12", "time": "17:23", "views": 684, "likes": 18, "collects": 0, "comments": 0, "vis": "public"}, {"id": "69d8cf09000000001a02b528", "title": "交大真小吃街｜看着还不错的几家", "date": "2026-04-10", "time": "18:20", "views": 608, "likes": 16, "collects": 0, "comments": 0, "vis": "public"}, {"id": "69d8a0b0000000002103adf4", "title": "凑一个迟来的热闹，竟成为绝唱", "date": "2026-04-10", "time": "15:03", "views": 152, "likes": 4, "collects": 0, "comments": 0, "vis": "public"}, {"id": "69d7831600000000210135d6", "title": "近期抹茶记录｜罗森抹茶冰皮月亮蛋糕好好吃", "date": "2026-04-09", "time": "18:44", "views": 120, "likes": 2, "collects": 0, "comments": 0, "vis": "public"}, {"id": "69d502550000000021038c97", "title": "在交大两周吃了啥 ｜ Part 4", "date": "2026-04-07", "time": "21:10", "views": 798, "likes": 21, "collects": 0, "comments": 0, "vis": "public"}, {"id": "69cf35e9000000001a029862", "title": "香迷糊了！在交大吃上红烧肉夹馍了", "date": "2026-04-03", "time": "11:37", "views": 190, "likes": 5, "collects": 0, "comments": 0, "vis": "public"}, {"id": "69ce658d0000000021010b1f", "title": "在交大两周吃了啥 ｜ Part 3", "date": "2026-04-02", "time": "20:48", "views": 1064, "likes": 28, "collects": 0, "comments": 0, "vis": "public"}, {"id": "69cdef660000000021039540", "title": "交大美食节｜烤乳扇香香！", "date": "2026-04-02", "time": "12:24", "views": 342, "likes": 9, "collects": 0, "comments": 0, "vis": "public"}, {"id": "69cce714000000001a028719", "title": "130限定全国交大美食 之 北交上交篇", "date": "2026-04-01", "time": "17:36", "views": 228, "likes": 6, "collects": 0, "comments": 0, "vis": "public"}, {"id": "69cca987000000001a030747", "title": "交大美食节 二餐青团校外人员可以买！", "date": "2026-04-01", "time": "13:13", "views": 1596, "likes": 42, "collects": 0, "comments": 0, "vis": "public"}, {"id": "69c9fc96000000001a033e77", "title": "前线探报！交大七餐小吃街真的要开起来了", "date": "2026-03-30", "time": "12:31", "views": 4200, "likes": 56, "collects": 21, "comments": 80, "vis": "public"}, {"id": "69c89f29000000001a02775f", "title": "在交大印度人做的咖喱饭 正宗到下不去嘴😂", "date": "2026-03-29", "time": "11:40", "views": 5900, "likes": 122, "collects": 17, "comments": 31, "vis": "public"}, {"id": "69c752d0000000002103882b", "title": "交大青团上新｜ 紫薯坚果香爆了（附青团地图", "date": "2026-03-28", "time": "12:02", "views": 1824, "likes": 48, "collects": 0, "comments": 0, "vis": "public"}, {"id": "69c65c30000000001a023299", "title": "晴天的交大真是sha疯了", "date": "2026-03-27", "time": "18:30", "views": 418, "likes": 11, "collects": 0, "comments": 0, "vis": "public"}, {"id": "69c60cbd0000000022001b9f", "title": "在交大吃一口春天 🌱", "date": "2026-03-27", "time": "12:51", "views": 304, "likes": 8, "collects": 0, "comments": 0, "vis": "public"}, {"id": "69c4b1fa000000001a021230", "title": "交大三餐牛肉铁锅炖 确实很不错", "date": "2026-03-26", "time": "12:11", "views": 3300, "likes": 62, "collects": 42, "comments": 29, "vis": "public"}, {"id": "69c264a40000000022000e5a", "title": "交大青团｜蛋黄肉松口味小测评", "date": "2026-03-24", "time": "18:17", "views": 456, "likes": 12, "collects": 0, "comments": 0, "vis": "public"}, {"id": "69bf6332000000002102cb92", "title": "交大校内韩餐｜鱼饼炒年糕", "date": "2026-03-22", "time": "11:34", "views": 1368, "likes": 36, "collects": 0, "comments": 0, "vis": "public"}, {"id": "69bcc56800000000210384db", "title": "交大青团 ｜ 南瓜黑芝麻豪吃！", "date": "2026-03-20", "time": "11:56", "views": 11500, "likes": 295, "collects": 63, "comments": 83, "vis": "public"}, {"id": "69bc0404000000001a0227e5", "title": "交大春日游园会 | 领取绿色烘焙小甜甜", "date": "2026-03-19", "time": "22:11", "views": 418, "likes": 11, "collects": 0, "comments": 0, "vis": "public"}, {"id": "69bb6dc3000000001a029069", "title": "二餐南瓜泥小圆子又换回板栗了，还有新品", "date": "2026-03-19", "time": "11:30", "views": 342, "likes": 9, "collects": 0, "comments": 0, "vis": "public"}, {"id": "69ba7a61000000001a02b919", "title": "雨天的交大校园 ｜ live", "date": "2026-03-18", "time": "18:11", "views": 722, "likes": 19, "collects": 0, "comments": 0, "vis": "public"}, {"id": "69b806f6000000001a0293b6", "title": "交大｜两周甜品饮品摄入", "date": "2026-03-16", "time": "21:34", "views": 950, "likes": 25, "collects": 0, "comments": 0, "vis": "public"}, {"id": "69b531c3000000001a025058", "title": "交大开学两周吃了啥 ｜ Part 2", "date": "2026-03-14", "time": "18:00", "views": 1216, "likes": 32, "collects": 0, "comments": 0, "vis": "public"}, {"id": "69b40c92000000002102d11a", "title": "交大开学两周吃了啥 ｜ Part 1", "date": "2026-03-13", "time": "21:09", "views": 1482, "likes": 39, "collects": 0, "comments": 0, "vis": "public"}, {"id": "69b1218b000000001b015f13", "title": "交大 ｜ 散落校园的一些郁金香🌷附地点定位", "date": "2026-03-11", "time": "16:02", "views": 456, "likes": 12, "collects": 0, "comments": 0, "vis": "public"}, {"id": "69af929f000000001b01e128", "title": "交大七餐要开小吃街了，大家快去填问卷！", "date": "2026-03-10", "time": "11:40", "views": 1292, "likes": 34, "collects": 0, "comments": 0, "vis": "public"}, {"id": "69ae44e4000000001b017457", "title": "交大青团季开始了…", "date": "2026-03-09", "time": "11:56", "views": 266, "likes": 7, "collects": 0, "comments": 0, "vis": "public"}, {"id": "69abd7a20000000016009f4f", "title": "又美了，交大！春天在校园散步简直…", "date": "2026-03-07", "time": "15:45", "views": 380, "likes": 10, "collects": 0, "comments": 0, "vis": "public"}, {"id": "69a957a9000000001b0179dc", "title": "交大茶梅和二月兰开得正艳🌺", "date": "2026-03-05", "time": "18:15", "views": 120, "likes": 3, "collects": 0, "comments": 0, "vis": "public"}, {"id": "69a7eae50000000015031328", "title": "交大花开🌸", "date": "2026-03-04", "time": "16:18", "views": 266, "likes": 7, "collects": 0, "comments": 0, "vis": "public"}, {"id": "69931a73000000001d01340d", "title": "我是春节主理人 交换新春祝福", "date": "2026-02-16", "time": "21:24", "views": 120, "likes": 0, "collects": 0, "comments": 0, "vis": "private"}]};
+
+    // === STATE ===
+    let selectedMode = "lite";      // "lite" (Mobile App Profile) | "full" (PC Creator Note Manager)
+    let includePrivate = true;      // User-controlled private note switch
+    let preparedFrames = [];        // Array of { dataUrl, label } extracted from screenshots or video
+    let LAST_RAW_BUNDLE = null;     // Keeps unfiltered raw bundle so private toggle works live!
+    let CURRENT_DATA = null;
+    let currentSlide = 0;
+    let slideNodes = [];
+    let viralList = [];
+    let viralIndex = 0;
+    let vSort = "likes";
+    let mMode = "count";
+    let activeM = 1;
+    let activeSeason = 0;
+    let activeSkin = "coral";
+
+    // === 1. HUB CONTROLS: MODE & PRIVATE TOGGLE ===
+    const modeCards = document.querySelectorAll("#modeGrid .mode-card");
+    modeCards.forEach(card => card.onclick = () => {
+      modeCards.forEach(c => c.classList.remove("active"));
+      card.classList.add("active");
+      selectedMode = card.dataset.mode;
+      document.getElementById("uploadTip").textContent =
+        selectedMode === "lite" ? "手机 App 主页图 / 录屏" : "电脑笔记管理页图 / 录屏";
+    });
+
+    const privToggle = document.getElementById("includePrivateToggle");
+    privToggle.onchange = () => {
+      includePrivate = privToggle.checked;
+      document.getElementById("privHint").textContent = includePrivate
+        ? "已开启：报告将计入带锁 / 仅自己可见的笔记"
+        : "已关闭：仅统计公开笔记，自动排除仅自己可见";
+    };
+
+    // Persist API config in localStorage
+    const CFG_KEY = "xhs_report_vision_cfg";
+    function loadCfg() {
+      try {
+        const c = JSON.parse(localStorage.getItem(CFG_KEY) || "{}");
+        document.getElementById("apiProvider").value = c.provider || "proxy";
+        document.getElementById("apiEndpoint").value = c.endpoint || "/api/extract";
+        document.getElementById("apiModel").value = c.model || "gemini-2.5-flash";
+        document.getElementById("apiKey").value = c.key || "";
+      } catch (_) {}
+    }
+    function saveCfg() {
+      const c = {
+        provider: document.getElementById("apiProvider").value,
+        endpoint: document.getElementById("apiEndpoint").value.trim(),
+        model: document.getElementById("apiModel").value.trim(),
+        key: document.getElementById("apiKey").value.trim()
+      };
+      localStorage.setItem(CFG_KEY, JSON.stringify(c));
+      return c;
+    }
+    document.getElementById("apiProvider").onchange = () => {
+      const p = document.getElementById("apiProvider").value;
+      const ep = document.getElementById("apiEndpoint");
+      const md = document.getElementById("apiModel");
+      if (p === "proxy") { ep.value = "/api/extract"; md.value = "gemini-2.5-flash"; }
+      else if (p === "gemini") { ep.value = "https://generativelanguage.googleapis.com/v1beta"; md.value = "gemini-2.5-flash"; }
+      else { ep.value = "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions"; md.value = "qwen-vl-plus"; }
+      saveCfg();
+    };
+    ["apiEndpoint", "apiModel", "apiKey"].forEach(id => document.getElementById(id).addEventListener("change", saveCfg));
+    loadCfg();
+
+    // === 2. BROWSER-SIDE IMAGE TILING & VIDEO KEYFRAME SAMPLER ===
+    const mediaDrop = document.getElementById("mediaDrop");
+    const mediaInput = document.getElementById("mediaInput");
+    mediaDrop.onclick = () => mediaInput.click();
+    mediaDrop.ondragover = e => { e.preventDefault(); mediaDrop.classList.add("dragover"); };
+    mediaDrop.ondragleave = () => mediaDrop.classList.remove("dragover");
+    mediaDrop.ondrop = e => {
+      e.preventDefault(); mediaDrop.classList.remove("dragover");
+      if (e.dataTransfer.files.length) ingestMediaFiles(Array.from(e.dataTransfer.files));
+    };
+    mediaInput.onchange = () => {
+      if (mediaInput.files.length) ingestMediaFiles(Array.from(mediaInput.files));
+      mediaInput.value = "";
+    };
+
+    function setProgress(pct, msg, color = "var(--ink-sub)") {
+      const track = document.getElementById("progTrack");
+      const fill = document.getElementById("progFill");
+      const st = document.getElementById("hubStatus");
+      if (pct === null) { track.style.display = "none"; }
+      else { track.style.display = "block"; fill.style.width = Math.min(100, pct) + "%"; }
+      st.style.color = color;
+      st.textContent = msg;
+    }
+
+    // Slice tall scrolling screenshots into overlapping high-res tiles so small text stays crystal clear
+    function processImageFile(file) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          const maxW = 1280;
+          const scale = Math.min(1, maxW / img.width);
+          const w = Math.round(img.width * scale);
+          const h = Math.round(img.height * scale);
+          const tileH = 1920;
+          const out = [];
+          if (h <= tileH * 1.2) {
+            const c = document.createElement("canvas");
+            c.width = w; c.height = h;
+            c.getContext("2d").drawImage(img, 0, 0, w, h);
+            out.push({ dataUrl: c.toDataURL("image/jpeg", 0.84), label: file.name });
+          } else {
+            const step = Math.round(tileH * 0.85);
+            for (let y = 0; y < h; y += step) {
+              const sliceH = Math.min(tileH, h - y);
+              if (sliceH < 200 && out.length > 0) break;
+              const c = document.createElement("canvas");
+              c.width = w; c.height = sliceH;
+              c.getContext("2d").drawImage(img, 0, y / scale, img.width, sliceH / scale, 0, 0, w, sliceH);
+              out.push({ dataUrl: c.toDataURL("image/jpeg", 0.84), label: `${file.name} #${out.length + 1}` });
+              if (y + sliceH >= h || out.length >= 16) break;
+            }
+          }
+          resolve(out);
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("图片读取失败：" + file.name)); };
+        img.src = url;
+      });
+    }
+
+    // Sample keyframes from mobile/PC screen recording directly in browser (zero upload of raw huge MP4!)
+    function processVideoFile(file) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const video = document.createElement("video");
+        video.muted = true;
+        video.playsInline = true;
+        video.preload = "auto";
+        video.src = url;
+
+        video.onloadedmetadata = async () => {
+          const dur = video.duration || 0;
+          if (!dur || !isFinite(dur)) { URL.revokeObjectURL(url); reject(new Error("无法读取视频时长")); return; }
+          const maxFrames = 14;
+          const step = Math.max(0.8, dur / maxFrames);
+          const times = [];
+          for (let t = 0.2; t < dur; t += step) {
+            times.push(Math.min(dur - 0.05, t));
+            if (times.length >= maxFrames) break;
+          }
+          const maxW = 1080;
+          const scale = Math.min(1, maxW / (video.videoWidth || 1080));
+          const cw = Math.round((video.videoWidth || 720) * scale);
+          const ch = Math.round((video.videoHeight || 1280) * scale);
+          const c = document.createElement("canvas");
+          c.width = cw; c.height = ch;
+          const ctx = c.getContext("2d");
+
+          const frames = [];
+          for (let i = 0; i < times.length; i++) {
+            setProgress(Math.round(((i + 1) / times.length) * 60), `🎬 正在本地抽取录屏关键帧 (${i + 1}/${times.length})...`);
+            await new Promise(res => {
+              video.onseeked = res;
+              video.currentTime = times[i];
+            });
+            ctx.drawImage(video, 0, 0, cw, ch);
+            frames.push({ dataUrl: c.toDataURL("image/jpeg", 0.8), label: `录屏 ${times[i].toFixed(1)}s` });
+          }
+          URL.revokeObjectURL(url);
+          resolve(frames);
+        };
+        video.onerror = () => { URL.revokeObjectURL(url); reject(new Error("浏览器不支持该视频编码，请转为 MP4 或上传截图")); };
+      });
+    }
+
+    async function ingestMediaFiles(files) {
+      try {
+        setProgress(15, "📂 正在预处理截图 / 录屏...");
+        for (const f of files) {
+          if (f.type.startsWith("video/")) {
+            const vf = await processVideoFile(f);
+            preparedFrames.push(...vf);
+          } else if (f.type.startsWith("image/")) {
+            const imf = await processImageFile(f);
+            preparedFrames.push(...imf);
+          }
+        }
+        if (preparedFrames.length > 20) preparedFrames = preparedFrames.slice(0, 20);
+        renderThumbs();
+        setProgress(null, `✅ 已准备 ${preparedFrames.length} 张画面，点击下方红色按钮开始识别`, "var(--matcha)");
+      } catch (err) {
+        setProgress(null, "❌ " + err.message, "var(--xhs)");
+      }
+    }
+
+    function renderThumbs() {
+      const strip = document.getElementById("thumbStrip");
+      const btn = document.getElementById("analyzeBtn");
+      btn.disabled = preparedFrames.length === 0;
+      if (!preparedFrames.length) { strip.classList.add("hidden"); return; }
+      strip.classList.remove("hidden");
+      strip.innerHTML = preparedFrames.map((f, i) => `
+        <div class="thumb-box" title="${escHtml(f.label)}">
+          <img src="${f.dataUrl}" alt="frame" />
+          <button class="thumb-del" onclick="removeFrame(${i})">×</button>
+        </div>
+      `).join("");
+    }
+    window.removeFrame = (i) => {
+      preparedFrames.splice(i, 1);
+      renderThumbs();
+    };
+
+    // === 3. MULTIMODAL EXTRACTION (Lite vs Full Specialized Prompts) ===
+    function buildExtractionPrompt(mode, targetYear) {
+      const yearRule = targetYear ? `仅保留 ${targetYear} 年的笔记（如果页面没写年份则全部保留）。` : "保留所有年份的笔记。";
+      if (mode === "lite") {
+        return `你是小红书数据提取专家。这些图片来自【手机小红书 App 个人主页】的截图或录屏关键帧。
+请仔细识别并返回严格 JSON（不要 markdown 代码块，不要多余解释）：
+{
+  "profile": { "name": "博主昵称(无则空)", "xhsId": "小红书号(无则空)", "bio": "简介(无则空)", "followers": 0 },
+  "notes": [
+    { "title": "笔记标题", "likes": 0, "views": 0, "vis": "public或private(有锁/仅自己可见标private)" }
+  ]
+}
+要求：1) 跨多张截图/视频帧重复出现的同一篇笔记请去重合并；2) 中文数字如 1.2万 转为整数 12000；3) ${yearRule}`;
+      }
+      return `你是小红书数据提取专家。这些图片来自【电脑版小红书创作服务平台 → 笔记管理】的截图或录屏关键帧。
+请仔细识别每行笔记的完整数据并返回严格 JSON（不要 markdown 代码块，不要多余解释）：
+{
+  "profile": { "name": "博主昵称(无则空)", "xhsId": "小红书号(无则空)", "bio": "", "followers": 0 },
+  "notes": [
+    { "title": "笔记标题", "date": "YYYY-MM-DD", "time": "HH:mm", "views": 0, "likes": 0, "collects": 0, "comments": 0, "vis": "public或private(标有仅自己可见/私密则为private)" }
+  ]
+}
+要求：1) 跨多张截图/视频帧重复出现的同一篇笔记请按标题+时间去重合并；2) 精确区分观看/浏览(views)、点赞(likes)、收藏(collects)、评论(comments)，中文数字如 1.2万 转为 12000；3) ${yearRule}`;
+    }
+
+    async function callVisionApi(frames, mode, targetYear) {
+      const cfg = saveCfg();
+      const prompt = buildExtractionPrompt(mode, targetYear);
+
+      if (cfg.provider === "proxy") {
+        const endpoint = cfg.endpoint || "/api/extract";
+        const resp = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ mode, year: targetYear, prompt, images: frames.map(f => f.dataUrl) })
+        });
+        if (!resp.ok) {
+          throw new Error(`代理接口返回 ${resp.status}（如尚未部署后端代理，请在下方「⚙️ 识别引擎设置」切换为 Gemini 或兼容 API Key 直连测试）`);
+        }
+        return await resp.json();
+      }
+
+      if (!cfg.key) throw new Error("请先在下方「⚙️ 识别引擎设置」填入 API Key（或部署公开代理接口）");
+
+      if (cfg.provider === "gemini") {
+        const model = cfg.model || "gemini-2.5-flash";
+        const base = (cfg.endpoint || "https://generativelanguage.googleapis.com/v1beta").replace(/\/$/, "");
+        const parts = [
+          { text: prompt },
+          ...frames.map(f => ({
+            inline_data: { mime_type: "image/jpeg", data: f.dataUrl.split(",")[1] }
+          }))
+        ];
+        const resp = await fetch(`${base}/models/${model}:generateContent?key=${encodeURIComponent(cfg.key)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts }],
+            generationConfig: { responseMimeType: "application/json", temperature: 0.1 }
+          })
+        });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data.error ? data.error.message : "Gemini 请求失败");
+        const txt = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+        return JSON.parse(txt.replace(/^```json\s*|```$/g, "").trim());
+      }
+
+      // OpenAI-compatible Vision API (Qwen-VL / Doubao / GLM-4V / OpenAI)
+      const content = [
+        { type: "text", text: prompt },
+        ...frames.map(f => ({ type: "image_url", image_url: { url: f.dataUrl } }))
+      ];
+      const resp = await fetch(cfg.endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${cfg.key}` },
+        body: JSON.stringify({
+          model: cfg.model || "qwen-vl-plus",
+          temperature: 0.1,
+          messages: [{ role: "user", content }]
+        })
+      });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.error ? data.error.message : "视觉接口请求失败");
+      const txt = data.choices?.[0]?.message?.content || "";
+      const jsonMatch = txt.match(/\{[\s\S]*\}/);
+      if (!jsonMatch) throw new Error("模型未返回有效 JSON，请重试");
+      return JSON.parse(jsonMatch[0]);
+    }
+
+    document.getElementById("analyzeBtn").onclick = async () => {
+      if (!preparedFrames.length) return;
+      const btn = document.getElementById("analyzeBtn");
+      btn.disabled = true;
+      try {
+        const yr = Number(document.getElementById("yearSelect").value);
+        setProgress(70, `🤖 正在用多模态视觉模型识别 ${preparedFrames.length} 张画面（${selectedMode === "lite" ? "精简版" : "完整版"}）...`);
+        const extracted = await callVisionApi(preparedFrames, selectedMode, yr);
+        const userNick = document.getElementById("nickInput").value.trim();
+        const bundle = {
+          mode: selectedMode,
+          year: yr || 2026,
+          profile: {
+            name: userNick || extracted.profile?.name || "小红书创作者",
+            xhsId: extracted.profile?.xhsId || "",
+            bio: extracted.profile?.bio || "",
+            followers: Number(extracted.profile?.followers) || 0,
+            profileUrl: "https://www.xiaohongshu.com"
+          },
+          notes: Array.isArray(extracted.notes) ? extracted.notes : []
+        };
+        if (!bundle.notes.length) throw new Error("未从画面中识别到笔记，请确认截图清晰包含笔记列表");
+        setProgress(100, `✅ 成功识别 ${bundle.notes.length} 篇笔记，正在生成年度报告...`, "var(--matcha)");
+        openBundleReport(bundle);
+      } catch (err) {
+        setProgress(null, "❌ " + err.message, "var(--xhs)");
+      } finally {
+        btn.disabled = preparedFrames.length === 0;
+      }
+    };
+
+    // === 4. UNIVERSAL ANALYTICS ENGINE (Lite + Full + Private Note Filtering!) ===
+    const STOP_WORDS = new Set([
+      "的","了","在","是","我","有","和","就","不","人","都","一","一个","上","也","很","到","说","要","去","你","会","着","没有","看","好","自己","这","那","啊","吧","吗","呢","啦","哦","呀","哈哈","真的","今天","分享","记录","日常","推荐","一下","怎么","什么","太","超级","终于","已经","就是","还是","可以","大家","我们","这个","那个","这么","那么","附","篇","年","月","日","第","天","次","份","个","家","里","外","来","吃","喝","买","用","做","拍","写"
+    ]);
+
+    function extractKeywords(notes) {
+      const freq = new Map();
+      for (const n of notes) {
+        const title = (n.title || "").replace(/[｜|：:，,。！？!?.、（）()【】\[\]「」《》“”"'~～\-—·]/g, " ");
+        const seen = new Set();
+        for (const seg of title.split(/\s+/).filter(Boolean)) {
+          const chunks = seg.match(/[\u4e00-\u9fa5]{2,}/g) || [];
+          for (const ch of chunks) {
+            if (ch.length <= 4) seen.add(ch);
+            else {
+              for (let len = 2; len <= 3; len++) {
+                for (let i = 0; i <= ch.length - len; i++) {
+                  const sub = ch.slice(i, i + len);
+                  if (!STOP_WORDS.has(sub[0]) && !STOP_WORDS.has(sub[sub.length - 1])) seen.add(sub);
+                }
+              }
+            }
+          }
+        }
+        seen.forEach(tok => { if (tok.length >= 2 && !STOP_WORDS.has(tok)) freq.set(tok, (freq.get(tok) || 0) + 1); });
+      }
+      return [...freq.entries()].filter(([, c]) => c >= 2).sort((a, b) => b[1] - a[1]).slice(0, 10);
+    }
+
+    function fmtNum(v) {
+      const n = Number(v) || 0;
+      if (n >= 10000) return (n / 10000).toFixed(1).replace(/\.0$/, "") + "万";
+      return n.toLocaleString();
+    }
+
+    function escHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function analyzeBundle(bundle, modeOverride, allowPrivate) {
+      const year = bundle.year || 2026;
+      const profile = bundle.profile || { name: "小红书创作者", xhsId: "", bio: "", followers: 0 };
+      const allNotes = (bundle.notes || []).map((n, i) => {
+        const hasDate = Boolean(n.date && /^20\d\d-\d\d-\d\d/.test(String(n.date)));
+        const hasTime = Boolean(n.time && /^\d\d:\d\d/.test(String(n.time)));
+        const dateStr = hasDate ? String(n.date).slice(0, 10) : "";
+        const timeStr = hasTime ? String(n.time).slice(0, 5) : "";
+        const dtParts = hasDate ? dateStr.split("-").map(Number) : [year, 1, 1];
+        const m = hasDate ? (dtParts[1] || 1) : 0;
+        const hr = hasTime ? Number(timeStr.split(":")[0]) : -1;
+        const wd = hasDate ? ((new Date(dtParts[0], m - 1, dtParts[2]).getDay() + 6) % 7) : -1;
+        return {
+          id: n.id || String(i),
+          title: n.title || "无标题笔记",
+          date: dateStr,
+          time: timeStr,
+          month: m,
+          hour: hr,
+          weekday: wd,
+          views: Number(n.views) || 0,
+          likes: Number(n.likes) || 0,
+          collects: Number(n.collects) || 0,
+          comments: Number(n.comments) || 0,
+          vis: n.vis === "private" ? "private" : "public"
+        };
+      });
+
+      const privTotal = allNotes.filter(n => n.vis === "private").length;
+      const notes = allowPrivate ? allNotes : allNotes.filter(n => n.vis !== "private");
+      const mode = modeOverride || bundle.mode || "full";
+      const isLite = mode === "lite";
+
+      // In Lite mode, strip full-only fields cleanly if previewing from full demo
+      const effectiveNotes = isLite
+        ? notes.map(n => ({ ...n, date: "", time: "", month: 0, hour: -1, weekday: -1, collects: 0, comments: 0 }))
+        : notes;
+
+      const t = effectiveNotes.length;
+      const pub = effectiveNotes.filter(n => n.vis !== "private").length;
+      const privIncluded = t - pub;
+      const vw = effectiveNotes.reduce((s, n) => s + n.views, 0);
+      const lk = effectiveNotes.reduce((s, n) => s + n.likes, 0);
+      const cl = effectiveNotes.reduce((s, n) => s + n.collects, 0);
+      const cm = effectiveNotes.reduce((s, n) => s + n.comments, 0);
+
+      const hasDates = !isLite && effectiveNotes.some(n => n.month > 0);
+      const hasTimes = !isLite && effectiveNotes.some(n => n.hour >= 0);
+
+      const dayMap = new Map();
+      effectiveNotes.forEach(n => { if (n.date) dayMap.set(n.date, (dayMap.get(n.date) || 0) + 1); });
+      const daysSorted = [...dayMap.keys()].sort();
+      let maxStk = daysSorted.length ? 1 : 0, curStk = 1;
+      for (let i = 1; i < daysSorted.length; i++) {
+        const diff = (new Date(daysSorted[i]) - new Date(daysSorted[i - 1])) / 86400000;
+        if (Math.round(diff) === 1) { curStk++; if (curStk > maxStk) maxStk = curStk; }
+        else curStk = 1;
+      }
+      const dbl = [...dayMap.values()].filter(c => c >= 2).length;
+
+      const mArr = Array.from({ length: 12 }, () => [0, 0]);
+      const mtArr = Array(12).fill("");
+      if (hasDates) {
+        for (let m = 1; m <= 12; m++) {
+          const list = effectiveNotes.filter(n => n.month === m).sort((a, b) => b.likes - a.likes);
+          mArr[m - 1] = [list.length, list.reduce((s, n) => s + n.likes, 0)];
+          mtArr[m - 1] = list[0] ? list[0].title : "";
+        }
+      }
+
+      const hArr = Array(24).fill(0);
+      const wArr = Array(7).fill(0);
+      effectiveNotes.forEach(n => {
+        if (n.hour >= 0) hArr[n.hour]++;
+        if (n.weekday >= 0) wArr[n.weekday]++;
+      });
+
+      const chrono = hasDates ? [...effectiveNotes].sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)) : [];
+      const firstN = chrono[0], lastN = chrono[chrono.length - 1];
+      const timed = effectiveNotes.filter(n => n.hour >= 0);
+      const earlyN = timed.length ? [...timed].sort((a, b) => ((a.hour >= 5 ? a.hour : a.hour + 24) * 60 + Number(a.time.slice(3))) - ((b.hour >= 5 ? b.hour : b.hour + 24) * 60 + Number(b.time.slice(3))))[0] : null;
+      const lateN = timed.length ? [...timed].sort((a, b) => ((b.hour < 5 ? b.hour + 24 : b.hour) * 60 + Number(b.time.slice(3))) - ((a.hour < 5 ? a.hour + 24 : a.hour) * 60 + Number(a.time.slice(3))))[0] : null;
+
+      // Like-tier breakdown (especially great for Lite mode!)
+      const tiers = [
+        ["🔥 百赞爆款", effectiveNotes.filter(n => n.likes >= 100).length],
+        ["🌟 50~99 赞", effectiveNotes.filter(n => n.likes >= 50 && n.likes < 100).length],
+        ["💛 10~49 赞", effectiveNotes.filter(n => n.likes >= 10 && n.likes < 50).length],
+        ["🌱 10 赞以内", effectiveNotes.filter(n => n.likes < 10).length]
+      ];
+
+      const top = [...effectiveNotes]
+        .sort((a, b) => (b.likes + b.collects * 1.2 + b.comments * 1.5) - (a.likes + a.collects * 1.2 + a.comments * 1.5))
+        .slice(0, 8)
+        .map(n => [n.title, n.date ? n.date.slice(5) : (n.vis === "private" ? "🔒私密" : "公开"), n.views, n.likes, n.collects, n.comments, n.id]);
+
+      const seasonMonths = [[3, 4, 5], [6, 7, 8], [9, 10, 11], [12, 1, 2]];
+      const qArr = seasonMonths.map(ms => {
+        const list = effectiveNotes.filter(n => ms.includes(n.month)).sort((a, b) => b.likes - a.likes);
+        return [list.length, list.reduce((s, n) => s + n.likes, 0), list[0] ? list[0].title : ""];
+      });
+
+      return {
+        v: 1,
+        mode,
+        allowPrivate,
+        privTotal,
+        y: year,
+        u: { n: profile.name || "小红书创作者", id: profile.xhsId || "", bio: profile.bio || "", f: profile.followers || 0, url: profile.profileUrl || "" },
+        k: { t, pub, privIncluded, vw, lk, cl, cm, days: daysSorted.length, stk: maxStk, dbl, maxLk: top[0] ? top[0][3] : 0 },
+        hasDates,
+        hasTimes,
+        tiers,
+        m: mArr,
+        mt: mtArr,
+        h: hArr,
+        w: wArr,
+        tm: {
+          e: earlyN ? `${earlyN.time}|${earlyN.title}` : "",
+          l: lateN ? `${lateN.time}|${lateN.title}` : "",
+          first: firstN ? `${firstN.date.slice(5)}|${firstN.title}` : "",
+          last: lastN ? `${lastN.date.slice(5)}|${lastN.title}` : ""
+        },
+        top,
+        kw: extractKeywords(effectiveNotes),
+        q: qArr,
+        _fullNotes: effectiveNotes
+      };
+    }
+
+    function buildPersona(d) {
+      const { k, h, kw, hasTimes } = d;
+      const mealCnt = h[11] + h[12] + h[17] + h[18];
+      const nightCnt = h[22] + h[23] + h[0] + h[1] + h[2] + h[3];
+      const total = Math.max(1, k.t);
+
+      let prefix = "热爱生活的";
+      if (hasTimes && mealCnt / total >= 0.45) prefix = "准点开饭的";
+      else if (hasTimes && nightCnt / total >= 0.25) prefix = "深夜灵感捕手·";
+      else if (k.t >= 60) prefix = "高产分享·";
+
+      const topKw = (kw && kw[0]) ? kw[0][0] : "宝藏生活";
+      let suffix = "记录家";
+      if (k.cl > 0 && k.cl / Math.max(1, k.lk) >= 0.35) suffix = "干货收割机";
+      else if (k.cm > 0 && k.cm / Math.max(1, k.lk) >= 0.25) suffix = "热议制造机";
+      else if (k.maxLk >= 300) suffix = "爆款制造机";
+      else suffix = "鉴赏家";
+
+      const tags = [
+        `#${d.y}发帖${k.t}篇`,
+        ...(kw || []).slice(0, 2).map(([w]) => `#${w}`),
+        d.mode === "lite" ? "#小红书精简年报" : "#创作者完整年报"
+      ];
+      return { title: `${prefix}${topKw}${suffix}`, tags };
+    }
+
+    function openBundleReport(bundle, modeOverride) {
+      LAST_RAW_BUNDLE = bundle;
+      const m = modeOverride || bundle.mode || selectedMode;
+      const analyzed = analyzeBundle(bundle, m, includePrivate);
+      renderReport(analyzed);
+    }
+
+    // Live Private Toggle INSIDE the report!
+    window.togglePrivateInReport = () => {
+      if (!LAST_RAW_BUNDLE) return;
+      includePrivate = !includePrivate;
+      privToggle.checked = includePrivate;
+      privToggle.onchange();
+      const analyzed = analyzeBundle(LAST_RAW_BUNDLE, CURRENT_DATA.mode, includePrivate);
+      renderReport(analyzed);
+    };
+
+    // === 5. RENDER 8-SLIDE ADAPTIVE REPORT (LITE & FULL) ===
+    function slideHeaderHtml(pageNum, d) {
+      const bars = Array.from({ length: 8 }, (_, i) =>
+        `<div class="s-bar ${i < pageNum ? "filled" : ""}" onclick="goSlide(${i})"><div class="s-bar-fill"></div></div>`
+      ).join("");
+      const privPill = d.privTotal > 0
+        ? `<button class="hud-pill" onclick="togglePrivateInReport()" title="点击切换是否包含私密笔记">${d.allowPrivate ? "🔓 含私密" : "🔒 仅公开"}</button>`
+        : "";
+      return `
+        <div class="slide-top">
+          <div class="story-bars">${bars}</div>
+          <div class="hud-row">
+            <div style="display:flex;gap:4px;align-items:center;">
+              <button class="hud-pill" onclick="showHub()">← 返回</button>
+              <span class="hud-pill">${d.mode === "lite" ? "📱精简" : "💻完整"} · ${pageNum}/8</span>
+            </div>
+            <div style="display:flex;gap:4px;align-items:center;">
+              ${privPill}
+              ${d._fullNotes && d._fullNotes.length ? `<button class="hud-pill" onclick="openArchive()">🔍</button>` : ""}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderReport(d) {
+      CURRENT_DATA = d;
+      document.getElementById("hubView").classList.add("hidden");
+      document.getElementById("reportView").classList.remove("hidden");
+
+      const { y, u, k, m, h, w, tm, top, kw, q, mode, hasDates, hasTimes, tiers } = d;
+      const isLite = mode === "lite";
+      const hasViews = k.vw > 0;
+      const persona = buildPersona(d);
+      const avatarChar = (u.n || "红").trim().slice(0, 1);
+
+      let peakMCnt = 0, peakMIdx = 0, peakMLk = -1, peakMLkIdx = 0;
+      m.forEach(([c, l], i) => {
+        if (c > peakMCnt) { peakMCnt = c; peakMIdx = i; }
+        if (l > peakMLk) { peakMLk = l; peakMLkIdx = i; }
+      });
+      activeM = peakMIdx + 1;
+      mMode = "count";
+
+      let peakH = 12, peakHCnt = 0;
+      h.forEach((c, hr) => { if (c > peakHCnt) { peakHCnt = c; peakH = hr; } });
+      const wds = ["周一","周二","周三","周四","周五","周六","周日"];
+      let peakWd = 0; w.forEach((c, i) => { if (c > w[peakWd]) peakWd = i; });
+
+      const [firstD, firstT] = (tm.first || "|").split("|");
+      const [lastD, lastT] = (tm.last || "|").split("|");
+      const [earlyTm, earlyT] = (tm.e || "|").split("|");
+      const [lateTm, lateT] = (tm.l || "|").split("|");
+      const mealPct = Math.round(((h[11] + h[12] + h[17] + h[18]) / Math.max(1, k.t)) * 100);
+      const nightCnt = h[23] + h[0] + h[1] + h[2] + h[3] + h[4] + h[5];
+
+      const buckets = Array.from({ length: 12 }, (_, i) => h[i * 2] + h[i * 2 + 1]);
+      const maxB = Math.max(...buckets, 1);
+      const clockBarsHtml = buckets.map((cnt, i) => {
+        const hr = i * 2;
+        const px = cnt === 0 ? 4 : Math.max(10, Math.round((cnt / maxB) * 86));
+        const cls = cnt === maxB ? "peak" : (cnt >= maxB * 0.65 ? "warm" : "");
+        return `<div class="c-col"><div class="c-num">${cnt || ""}</div><div class="c-bar ${cls}" style="height:${px}px"></div><div class="c-lbl">${hr}h</div></div>`;
+      }).join("");
+
+      const privScopeNote = d.privTotal > 0
+        ? (d.allowPrivate ? `已含 ${k.privIncluded} 篇仅自己可见（点击右上角可切换仅公开）` : `已自动排除 ${d.privTotal} 篇仅自己可见（点击右上角可包含）`)
+        : "全部为公开笔记";
+
+      // Slide 3 content: Full -> Monthly Pulse | Lite -> Like-Tier Growth Ladder
+      const slide3Html = hasDates ? `
+        <div class="anim d1" style="display:flex;justify-content:space-between;align-items:flex-end;gap:8px;">
+          <div>
+            <span class="kicker">02 · 月度脉冲</span>
+            <h2 class="s-title">${peakMIdx + 1}月最高产（${peakMCnt}篇）<br />${peakMLkIdx + 1}月获赞巅峰</h2>
+          </div>
+          <div class="seg" id="mSeg"><button class="active" data-m="count">发帖</button><button data-m="likes">获赞</button></div>
+        </div>
+        <div class="glass-card anim d2">
+          <div style="font-size:11px;color:var(--ink-muted);display:flex;justify-content:space-between;">
+            <span>👆 点按任意月份柱子查看代表作</span><span id="mPeakLabel" style="color:var(--xhs);font-weight:700;"></span>
+          </div>
+          <div class="m-chart" id="mChart"></div>
+        </div>
+        <div class="glass-card anim d3" id="mStoryBox"></div>
+      ` : `
+        <div class="anim d1">
+          <span class="kicker">02 · 爆款点赞梯队（精简版）</span>
+          <h2 class="s-title">诞生 ${tiers[0][1]} 篇百赞爆款！<br />最高单篇 ${fmtNum(k.maxLk)} 赞</h2>
+          <p class="s-sub">按单篇获赞表现分布（上传电脑版「笔记管理」可解锁月度柱状图）</p>
+        </div>
+        <div class="glass-card anim d2">
+          ${tiers.map(([lbl, cnt]) => {
+            const pct = Math.max(4, Math.round((cnt / Math.max(1, k.t)) * 100));
+            return `<div class="tier-row"><span style="font-weight:700;">${lbl}</span><div class="tier-track"><div class="tier-fill" style="width:${pct}%"></div></div><strong style="text-align:right;">${cnt}篇</strong></div>`;
+          }).join("")}
+        </div>
+        <div class="glass-card anim d3" style="font-size:12px;color:var(--ink-sub);line-height:1.6;">
+          💡 你的平均单篇获赞达到 <strong>${(k.lk / Math.max(1, k.t)).toFixed(1)} 赞</strong>，头部 3 篇笔记贡献了全年 <strong>${Math.round(((top.slice(0, 3).reduce((s, x) => s + x[3], 0)) / Math.max(1, k.lk)) * 100)}%</strong> 的总点赞！
+        </div>
+      `;
+
+      // Slide 4 content: Full -> 24h Posting Clock | Lite -> Hit Rate & Influence Spotlight
+      const slide4Html = hasTimes ? `
+        <div class="anim d1">
+          <span class="kicker">03 · 发帖生物钟</span>
+          <h2 class="s-title">${peakH}点是你的灵感巅峰！<br />${mealPct >= 45 ? `${mealPct}% 精准卡在饭点` : (nightCnt === 0 ? "23点后0发帖 · 极其自律" : `最爱在${wds[peakWd]}分享`)}</h2>
+          <p class="s-sub">按 24 小时统计你的创作节律（每柱为 2 小时区间）</p>
+        </div>
+        <div class="glass-card anim d2">
+          <div style="font-size:11px;color:rgba(255,240,230,0.7);display:flex;justify-content:space-between;">
+            <span>00:00 – 24:00 发帖分布</span><span style="color:#FFC67A;font-weight:800;">峰值 ${peakH}时（${peakHCnt}篇）</span>
+          </div>
+          <div class="clock-bars">${clockBarsHtml}</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
+            <div class="twin-box"><strong style="color:#FFD07A;font-size:12px;">📅 最勤快的一天</strong><span style="font-size:11px;color:rgba(255,240,230,0.75);">${wds[peakWd]}（共 ${w[peakWd]} 篇）</span></div>
+            <div class="twin-box"><strong style="color:#FF8295;font-size:12px;">🌙 深夜 23–05 点</strong><span style="font-size:11px;color:rgba(255,240,230,0.75);">${nightCnt === 0 ? "0 篇 · 绝不熬夜！" : `共 ${nightCnt} 篇深夜灵感`}</span></div>
+          </div>
+        </div>
+        <div class="glass-card anim d3" style="font-size:11.5px;line-height:1.68;color:rgba(255,244,236,0.88);">
+          ${earlyTm ? `<div>🌅 <strong>最早发帖 ${escHtml(earlyTm)}</strong> · 《${escHtml(earlyT).slice(0, 18)}》</div>` : ""}
+          ${lateTm ? `<div>🌙 <strong>最晚发帖 ${escHtml(lateTm)}</strong> · 《${escHtml(lateT).slice(0, 18)}》</div>` : ""}
+        </div>
+      ` : `
+        <div class="anim d1">
+          <span class="kicker">03 · 影响力高光时刻</span>
+          <h2 class="s-title">头号爆款狂揽 ${fmtNum(k.maxLk)} 赞<br />你的内容自带种草力</h2>
+          <p class="s-sub">精简版根据主页帖子表现生成的含金量透视</p>
+        </div>
+        <div class="glass-card anim d2" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="twin-box"><strong style="color:#FFD07A;font-size:13px;">🏆 年度点赞天花板</strong><span style="font-size:12px;color:rgba(255,244,236,0.9);">《${escHtml(top[0] ? top[0][0] : "")}》（❤️ ${fmtNum(k.maxLk)}）</span></div>
+          <div class="twin-box"><strong style="color:#FF8295;font-size:13px;">📈 爆款命中率（≥50赞）</strong><span style="font-size:12px;color:rgba(255,244,236,0.9);">共 ${tiers[0][1] + tiers[1][1]} 篇，占比 ${Math.round(((tiers[0][1] + tiers[1][1]) / Math.max(1, k.t)) * 100)}%</span></div>
+          ${hasViews ? `<div class="twin-box"><strong style="color:#9DE0A8;font-size:13px;">👀 累计曝光阅读</strong><span style="font-size:12px;color:rgba(255,244,236,0.9);">总浏览 ${fmtNum(k.vw)} · 点赞转化率 ${(k.lk / Math.max(1, k.vw) * 100).toFixed(1)}%</span></div>` : ""}
+        </div>
+        <div class="glass-card anim d3" style="font-size:11.5px;color:rgba(255,240,230,0.75);">
+          💡 提示：切换到「完整版」上传电脑版创作服务平台「笔记管理」截图或录屏，即可解锁精确到小时的 24h 发帖生物钟与收藏/评论排行！
+        </div>
+      `;
+
+      // Slide 7 content: Full -> 4 Seasons | Lite -> Content Highlights Summary
+      const slide7Html = hasDates ? `
+        <div class="anim d1">
+          <span class="kicker">06 · 四季创作曲线</span>
+          <h2 class="s-title">春夏秋冬，记录下<br />一整年的高光瞬间</h2>
+        </div>
+        <div class="j-pills anim d2" id="seasonPills"></div>
+        <div class="glass-card anim d3" id="seasonDetail" style="display:flex;flex-direction:column;gap:10px;"></div>
+      ` : `
+        <div class="anim d1">
+          <span class="kicker">06 · 创作关键词精选</span>
+          <h2 class="s-title">最常出现在你笔下的<br />年度核心主题</h2>
+        </div>
+        <div class="glass-card anim d2" style="display:flex;flex-direction:column;gap:8px;">
+          ${top.slice(0, 4).map((item, idx) => `
+            <div class="be-row" style="background:var(--cream);">
+              <span style="font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${["🥇","🥈","🥉","✨"][idx]} ${escHtml(item[0])}</span>
+              <span style="color:var(--xhs);font-weight:800;white-space:nowrap;">❤️ ${fmtNum(item[3])}</span>
+            </div>
+          `).join("")}
+        </div>
+        <div class="glass-card anim d3" style="font-size:12px;color:var(--ink-sub);line-height:1.6;">
+          从高频词 <strong>${(kw.slice(0, 3).map(x => `「${x[0]}」`).join("、")) || "日常记录"}</strong> 可以看出，这一年你一直在用最真实的生活视角分享所爱。
+        </div>
+      `;
+
+      const slidesHtml = `
+        <!-- SLIDE 1: COVER -->
+        <section class="slide bg-cover in-view" data-index="0">
+          ${slideHeaderHtml(1, d)}
+          <div class="slide-body">
+            <div style="display:flex;align-items:center;gap:11px;" class="anim d1">
+              <div class="avatar-circle">${escHtml(avatarChar)}</div>
+              <div>
+                <div style="font-size:17px;font-weight:900;">${escHtml(u.n)}</div>
+                <div style="font-size:11px;color:var(--ink-muted);">${u.id ? "小红书号 " + escHtml(u.id) : "小红书创作者"}${u.f ? " · 粉丝 " + fmtNum(u.f) : ""}</div>
+              </div>
+            </div>
+            <div class="anim d2">
+              <span class="kicker">${y} · ${isLite ? "精简版年度报告" : "完整版年度报告"}</span>
+              <h1 style="font-size:29px;font-weight:900;line-height:1.2;letter-spacing:-0.025em;">
+                用 <span style="background:linear-gradient(120deg,var(--xhs),#FF6F47 65%,var(--amber));-webkit-background-clip:text;-webkit-text-fill-color:transparent;">${k.t} 篇笔记</span>，<br />
+                把热爱与烟火气<br />写进 ${y}
+              </h1>
+              ${u.bio ? `<p class="s-sub">${escHtml(u.bio)}</p>` : ""}
+            </div>
+            <div class="pill-row anim d3">
+              ${hasViews ? `<span class="mini-chip amber">👀 浏览 ${fmtNum(k.vw)}</span>` : ""}
+              <span class="mini-chip red">❤️ ${fmtNum(k.lk)} 赞</span>
+              ${!isLite && k.cl ? `<span class="mini-chip green">⭐ ${fmtNum(k.cl)} 藏</span>` : ""}
+              ${!isLite && k.cm ? `<span class="mini-chip">💬 ${fmtNum(k.cm)} 评</span>` : ""}
+            </div>
+            <div class="glass-card anim d4" style="font-size:11.5px;color:var(--ink-sub);line-height:1.6;">
+              📌 统计口径：${privScopeNote}
+            </div>
+          </div>
+          <button class="cta-btn anim d4" onclick="goSlide(1)">开启我的 ${y} 年度报告 ↓</button>
+        </section>
+
+        <!-- SLIDE 2: SCORECARD -->
+        <section class="slide bg-score" data-index="1">
+          ${slideHeaderHtml(2, d)}
+          <div class="slide-body">
+            <div class="anim d1">
+              <span class="kicker">01 · 年度成绩单</span>
+              <h2 class="s-title">共统计 ${k.t} 篇笔记<br />收获 ${fmtNum(isLite ? k.lk : (k.lk + k.cl + k.cm))} 次${isLite ? "点赞" : "互动"}</h2>
+              <p class="s-sub">公开 ${k.pub} 篇${k.privIncluded > 0 ? ` · 含私密 ${k.privIncluded} 篇` : "（已排除私密）"}</p>
+            </div>
+            <div class="kpi-2x2 anim d2">
+              <div class="kpi-tile">
+                <div class="lbl">${hasViews ? "👀 总浏览量" : "📝 统计笔记"}</div>
+                <div class="num red">${hasViews ? fmtNum(k.vw) : k.t + "篇"}</div>
+                <div class="sub">${hasViews ? `篇均 ${fmtNum(Math.round(k.vw / Math.max(1, k.t)))}` : `公开 ${k.pub} 篇`}</div>
+              </div>
+              <div class="kpi-tile">
+                <div class="lbl">❤️ 年度获赞</div>
+                <div class="num">${fmtNum(k.lk)}</div>
+                <div class="sub">篇均 ${(k.lk / Math.max(1, k.t)).toFixed(1)} 赞</div>
+              </div>
+              ${isLite ? `
+                <div class="kpi-tile"><div class="lbl">🔥 最高单篇</div><div class="num green">${fmtNum(k.maxLk)}</div><div class="sub">年度赞王</div></div>
+                <div class="kpi-tile"><div class="lbl">🌟 百赞爆款</div><div class="num">${tiers[0][1]}<small style="font-size:12px;">篇</small></div><div class="sub">50赞以上 ${tiers[0][1] + tiers[1][1]} 篇</div></div>
+              ` : `
+                <div class="kpi-tile"><div class="lbl">⭐ 累计收藏</div><div class="num green">${fmtNum(k.cl)}</div><div class="sub">藏赞比 ${Math.round((k.cl / Math.max(1, k.lk)) * 100)}%</div></div>
+                <div class="kpi-tile"><div class="lbl">💬 累计评论</div><div class="num">${fmtNum(k.cm)}</div><div class="sub">${k.days ? `活跃 ${k.days} 天 · 连更 ${k.stk} 天` : ""}</div></div>
+              `}
+            </div>
+            <div style="display:flex;flex-direction:column;gap:7px;" class="anim d3">
+              ${firstT ? `<div class="be-row"><div><div style="font-size:10px;font-weight:800;color:var(--matcha);">🌱 ${y} 年度第一篇 · ${escHtml(firstD)}</div><div style="font-weight:800;margin-top:2px;">${escHtml(firstT).slice(0, 24)}</div></div></div>` : ""}
+              ${lastT ? `<div class="be-row"><div><div style="font-size:10px;font-weight:800;color:var(--xhs);">✨ ${y} 年度收官篇 · ${escHtml(lastD)}</div><div style="font-weight:800;margin-top:2px;">${escHtml(lastT).slice(0, 24)}</div></div></div>` : ""}
+              ${!firstT && top[0] ? `<div class="be-row"><div><div style="font-size:10px;font-weight:800;color:var(--xhs);">👑 全年最受欢迎笔记</div><div style="font-weight:800;margin-top:2px;">${escHtml(top[0][0]).slice(0, 24)}</div></div><span style="color:var(--xhs);font-weight:800;">❤️ ${fmtNum(top[0][3])}</span></div>` : ""}
+            </div>
+          </div>
+          <div class="swipe-cue" onclick="goSlide(2)">上滑继续探索 <span class="chevron">↓</span></div>
+        </section>
+
+        <!-- SLIDE 3 -->
+        <section class="slide bg-month" data-index="2">
+          ${slideHeaderHtml(3, d)}
+          <div class="slide-body">${slide3Html}</div>
+          <div class="swipe-cue" onclick="goSlide(3)">上滑看下一章 <span class="chevron">↓</span></div>
+        </section>
+
+        <!-- SLIDE 4 -->
+        <section class="slide bg-clock" data-index="3">
+          ${slideHeaderHtml(4, d)}
+          <div class="slide-body">${slide4Html}</div>
+          <div class="swipe-cue" onclick="goSlide(4)">上滑揭晓年度爆款 TOP ${top.length} <span class="chevron">↓</span></div>
+        </section>
+
+        <!-- SLIDE 5: VIRAL TOP 8 (CONFLICT-FREE VERTICAL FLIP DECK) -->
+        <section class="slide bg-viral" data-index="4">
+          ${slideHeaderHtml(5, d)}
+          <div class="slide-body">
+            <div class="anim d1" style="display:flex;justify-content:space-between;align-items:flex-end;gap:8px;">
+              <div>
+                <span class="kicker">04 · 年度爆款 TOP ${top.length}</span>
+                <h2 class="s-title">今年最受欢迎的<br />高光笔记在这里</h2>
+              </div>
+              <div class="seg" id="vSeg">
+                <button class="active" data-s="likes">赞</button>
+                ${!isLite ? `<button data-s="collects">藏</button><button data-s="comments">评</button>` : ""}
+                ${hasViews ? `<button data-s="views">看</button>` : ""}
+              </div>
+            </div>
+            <div class="anim d2">
+              <div style="font-size:11px;color:var(--ink-muted);margin-bottom:6px;display:flex;justify-content:space-between;">
+                <span>↕️ 在卡片内上下滑或点按钮翻帖子</span>
+                <span style="color:var(--xhs);font-weight:700;">翻到底自动切下一页</span>
+              </div>
+              <div class="viral-deck-shell" id="viralDeck">
+                <div class="viral-stage" id="viralStage"></div>
+                <div class="v-rail" id="viralRail"></div>
+              </div>
+              <div class="v-controls">
+                <button class="v-nav-btn" id="vPrevBtn">▲ 上一篇</button>
+                <span class="v-counter" id="vCounter">1 / ${Math.max(1, top.length)}</span>
+                <button class="v-nav-btn primary" id="vNextBtn">▼ 下一篇</button>
+              </div>
+            </div>
+          </div>
+          <div class="swipe-cue" onclick="goSlide(5)">跳过余下卡片 · 直达关键词图谱 <span class="chevron">↓</span></div>
+        </section>
+
+        <!-- SLIDE 6: KEYWORDS & DNA -->
+        <section class="slide bg-dna" data-index="5">
+          ${slideHeaderHtml(6, d)}
+          <div class="slide-body">
+            <div class="anim d1">
+              <span class="kicker">05 · 年度关键词 & 互动基因</span>
+              <h2 class="s-title">这些词，定义了<br />你的 ${y} 小红书</h2>
+            </div>
+            <div class="glass-card anim d2">
+              <div style="font-size:11.5px;font-weight:800;margin-bottom:8px;">🔖 高频主题词（点击可检索对应笔记）</div>
+              <div class="pill-row">
+                ${(kw.length ? kw : [["生活记录", k.t]]).map(([word, cnt]) =>
+                  `<button class="kw-btn" onclick="openArchive('${escHtml(word)}')">${escHtml(word)}<span>${cnt}</span></button>`
+                ).join("")}
+              </div>
+            </div>
+            <div class="glass-card anim d3">
+              ${isLite ? `
+                <div style="font-size:12px;font-weight:800;margin-bottom:8px;">📊 精简版数据概览</div>
+                <div class="pill-row">
+                  <span class="mini-chip red">📝 统计 ${k.t} 篇</span>
+                  <span class="mini-chip amber">❤️ 获赞 ${fmtNum(k.lk)}</span>
+                  ${hasViews ? `<span class="mini-chip green">👀 浏览 ${fmtNum(k.vw)}</span>` : ""}
+                </div>
+              ` : `
+                <div style="font-size:12px;font-weight:800;margin-bottom:8px;">🧬 互动结构占比（点赞 / 收藏 / 评论）</div>
+                <div style="display:flex;height:12px;border-radius:999px;overflow:hidden;gap:2px;margin-bottom:10px;">
+                  <div style="flex:${Math.max(1, k.lk)};background:var(--xhs);"></div>
+                  <div style="flex:${k.cl};background:var(--amber);"></div>
+                  <div style="flex:${k.cm};background:var(--matcha);"></div>
+                </div>
+                <div class="pill-row">
+                  <span class="mini-chip red">❤️ 点赞 ${fmtNum(k.lk)}</span>
+                  <span class="mini-chip amber">⭐ 收藏 ${fmtNum(k.cl)}</span>
+                  <span class="mini-chip green">💬 评论 ${fmtNum(k.cm)}</span>
+                </div>
+              `}
+            </div>
+          </div>
+          <div class="swipe-cue" onclick="goSlide(6)">上滑继续 <span class="chevron">↓</span></div>
+        </section>
+
+        <!-- SLIDE 7 -->
+        <section class="slide bg-season" data-index="6">
+          ${slideHeaderHtml(7, d)}
+          <div class="slide-body">${slide7Html}</div>
+          <div class="swipe-cue" onclick="goSlide(7)">上滑领取你的 ${y} 专属海报 <span class="chevron">↓</span></div>
+        </section>
+
+        <!-- SLIDE 8: FINALE POSTER -->
+        <section class="slide bg-finale" data-index="7">
+          ${slideHeaderHtml(8, d)}
+          <div class="slide-body">
+            <div class="anim d1" style="text-align:center;">
+              <span class="kicker">FINALE · 专属纪念海报</span>
+              <h2 class="s-title" style="font-size:20px;">你的 ${y} 小红书年度名片</h2>
+            </div>
+            <div class="anim d2">
+              <div class="poster-card coral" id="posterCard" data-year="${y}">
+                <div>
+                  <div style="font-size:10px;letter-spacing:0.14em;opacity:0.86;font-weight:700;">XIAOHONGSHU · ${y} ${isLite ? "LITE" : "FULL"} REPORT</div>
+                  <div style="font-size:22px;font-weight:900;line-height:1.26;margin-top:5px;">${escHtml(persona.title)}</div>
+                  <div style="font-size:11.5px;opacity:0.92;margin-top:6px;line-height:1.5;">
+                    ${y} 年共统计 ${k.t} 篇笔记，收获 ${fmtNum(k.lk)} 点赞${!isLite && k.cl ? `、${fmtNum(k.cl)} 收藏` : ""}${!isLite && k.cm ? `、${fmtNum(k.cm)} 评论` : ""}。
+                  </div>
+                </div>
+                <div>
+                  <div class="p-stats">
+                    <div class="p-stat"><strong>${k.t}</strong><span>统计笔记</span></div>
+                    <div class="p-stat"><strong>${fmtNum(k.lk)}</strong><span>累计点赞</span></div>
+                    <div class="p-stat"><strong>${hasViews ? fmtNum(k.vw) : fmtNum(k.maxLk)}</strong><span>${hasViews ? "累计浏览" : "最高单赞"}</span></div>
+                  </div>
+                  <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;">
+                    ${persona.tags.map(tg => `<span style="font-size:10px;font-weight:700;background:rgba(255,255,255,0.2);padding:3px 8px;border-radius:999px;">${escHtml(tg)}</span>`).join("")}
+                  </div>
+                  <div style="font-size:10px;opacity:0.8;margin-top:7px;">@${escHtml(u.n)}${u.id ? " · ID " + escHtml(u.id) : ""}</div>
+                </div>
+              </div>
+              <div class="skin-row" id="skinRow">
+                <button class="skin-dot active" data-skin="coral"><i style="background:#FF2442"></i>赤焰红</button>
+                <button class="skin-dot" data-skin="matcha"><i style="background:#4E8C5A"></i>抹茶绿</button>
+                <button class="skin-dot" data-skin="caramel"><i style="background:#B5652A"></i>焦糖棕</button>
+              </div>
+            </div>
+            <div class="anim d3" style="display:flex;flex-direction:column;gap:7px;">
+              <button class="cta-btn" id="makePosterBtn" style="padding:11px 16px;font-size:13.5px;">📸 生成 3:4 高清小红书海报图</button>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
+                <button class="ghost-btn" onclick="showHub()">✨ 重新上传生成</button>
+                <button class="ghost-btn" onclick="goSlide(0)">↺ 回到第 1 页</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+
+      const slidesEl = document.getElementById("slides");
+      slidesEl.innerHTML = slidesHtml;
+      slidesEl.scrollTop = 0;
+      slideNodes = Array.from(slidesEl.querySelectorAll(".slide"));
+      currentSlide = 0;
+      slidesEl.onscroll = () => {
+        const hPx = slidesEl.clientHeight || 1;
+        const idx = Math.max(0, Math.min(7, Math.round(slidesEl.scrollTop / hPx)));
+        currentSlide = idx;
+        slideNodes[idx].classList.add("in-view");
+      };
+
+      if (hasDates) { bindMonthChart(d); bindSeasons(d); }
+      bindViralDeck(d);
+      bindPoster(d, persona);
+    }
+
+    function goSlide(idx) {
+      if (!slideNodes.length) return;
+      slideNodes[Math.max(0, Math.min(slideNodes.length - 1, idx))].scrollIntoView({ behavior: "smooth" });
+    }
+    function showHub() {
+      document.getElementById("reportView").classList.add("hidden");
+      document.getElementById("hubView").classList.remove("hidden");
+      history.replaceState(null, "", location.pathname + location.search);
+    }
+
+    function bindMonthChart(d) {
+      const draw = () => {
+        const vals = d.m.map(x => mMode === "count" ? x[0] : x[1]);
+        const maxV = Math.max(...vals, 1);
+        document.getElementById("mPeakLabel").textContent = mMode === "count" ? "点击柱子看当月代表作" : "按月度获赞总计";
+        const chart = document.getElementById("mChart");
+        chart.innerHTML = vals.map((v, i) => {
+          const px = v === 0 ? 4 : Math.max(12, Math.round((v / maxV) * 88));
+          return `<div class="m-col ${i + 1 === activeM ? "active" : ""}" data-m="${i + 1}"><div class="m-val">${v ? fmtNum(v) : ""}</div><div class="m-bar ${mMode === "likes" ? "likes" : ""} ${v === 0 ? "zero" : ""}" style="height:${px}px"></div><div class="m-lbl">${i + 1}</div></div>`;
+        }).join("");
+        chart.querySelectorAll(".m-col").forEach(c => c.onclick = () => { activeM = +c.dataset.m; draw(); });
+        const [cnt, lk] = d.m[activeM - 1];
+        const topTitle = d.mt[activeM - 1];
+        document.getElementById("mStoryBox").innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="font-size:18px;font-family:var(--font-serif);color:var(--xhs);">${activeM}月</strong>
+            <span style="font-size:12px;font-weight:800;color:var(--ink-sub);">${cnt} 篇 · ❤️ ${fmtNum(lk)}</span>
+          </div>
+          <div style="margin-top:8px;background:var(--cream);border-radius:11px;padding:9px 10px;font-size:12px;">
+            ${topTitle ? `🏆 当月最热：<strong>${escHtml(topTitle)}</strong>` : "本月暂无发布记录 🍵"}
+          </div>
+        `;
+      };
+      document.querySelectorAll("#mSeg button").forEach(b => b.onclick = () => {
+        document.querySelectorAll("#mSeg button").forEach(x => x.classList.remove("active"));
+        b.classList.add("active");
+        mMode = b.dataset.m;
+        draw();
+      });
+      draw();
+    }
+
+    function bindViralDeck(d) {
+      const isLite = d.mode === "lite";
+      const hasViews = d.k.vw > 0;
+      const pool = d.top.map(r => ({ title: r[0], date: r[1], views: r[2], likes: r[3], collects: r[4], comments: r[5], id: r[6] }));
+      vSort = "likes";
+
+      const rebuild = () => {
+        viralList = [...pool].sort((a, b) => (b[vSort] || 0) - (a[vSort] || 0));
+        viralIndex = 0;
+        const rail = document.getElementById("viralRail");
+        rail.innerHTML = viralList.map((_, i) => `<span class="v-dot ${i === 0 ? "active" : ""}" data-vi="${i}"></span>`).join("");
+        rail.querySelectorAll(".v-dot").forEach(dot => dot.onclick = () => {
+          const target = +dot.dataset.vi;
+          if (target === viralIndex) return;
+          const dir = target > viralIndex ? 1 : -1;
+          viralIndex = target;
+          drawCard(dir);
+        });
+        drawCard(0);
+      };
+
+      const drawCard = (dir) => {
+        const n = viralList[viralIndex];
+        if (!n) return;
+        const i = viralIndex;
+        const medal = i === 0 ? "🥇 TOP 1" : i === 1 ? "🥈 TOP 2" : i === 2 ? "🥉 TOP 3" : "NO." + (i + 1);
+        const animCls = dir > 0 ? "flip-next" : (dir < 0 ? "flip-prev" : "");
+        const colsCls = isLite ? (hasViews ? "cols2" : "") : (hasViews ? "cols4" : "");
+        const metricsHtml = isLite
+          ? `${hasViews ? `<div class="vm"><strong style="color:var(--ink);">${fmtNum(n.views)}</strong><span>👀 浏览</span></div>` : ""}<div class="vm"><strong style="color:var(--xhs);">${fmtNum(n.likes)}</strong><span>❤️ 点赞</span></div>`
+          : `${hasViews ? `<div class="vm"><strong style="color:var(--ink);">${fmtNum(n.views)}</strong><span>👀 浏览</span></div>` : ""}<div class="vm"><strong style="color:var(--xhs);">${fmtNum(n.likes)}</strong><span>❤️ 点赞</span></div><div class="vm"><strong style="color:var(--amber);">${fmtNum(n.collects)}</strong><span>⭐ 收藏</span></div><div class="vm"><strong style="color:var(--matcha);">${fmtNum(n.comments)}</strong><span>💬 评论</span></div>`;
+
+        document.getElementById("viralStage").innerHTML = `
+          <article class="v-card ${i === 0 ? "top1" : ""} ${animCls}">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                <span class="v-badge">${medal}</span>
+                <span style="font-size:11px;color:var(--ink-muted);">${escHtml(n.date)}</span>
+              </div>
+              <h3 style="font-size:17px;font-weight:900;line-height:1.42;margin-top:14px;">${escHtml(n.title)}</h3>
+            </div>
+            <div class="v-metrics ${colsCls}">${metricsHtml}</div>
+          </article>
+        `;
+        document.getElementById("vCounter").textContent = `${i + 1} / ${viralList.length}`;
+        document.getElementById("vPrevBtn").disabled = i === 0;
+        document.getElementById("vNextBtn").textContent = i === viralList.length - 1 ? "去下一页 ↓" : "▼ 下一篇";
+        document.querySelectorAll("#viralRail .v-dot").forEach((dot, idx) => dot.classList.toggle("active", idx === i));
+      };
+
+      const flip = (delta) => {
+        const next = viralIndex + delta;
+        if (next < 0) { goSlide(3); return; }
+        if (next >= viralList.length) { goSlide(5); return; }
+        viralIndex = next;
+        drawCard(delta);
+      };
+      document.getElementById("vPrevBtn").onclick = () => flip(-1);
+      document.getElementById("vNextBtn").onclick = () => flip(1);
+
+      const deck = document.getElementById("viralDeck");
+      let ty = 0, moved = false;
+      deck.addEventListener("touchstart", e => { if (e.touches.length === 1) { ty = e.touches[0].clientY; moved = false; } }, { passive: true });
+      deck.addEventListener("touchmove", e => {
+        if (e.touches.length === 1 && Math.abs(e.touches[0].clientY - ty) > 8) { moved = true; e.preventDefault(); e.stopPropagation(); }
+      }, { passive: false });
+      deck.addEventListener("touchend", e => {
+        if (!moved || !e.changedTouches.length) return;
+        const dy = e.changedTouches[0].clientY - ty;
+        if (dy < -30) flip(1); else if (dy > 30) flip(-1);
+      }, { passive: true });
+
+      let wLock = 0;
+      deck.addEventListener("wheel", e => {
+        if (Math.abs(e.deltaY) < 12) return;
+        const down = e.deltaY > 0;
+        if ((down && viralIndex >= viralList.length - 1) || (!down && viralIndex <= 0)) return;
+        e.preventDefault(); e.stopPropagation();
+        const now = Date.now();
+        if (now - wLock < 280) return;
+        wLock = now;
+        flip(down ? 1 : -1);
+      }, { passive: false });
+
+      document.querySelectorAll("#vSeg button").forEach(b => b.onclick = () => {
+        document.querySelectorAll("#vSeg button").forEach(x => x.classList.remove("active"));
+        b.classList.add("active");
+        vSort = b.dataset.s;
+        rebuild();
+      });
+      rebuild();
+    }
+
+    function bindSeasons(d) {
+      const meta = [
+        { em: "🌸", name: "春季", range: "3–5月" },
+        { em: "☀️", name: "夏季", range: "6–8月" },
+        { em: "🍁", name: "秋季", range: "9–11月" },
+        { em: "❄️", name: "冬季", range: "12&1–2月" }
+      ];
+      activeSeason = 0;
+      const draw = () => {
+        const pills = document.getElementById("seasonPills");
+        pills.innerHTML = meta.map((m, i) => `<button class="j-btn ${i === activeSeason ? "active" : ""}" data-si="${i}"><span class="em">${m.em}</span><span class="ct">${m.name}</span><span class="sn">${m.range}</span></button>`).join("");
+        pills.querySelectorAll(".j-btn").forEach(b => b.onclick = () => { activeSeason = +b.dataset.si; draw(); });
+        const [cnt, lk, topTitle] = d.q[activeSeason] || [0, 0, ""];
+        const cur = meta[activeSeason];
+        document.getElementById("seasonDetail").innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="mini-chip red">${cur.em} ${cur.name}（${cur.range}）</span>
+            <span style="font-size:12px;font-weight:800;color:var(--ink-muted);">${cnt} 篇 · ❤️ ${fmtNum(lk)}</span>
+          </div>
+          <div style="font-size:14px;font-weight:800;line-height:1.5;">${cnt > 0 ? `本季最受欢迎：《${escHtml(topTitle)}》` : "本季休养生息中～"}</div>
+        `;
+      };
+      draw();
+    }
+
+    function bindPoster(d, persona) {
+      activeSkin = "coral";
+      const SKINS = {
+        coral:   { stops: ["#D81332", "#FF425B", "#FF8C64"], accent: "#FFE4E8" },
+        matcha:  { stops: ["#244F2E", "#4E8C5A", "#8BBE82"], accent: "#E3F5E6" },
+        caramel: { stops: ["#47281B", "#8C4E27", "#DC9046"], accent: "#FCEBD6" }
+      };
+      document.querySelectorAll("#skinRow .skin-dot").forEach(b => b.onclick = () => {
+        document.querySelectorAll("#skinRow .skin-dot").forEach(x => x.classList.remove("active"));
+        b.classList.add("active");
+        activeSkin = b.dataset.skin;
+        document.getElementById("posterCard").className = "poster-card " + activeSkin;
+      });
+      let latestUrl = "";
+      document.getElementById("makePosterBtn").onclick = () => {
+        const canvas = document.createElement("canvas");
+        canvas.width = 900; canvas.height = 1200;
+        const ctx = canvas.getContext("2d");
+        const s = SKINS[activeSkin];
+        const g = ctx.createLinearGradient(0, 0, 900, 1200);
+        g.addColorStop(0, s.stops[0]); g.addColorStop(0.54, s.stops[1]); g.addColorStop(1, s.stops[2]);
+        ctx.fillStyle = g; ctx.fillRect(0, 0, 900, 1200);
+        ctx.fillStyle = "rgba(255,255,255,0.08)";
+        ctx.beginPath(); ctx.arc(760, 170, 210, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(130, 1050, 240, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "rgba(255,255,255,0.28)"; ctx.lineWidth = 2; ctx.strokeRect(42, 42, 816, 1116);
+
+        ctx.fillStyle = "rgba(255,255,255,0.86)";
+        ctx.font = "bold 22px 'PingFang SC','Microsoft YaHei',sans-serif";
+        ctx.fillText(`XIAOHONGSHU · ${d.y} ${d.mode === "lite" ? "LITE" : "FULL"} REPORT`, 80, 116);
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = "bold 30px 'PingFang SC','Microsoft YaHei',sans-serif";
+        ctx.fillText(`@${d.u.n}${d.u.id ? "  ·  ID " + d.u.id : ""}`, 80, 168);
+
+        ctx.font = "900 48px 'PingFang SC','Microsoft YaHei',sans-serif";
+        const pt = persona.title;
+        if (pt.length > 11) {
+          ctx.fillText(pt.slice(0, Math.ceil(pt.length / 2)), 80, 276);
+          ctx.fillText(pt.slice(Math.ceil(pt.length / 2)), 80, 344);
+        } else ctx.fillText(pt, 80, 300);
+
+        ctx.fillStyle = "rgba(255,255,255,0.92)";
+        ctx.font = "24px 'PingFang SC','Microsoft YaHei',sans-serif";
+        ctx.fillText(`这一年共统计 ${d.k.t} 篇笔记（${d.allowPrivate ? "含私密" : "仅公开"}），`, 80, 426);
+        ctx.fillText(d.mode === "lite" ? `累计收获 ${fmtNum(d.k.lk)} 点赞 · 最高单篇 ${fmtNum(d.k.maxLk)} 赞。` : `收获 ${fmtNum(d.k.lk)} 点赞 · ${fmtNum(d.k.cl)} 收藏 · ${fmtNum(d.k.cm)} 评论。`, 80, 468);
+
+        const kpis = [
+          [`${d.k.t} 篇`, "统计笔记数"],
+          [fmtNum(d.k.lk), "累计获赞"],
+          [d.k.vw > 0 ? fmtNum(d.k.vw) : fmtNum(d.k.maxLk), d.k.vw > 0 ? "累计浏览量" : "最高单赞"]
+        ];
+        kpis.forEach((item, i) => {
+          const x = 80 + i * 252;
+          ctx.fillStyle = "rgba(255,255,255,0.16)";
+          ctx.beginPath(); ctx.roundRect(x, 560, 232, 138, 22); ctx.fill();
+          ctx.strokeStyle = "rgba(255,255,255,0.28)"; ctx.stroke();
+          ctx.fillStyle = "#FFFFFF"; ctx.font = "bold 44px Georgia,serif"; ctx.fillText(item[0], x + 20, 626);
+          ctx.fillStyle = "rgba(255,255,255,0.88)"; ctx.font = "20px 'PingFang SC','Microsoft YaHei',sans-serif"; ctx.fillText(item[1], x + 20, 670);
+        });
+
+        ctx.fillStyle = "rgba(0,0,0,0.16)";
+        ctx.beginPath(); ctx.roundRect(80, 740, 740, 240, 22); ctx.fill();
+        ctx.fillStyle = s.accent; ctx.font = "bold 22px 'PingFang SC','Microsoft YaHei',sans-serif";
+        ctx.fillText(`🏆 ${d.y} 年度高光 TOP 3`, 110, 788);
+        ctx.fillStyle = "#FFFFFF"; ctx.font = "23px 'PingFang SC','Microsoft YaHei',sans-serif";
+        d.top.slice(0, 3).forEach((n, i) => {
+          const shortT = n[0].length > 18 ? n[0].slice(0, 18) + "…" : n[0];
+          ctx.fillText(`${["🥇","🥈","🥉"][i]} ${shortT}（${fmtNum(n[3])}赞）`, 110, 842 + i * 48);
+        });
+
+        ctx.fillStyle = "rgba(255,255,255,0.92)"; ctx.font = "bold 22px 'PingFang SC','Microsoft YaHei',sans-serif";
+        ctx.fillText(persona.tags.join("   "), 80, 1066);
+        ctx.fillStyle = "rgba(255,255,255,0.68)"; ctx.font = "18px 'PingFang SC','Microsoft YaHei',sans-serif";
+        ctx.fillText("小红书年度报告生成器 · 祝下一年继续闪闪发光！", 80, 1122);
+
+        latestUrl = canvas.toDataURL("image/png");
+        document.getElementById("posterImg").src = latestUrl;
+        document.getElementById("posterSheet").classList.add("open");
+      };
+      document.getElementById("directDlBtn").onclick = () => {
+        if (!latestUrl) return;
+        const a = document.createElement("a");
+        a.download = `${d.u.n}_${d.y}小红书年度报告_${d.mode}_${activeSkin}.png`;
+        a.href = latestUrl;
+        a.click();
+      };
+    }
+
+    // Archive Sheet
+    function openArchive(preset = "") {
+      if (!CURRENT_DATA || !CURRENT_DATA._fullNotes || !CURRENT_DATA._fullNotes.length) return;
+      document.getElementById("arSearch").value = preset;
+      document.getElementById("archiveSheet").classList.add("open");
+      renderArchiveList();
+    }
+    function closeSheet(id) { document.getElementById(id).classList.remove("open"); }
+    ["archiveSheet", "posterSheet"].forEach(id => {
+      const el = document.getElementById(id);
+      el.onclick = e => { if (e.target === el) closeSheet(id); };
+    });
+    function renderArchiveList() {
+      const notes = CURRENT_DATA._fullNotes || [];
+      const q = document.getElementById("arSearch").value.trim().toLowerCase();
+      const list = notes.filter(n => !q || n.title.toLowerCase().includes(q));
+      document.getElementById("arCount").textContent = `匹配 ${list.length} / ${notes.length} 篇（${CURRENT_DATA.allowPrivate ? "含私密" : "仅公开"}）`;
+      document.getElementById("arList").innerHTML = list.map(n => `
+        <div class="ar-item">
+          <div style="min-width:0;">
+            <div style="font-size:13px;font-weight:700;line-height:1.4;">${escHtml(n.title)}</div>
+            <div style="font-size:11px;color:var(--ink-muted);margin-top:2px;">${n.date ? n.date + " " + n.time + " · " : ""}${n.vis === "private" ? "🔒私密 · " : ""}${n.views ? "👀" + fmtNum(n.views) + " " : ""}${n.collects ? "⭐" + fmtNum(n.collects) + " " : ""}${n.comments ? "💬" + fmtNum(n.comments) : ""}</div>
+          </div>
+          <span style="color:var(--xhs);font-weight:800;font-size:12px;white-space:nowrap;">❤️ ${fmtNum(n.likes)}</span>
+        </div>
+      `).join("");
+    }
+    document.getElementById("arSearch").addEventListener("input", renderArchiveList);
+
+    // Demo & JSON / Token Import Handlers
+    document.getElementById("demoLiteBtn").onclick = () => openBundleReport(DEMO_BUNDLE, "lite");
+    document.getElementById("demoFullBtn").onclick = () => openBundleReport(DEMO_BUNDLE, "full");
+
+    function b64UrlToBytes(str) {
+      const pad = "=".repeat((4 - (str.length % 4)) % 4);
+      const bin = atob((str + pad).replace(/-/g, "+").replace(/_/g, "/"));
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+    async function decodeCompactToken(raw) {
+      const token = raw.trim().replace(/^.*#r=/, "");
+      if (token.startsWith("z.")) {
+        const ds = new DecompressionStream("deflate-raw");
+        const w = ds.writable.getWriter(); w.write(b64UrlToBytes(token.slice(2))); w.close();
+        return JSON.parse(await new Response(ds.readable).text());
+      }
+      if (token.startsWith("j.")) return JSON.parse(new TextDecoder().decode(b64UrlToBytes(token.slice(2))));
+      return JSON.parse(raw);
+    }
+
+    document.getElementById("importJsonBtn").onclick = () => document.getElementById("jsonFileInput").click();
+    document.getElementById("jsonFileInput").onchange = async (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      try {
+        const obj = await decodeCompactToken(await f.text());
+        if (obj.v === 1 && obj.k) renderReport({ ...obj, mode: "full", allowPrivate: true, privTotal: 0, hasDates: true, hasTimes: true, tiers: [[0,0],[0,0],[0,0],[0,0]] });
+        else openBundleReport(obj, selectedMode);
+      } catch (err) { setProgress(null, "❌ 导入失败：" + err.message, "var(--xhs)"); }
+    };
+    document.getElementById("pasteTokenBtn").onclick = async () => {
+      const raw = prompt("请粘贴 JSON 或以 #r= / z. 开头的专属口令：");
+      if (!raw) return;
+      try {
+        const obj = await decodeCompactToken(raw);
+        if (obj.v === 1 && obj.k) renderReport({ ...obj, mode: "full", allowPrivate: true, privTotal: 0, hasDates: true, hasTimes: true, tiers: [[0,0],[0,0],[0,0],[0,0]] });
+        else openBundleReport(obj, selectedMode);
+      } catch (err) { setProgress(null, "❌ 口令解析失败：" + err.message, "var(--xhs)"); }
+    };
+
+    async function bootFromHash() {
+      if (location.hash && location.hash.startsWith("#r=")) {
+        try {
+          const obj = await decodeCompactToken(location.hash.slice(3));
+          if (obj.v === 1 && obj.k) renderReport({ ...obj, mode: "full", allowPrivate: true, privTotal: 0, hasDates: true, hasTimes: true, tiers: [[0,0],[0,0],[0,0],[0,0]] });
+          else openBundleReport(obj, "full");
+        } catch (_) {}
+      }
+    }
+    window.addEventListener("hashchange", bootFromHash);
+    bootFromHash();
+  </script>
+</body>
+</html>
