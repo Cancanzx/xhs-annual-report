@@ -125,18 +125,24 @@ export function parseModelOutput(text, mode) {
           vis,
         });
       } else {
-        // Lite mode: NOTE | 标题(可能含｜) | 点赞数 | 浏览数 | public/private
+        // Lite mode: exact left-to-right screen order on mobile Xiaohongshu card:
+        // NOTE | 标题(可能含｜) | 左下角小眼睛浏览数 | 右下角小爱心点赞数 | public/private
         if (p.length < 3) continue;
         const last = p[p.length - 1] || "";
         const hasVis = /public|private|公开|私密|仅自己/i.test(last);
         const vis = /private|私密|仅自己/i.test(last) ? "private" : "public";
         const endIdx = hasVis ? p.length - 1 : p.length;
-        // Last 2 columns before vis are likes & views (or last 1 if only likes)
-        let title = "", likes = 0, views = 0;
+        let title = "", views = 0, likes = 0;
         if (endIdx >= 4 && /^\d/.test(p[endIdx - 1]) && /^\d/.test(p[endIdx - 2])) {
           title = p.slice(1, endIdx - 2).join("｜").trim();
-          likes = parseChineseNum(p[endIdx - 2]);
-          views = parseChineseNum(p[endIdx - 1]);
+          views = parseChineseNum(p[endIdx - 2]);
+          likes = parseChineseNum(p[endIdx - 1]);
+          // Guard: on Xiaohongshu, likes can NEVER exceed views! Auto-swap if reversed.
+          if (views > 0 && likes > views) {
+            const tmp = views;
+            views = likes;
+            likes = tmp;
+          }
         } else {
           title = p.slice(1, endIdx - 1).join("｜").trim();
           likes = parseChineseNum(p[endIdx - 1]);
