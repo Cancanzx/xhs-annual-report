@@ -543,6 +543,11 @@
           <span class="kicker">🔒 无需登录小红书 · 截图/录屏一键生成</span>
           <h1 class="hub-title">上传截图或录屏，<br /><span class="grad">生成你的小红书年度报告</span></h1>
           <p class="hub-sub">自动识别笔记数据，生成 8 页竖屏翻页动画 H5 + 3:4 小红书高清海报。</p>
+          <div id="globalStatsPill" style="margin-top:8px;display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,0.88);border:1px solid var(--border);border-radius:999px;padding:5px 11px;font-size:11px;font-weight:700;color:var(--ink-sub);">
+            <span>🔥 累计已匿名生成 <strong id="globalTotalCount" style="color:var(--xhs);">--</strong> 份报告</span>
+            <span style="opacity:0.4;">·</span>
+            <span>不保存原始截图</span>
+          </div>
         </div>
 
         <!-- Step 1: Choose Version (Lite vs Full) + Private Toggle -->
@@ -664,6 +669,23 @@
             <button class="cta-btn" id="directDlBtn" style="padding:11px 16px;font-size:13px;">⬇️ 下载 PNG 原图（900×1200）</button>
           </div>
         </div>
+
+        <!-- Bottom Sheet: Permanent Share Link -->
+        <div class="sheet-mask" id="shareSheet">
+          <div class="sheet">
+            <div class="sheet-handle"></div>
+            <div class="sheet-head">
+              <strong style="font-size:15px;">🔗 生成发给朋友的永久报告链接</strong>
+              <button class="sheet-close" onclick="closeSheet('shareSheet')">×</button>
+            </div>
+            <div style="font-size:11.5px;color:var(--ink-sub);background:var(--matcha-soft);color:#2E6338;padding:8px 10px;border-radius:11px;line-height:1.5;">
+              🔒 隐私说明：仅保存当前报告的统计摘要（已按你的私密开关过滤），绝不保存任何原始截图或录屏视频。
+            </div>
+            <div id="shareResultBox" style="display:flex;flex-direction:column;gap:8px;">
+              <button class="cta-btn" id="confirmShareBtn" style="padding:11px 16px;font-size:13.5px;">✨ 立即生成永久短链</button>
+            </div>
+          </div>
+        </div>
       </div>
 
     </div>
@@ -771,7 +793,7 @@
         const img = new Image();
         img.onload = () => {
           URL.revokeObjectURL(url);
-          const maxW = 1024;
+          const maxW = selectedMode === "full" ? 1440 : 1024;
           const scale = Math.min(1, maxW / img.width);
           const w = Math.round(img.width * scale);
           const h = Math.round(img.height * scale);
@@ -801,10 +823,11 @@
       });
     }
 
-    // Smart Visual-Diff Adaptive Keyframe Extractor:
-    // Scans every 0.3s, skips identical/paused frames, and captures every distinct scrolled screen (up to 45 frames -> covers 100-180+ notes!)
+    // Mode-Aware Changed-Pixel Ratio Keyframe Extractor:
+    // - Mobile App ("lite"): colorful photos -> keep frame when >= 40% pixels change (covers 0%-100% of 100+ note videos!)
+    // - PC Creator Center ("full"): 85% white background -> keep frame when >= 7% pixels change & render at 1440px HD clarity!
     function computeFrameSig(ctx, w, h) {
-      const sw = 48, sh = 64;
+      const sw = 64, sh = 64;
       const tmp = document.createElement("canvas");
       tmp.width = sw; tmp.height = sh;
       const tctx = tmp.getContext("2d", { willReadFrequently: true });
@@ -817,11 +840,13 @@
       return gray;
     }
 
-    function frameMad(a, b) {
-      if (!a || !b || a.length !== b.length) return 255;
-      let sum = 0;
-      for (let i = 0; i < a.length; i++) sum += Math.abs(a[i] - b[i]);
-      return sum / a.length;
+    function changedPixelRatio(a, b) {
+      if (!a || !b || a.length !== b.length) return 1;
+      let changed = 0;
+      for (let i = 0; i < a.length; i++) {
+        if (Math.abs(a[i] - b[i]) >= 16) changed++;
+      }
+      return changed / a.length;
     }
 
     function processVideoFile(file) {
@@ -837,14 +862,19 @@
           const dur = video.duration || 0;
           if (!dur || !isFinite(dur)) { URL.revokeObjectURL(url); reject(new Error("无法读取视频时长")); return; }
 
-          // Scan finely (every ~0.35s, up to 140 probe points) so fast scrolling never skips notes and slow pauses are deduplicated
-          const probeCount = Math.min(140, Math.max(12, Math.ceil(dur / 0.35)));
+          const isFullPc = selectedMode === "full";
+          const probeCount = Math.min(180, Math.max(16, Math.ceil(dur / 0.35)));
           const step = dur / probeCount;
-          const maxKeep = 45;
-          const maxW = 960;
-          const scale = Math.min(1, maxW / (video.videoWidth || 960));
-          const cw = Math.round((video.videoWidth || 720) * scale);
-          const ch = Math.round((video.videoHeight || 1280) * scale);
+          const maxKeep = 60;
+          const maxW = isFullPc ? 1440 : 960;
+          const jpegQ = isFullPc ? 0.85 : 0.80;
+          const changeThreshold = isFullPc ? 0.065 : 0.40;
+
+          const vw = video.videoWidth || (isFullPc ? 1440 : 720);
+          const vh = video.videoHeight || (isFullPc ? 900 : 1280);
+          const scale = Math.min(1, maxW / vw);
+          const cw = Math.round(vw * scale);
+          const ch = Math.round(vh * scale);
           const c = document.createElement("canvas");
           c.width = cw; c.height = ch;
           const ctx = c.getContext("2d");
@@ -854,8 +884,8 @@
           let skippedDup = 0;
 
           for (let i = 0; i <= probeCount; i++) {
-            const t = Math.min(dur - 0.05, i * step + 0.1);
-            if (i % 3 === 0) {
+            const t = Math.min(dur - 0.05, i * step + 0.08);
+            if (i % 4 === 0) {
               setProgress(Math.round((i / probeCount) * 40), `🎬 智能扫描录屏去重中 (${Math.round((i / probeCount) * 100)}%，已保留 ${frames.length} 张不重复画面)...`);
             }
             await new Promise(res => {
@@ -864,11 +894,10 @@
             });
             ctx.drawImage(video, 0, 0, cw, ch);
             const sig = computeFrameSig(ctx, cw, ch);
-            const diff = frameMad(sig, lastKeptSig);
+            const ratio = changedPixelRatio(sig, lastKeptSig);
 
-            // Keep first frame, or whenever screen scrolled significantly (MAD >= 22)
-            if (!lastKeptSig || diff >= 22) {
-              frames.push({ dataUrl: c.toDataURL("image/jpeg", 0.80), label: `录屏 ${t.toFixed(1)}s` });
+            if (!lastKeptSig || ratio >= changeThreshold) {
+              frames.push({ dataUrl: c.toDataURL("image/jpeg", jpegQ), label: `录屏 ${t.toFixed(1)}s` });
               lastKeptSig = sig;
               if (frames.length >= maxKeep) break;
             } else {
@@ -896,7 +925,7 @@
             preparedFrames.push(...imf);
           }
         }
-        if (preparedFrames.length > 50) preparedFrames = preparedFrames.slice(0, 50);
+        if (preparedFrames.length > 65) preparedFrames = preparedFrames.slice(0, 65);
         renderThumbs();
         const dupNote = totalSkipped > 0 ? `（已自动跳过 ${totalSkipped} 帧重复停顿画面）` : "";
         setProgress(null, `✅ 已准备 ${preparedFrames.length} 张不重复画面${dupNote}，点击红色按钮开始识别`, "var(--matcha)");
@@ -923,36 +952,55 @@
       renderThumbs();
     };
 
-    // === 3. MULTIMODAL EXTRACTION (Exhaustive 2-Column Prompt + Smart Dedupe + Gentle Pacing) ===
+    // === 3. MULTIMODAL EXTRACTION (Exact 2026 Creator Center 5-Icon Mapping + Fuzzy Bigram Dedupe) ===
     function buildExtractionPrompt(mode, targetYear) {
       const yearRule = targetYear ? `如果是电脑笔记管理页且有年份，尽量保留 ${targetYear} 年笔记。` : "";
       if (mode === "lite") {
-        return `这是【手机小红书App个人主页】的截图，画面下方是双列瀑布流笔记（每行左边1篇、右边1篇，通常一屏有4到6篇笔记）。
-请按【从上到下、先左后右】的顺序，把画面里**每一篇能看到标题的笔记卡片**全部提取出来，不要漏掉任何一篇！
+        return `这是【手机小红书App个人主页】的截图，画面下方是双列瀑布流笔记（每行左、右各1篇，通常一屏4到6篇）。
+请按【从上到下、先左后右】提取画面里**每一篇完整可见或标题可见的笔记卡片**，不要漏掉右侧列！
 如果顶部能看到博主昵称或小红书号，第一行输出：
 PROFILE|博主昵称|小红书号
 然后每篇笔记输出一行，严格用竖线 | 分隔，共 5 列：
 NOTE|完整笔记标题|点赞数|浏览数|public或private
-规则：
-1. 点赞数（右下角爱心旁数字）和浏览数（左下角小眼睛旁数字，看不到写0）只写纯整数，例如 1.2万 写 12000，无数字写 0；
-2. 卡片上标有小锁图标或“仅自己可见”写 private，否则写 public；
-3. 严禁漏提右侧列或底部半露的笔记，只输出 PROFILE 和 NOTE 开头的行，不要多余解释。`;
+重要规则：
+1. 仔细区分数字：卡片右下角小爱心旁边是【点赞数】，左下角小眼睛旁边是【浏览数】（浏览数通常远大于点赞数，看不到写0，被截断看不清写0不要瞎猜）；
+2. 中文单位如 1.2万 写成纯整数 12000；
+3. 卡片带有小锁图标或“仅自己可见”写 private，否则写 public；
+4. 只输出 PROFILE 和 NOTE 开头的行，不要任何多余解释或序号。`;
       }
-      return `这是【电脑版小红书创作服务平台-笔记管理】的截图，请从上到下提取**每一行笔记**，不要遗漏任何一行！
-如果能看到博主昵称，第一行输出：
-PROFILE|博主昵称|小红书号
-然后每篇笔记输出一行，严格用竖线 | 分隔，共 9 列：
-NOTE|完整笔记标题|发布日期YYYY-MM-DD|发布时间HH:mm|观看数|点赞数|收藏数|评论数|public或private
-规则：
-1. 观看/点赞/收藏/评论只写纯整数（1.2万写12000，看不到写0）；
-2. 标有“仅自己可见”或“私密”写 private，否则写 public；
-3. ${yearRule}只输出 PROFILE 和 NOTE 开头的行，不要多余解释。`;
+      return `这是【电脑版小红书创作服务平台-笔记管理】的截图，页面是左右两列白色卡片（每屏约6到8篇笔记）。
+每张卡片右侧从上到下固定为：
+- 第1行：笔记标题
+- 第2行：发布日期和时间（例如 2026-12-07 17:50）
+- 第3行：从左到右固定 5 个图标与数字，顺序严格是：【1小眼睛=观看数】【2气泡=评论数】【3爱心=点赞数】【4五角星=收藏数】【5箭头=分享数(忽略)】！
+如果右上角能看到博主昵称，第一行输出：
+PROFILE|博主昵称|
+然后按【从上到下、先左后右】输出画面中每一篇笔记，严格用竖线 | 分隔，共 9 列：
+NOTE|完整笔记标题|YYYY-MM-DD|HH:mm|观看数|点赞数|收藏数|评论数|public或private
+特别注意列顺序：第5列填小眼睛观看数、第6列填第3个爱心点赞数、第7列填第4个五角星收藏数、第8列填第2个气泡评论数，千万不要填串！
+纯整数填写（1.2万写12000）；带“仅自己可见”或锁标写 private 否则 public；${yearRule}只输出 PROFILE 和 NOTE 行。`;
     }
 
     function normTitleForDedupe(t) {
       return String(t || "")
         .toLowerCase()
         .replace(/[\s｜|：:，,。！？!?.、（）()【】\[\]「」《》“”"'~～\-—·…]/g, "");
+    }
+
+    function bigramDice(a, b) {
+      if (!a || !b) return 0;
+      if (a === b) return 1;
+      if (a.length < 2 || b.length < 2) return 0;
+      const bgA = new Set();
+      for (let i = 0; i < a.length - 1; i++) bgA.add(a.slice(i, i + 2));
+      let hit = 0;
+      const bgB = new Set();
+      for (let i = 0; i < b.length - 1; i++) {
+        const g = b.slice(i, i + 2);
+        bgB.add(g);
+        if (bgA.has(g)) hit++;
+      }
+      return (2 * hit) / (bgA.size + bgB.size);
     }
 
     function mergeExtractedFrames(results) {
@@ -972,13 +1020,17 @@ NOTE|完整笔记标题|发布日期YYYY-MM-DD|发布时间HH:mm|观看数|点�
           const norm = normTitleForDedupe(title);
           if (!norm || norm.length < 2) continue;
 
-          // Match existing only if exact normalized match, OR one is a long truncated prefix (>= 10 chars) of the other AND digits match (so Part 1 != Part 2!)
           const digits = norm.replace(/[^0-9]/g, "");
+          const dateKey = (n.date || "") + (n.time || "");
           const existing = items.find(it => {
             if (it._norm === norm) return true;
+            // Exact same publish timestamp on PC Creator Center = definitely same note!
+            if (dateKey && it._dateKey && dateKey === it._dateKey && bigramDice(it._norm, norm) >= 0.4) return true;
+            // Protect series titles like Part 1 vs Part 2 / Day 1 vs Day 2 when digits differ
             if (it._digits !== digits) return false;
             const shorter = Math.min(it._norm.length, norm.length);
-            if (shorter >= 10 && (it._norm.startsWith(norm) || norm.startsWith(it._norm))) return true;
+            if (shorter >= 8 && (it._norm.startsWith(norm) || norm.startsWith(it._norm))) return true;
+            if (shorter >= 6 && bigramDice(it._norm, norm) >= 0.62) return true;
             return false;
           });
 
@@ -986,6 +1038,7 @@ NOTE|完整笔记标题|发布日期YYYY-MM-DD|发布时间HH:mm|观看数|点�
             items.push({
               _norm: norm,
               _digits: digits,
+              _dateKey: dateKey,
               title,
               date: n.date || "",
               time: n.time || "",
@@ -999,8 +1052,13 @@ NOTE|完整笔记标题|发布日期YYYY-MM-DD|发布时间HH:mm|观看数|点�
             if (title.length > existing.title.length) { existing.title = title; existing._norm = norm; }
             if (!existing.date && n.date) existing.date = n.date;
             if (!existing.time && n.time) existing.time = n.time;
-            existing.views = Math.max(existing.views, Number(n.views) || 0);
-            existing.likes = Math.max(existing.likes, Number(n.likes) || 0);
+            if (!existing._dateKey && dateKey) existing._dateKey = dateKey;
+            // Prefer non-zero consistent value; guard against views accidentally misread as likes
+            const newLk = Number(n.likes) || 0;
+            const newVw = Number(n.views) || 0;
+            existing.views = Math.max(existing.views, newVw);
+            if (existing.likes === 0) existing.likes = newLk;
+            else if (newLk > 0 && newLk < existing.likes * 8) existing.likes = Math.max(existing.likes, newLk);
             existing.collects = Math.max(existing.collects, Number(n.collects) || 0);
             existing.comments = Math.max(existing.comments, Number(n.comments) || 0);
             if (n.vis === "private") existing.vis = "private";
@@ -1009,7 +1067,7 @@ NOTE|完整笔记标题|发布日期YYYY-MM-DD|发布时间HH:mm|观看数|点�
       }
       return {
         profile,
-        notes: items.map(({ _norm, _digits, ...rest }) => rest)
+        notes: items.map(({ _norm, _digits, _dateKey, ...rest }) => rest)
       };
     }
 
@@ -1157,6 +1215,7 @@ NOTE|完整笔记标题|发布日期YYYY-MM-DD|发布时间HH:mm|观看数|点�
         };
         if (!bundle.notes.length) throw new Error("未从画面中识别到笔记，请确认截图清晰包含笔记列表");
         setProgress(100, `✅ 成功识别 ${bundle.notes.length} 篇笔记，正在生成年度报告...`, "var(--matcha)");
+        recordAnonymousStat(selectedMode);
         openBundleReport(bundle);
       } catch (err) {
         setProgress(null, "❌ " + err.message, "var(--xhs)");
@@ -1395,6 +1454,7 @@ NOTE|完整笔记标题|发布日期YYYY-MM-DD|发布时间HH:mm|观看数|点�
             </div>
             <div style="display:flex;gap:4px;align-items:center;">
               ${privPill}
+              <button class="hud-pill" onclick="openShareSheet()" title="生成永久链接发给朋友">🔗 分享</button>
               ${d._fullNotes && d._fullNotes.length ? `<button class="hud-pill" onclick="openArchive()">🔍</button>` : ""}
             </div>
           </div>
@@ -1745,9 +1805,12 @@ NOTE|完整笔记标题|发布日期YYYY-MM-DD|发布时间HH:mm|观看数|点�
               </div>
             </div>
             <div class="anim d3" style="display:flex;flex-direction:column;gap:7px;">
-              <button class="cta-btn" id="makePosterBtn" style="padding:11px 16px;font-size:13.5px;">📸 生成 3:4 高清小红书海报图</button>
               <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
-                <button class="ghost-btn" onclick="showHub()">✨ 重新上传生成</button>
+                <button class="cta-btn" id="makePosterBtn" style="padding:10px 10px;font-size:12.5px;">📸 生成3:4海报</button>
+                <button class="cta-btn" onclick="openShareSheet()" style="padding:10px 10px;font-size:12.5px;background:linear-gradient(135deg,#4E8C5A,#6DB379);box-shadow:0 6px 16px rgba(78,140,90,0.28);">🔗 永久链接分享</button>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
+                <button class="ghost-btn" onclick="showHub()">✨ 我也要生成</button>
                 <button class="ghost-btn" onclick="goSlide(0)">↺ 回到第 1 页</button>
               </div>
             </div>
@@ -2028,7 +2091,7 @@ NOTE|完整笔记标题|发布日期YYYY-MM-DD|发布时间HH:mm|观看数|点�
       renderArchiveList();
     }
     function closeSheet(id) { document.getElementById(id).classList.remove("open"); }
-    ["archiveSheet", "posterSheet"].forEach(id => {
+    ["archiveSheet", "posterSheet", "shareSheet"].forEach(id => {
       const el = document.getElementById(id);
       el.onclick = e => { if (e.target === el) closeSheet(id); };
     });
@@ -2039,15 +2102,25 @@ NOTE|完整笔记标题|发布日期YYYY-MM-DD|发布时间HH:mm|观看数|点�
       document.getElementById("arCount").textContent = `匹配 ${list.length} / ${notes.length} 篇（${CURRENT_DATA.allowPrivate ? "含私密" : "仅公开"}）`;
       document.getElementById("arList").innerHTML = list.map(n => `
         <div class="ar-item">
-          <div style="min-width:0;">
+          <div style="min-width:0;flex:1;">
             <div style="font-size:13px;font-weight:700;line-height:1.4;">${escHtml(n.title)}</div>
             <div style="font-size:11px;color:var(--ink-muted);margin-top:2px;">${n.date ? n.date + " " + n.time + " · " : ""}${n.vis === "private" ? "🔒私密 · " : ""}${n.views ? "👀" + fmtNum(n.views) + " " : ""}${n.collects ? "⭐" + fmtNum(n.collects) + " " : ""}${n.comments ? "💬" + fmtNum(n.comments) : ""}</div>
           </div>
-          <span style="color:var(--xhs);font-weight:800;font-size:12px;white-space:nowrap;">❤️ ${fmtNum(n.likes)}</span>
+          <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+            <span style="color:var(--xhs);font-weight:800;font-size:12px;white-space:nowrap;">❤️ ${fmtNum(n.likes)}</span>
+            ${LAST_RAW_BUNDLE ? `<button onclick="deleteNoteById('${escHtml(n.id)}')" title="删除这条误识别记录" style="border:none;background:#F6ECE4;color:var(--ink-muted);width:24px;height:24px;border-radius:50%;cursor:pointer;font-size:12px;">×</button>` : ""}
+          </div>
         </div>
       `).join("");
     }
     document.getElementById("arSearch").addEventListener("input", renderArchiveList);
+    window.deleteNoteById = (id) => {
+      if (!LAST_RAW_BUNDLE || !Array.isArray(LAST_RAW_BUNDLE.notes)) return;
+      LAST_RAW_BUNDLE.notes = LAST_RAW_BUNDLE.notes.filter((n, idx) => String(n.id || idx) !== String(id));
+      const analyzed = analyzeBundle(LAST_RAW_BUNDLE, CURRENT_DATA.mode, includePrivate);
+      renderReport(analyzed);
+      openArchive(document.getElementById("arSearch").value);
+    };
 
     // Demo & JSON / Token Import Handlers
     document.getElementById("demoLiteBtn").onclick = () => openBundleReport(DEMO_BUNDLE, "lite");
@@ -2090,17 +2163,137 @@ NOTE|完整笔记标题|发布日期YYYY-MM-DD|发布时间HH:mm|观看数|点�
       } catch (err) { setProgress(null, "❌ 口令解析失败：" + err.message, "var(--xhs)"); }
     };
 
-    async function bootFromHash() {
+    // === 6. ANONYMOUS GLOBAL COUNTER (/api/stats) ===
+    async function loadAnonymousStats() {
+      try {
+        const r = await fetch("/api/stats");
+        if (!r.ok) return;
+        const d = await r.json();
+        const el = document.getElementById("globalTotalCount");
+        if (el && typeof d.total === "number") el.textContent = d.total.toLocaleString();
+      } catch (_) {}
+    }
+    async function recordAnonymousStat(mode) {
+      try {
+        const r = await fetch("/api/stats", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ mode })
+        });
+        if (r.ok) {
+          const d = await r.json();
+          const el = document.getElementById("globalTotalCount");
+          if (el && typeof d.total === "number") el.textContent = d.total.toLocaleString();
+        }
+      } catch (_) {}
+    }
+    loadAnonymousStats();
+
+    // === 7. PERMANENT SHAREABLE LINK (/api/share + #r= fallback) ===
+    function openShareSheet() {
+      if (!CURRENT_DATA) return;
+      const box = document.getElementById("shareResultBox");
+      box.innerHTML = `<button class="cta-btn" id="confirmShareBtn" style="padding:11px 16px;font-size:13.5px;">✨ 立即生成永久短链</button>`;
+      document.getElementById("confirmShareBtn").onclick = createPermanentShareLink;
+      document.getElementById("shareSheet").classList.add("open");
+    }
+    window.openShareSheet = openShareSheet;
+
+    async function encodeCompactFallback(obj) {
+      const copy = { ...obj };
+      delete copy._fullNotes;
+      const bytes = new TextEncoder().encode(JSON.stringify(copy));
+      const toB64 = (arr) => {
+        let s = "";
+        for (let i = 0; i < arr.length; i++) s += String.fromCharCode(arr[i]);
+        return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+      };
+      if (typeof CompressionStream !== "undefined") {
+        const cs = new CompressionStream("deflate-raw");
+        const w = cs.writable.getWriter(); w.write(bytes); w.close();
+        const out = new Uint8Array(await new Response(cs.readable).arrayBuffer());
+        return "z." + toB64(out);
+      }
+      return "j." + toB64(bytes);
+    }
+
+    async function createPermanentShareLink() {
+      const box = document.getElementById("shareResultBox");
+      box.innerHTML = `<div style="text-align:center;font-size:13px;font-weight:700;color:var(--ink-sub);padding:10px;">⏳ 正在生成永久短链...</div>`;
+      const payload = { ...CURRENT_DATA };
+      delete payload._fullNotes;
+
+      let shareUrl = "";
+      let modeHint = "永久短链已保存，发到微信/小红书朋友直接免登录点开！";
+      try {
+        const resp = await fetch("/api/share", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await resp.json().catch(() => ({}));
+        if (resp.ok && data.id) {
+          shareUrl = `${location.origin}${location.pathname}?id=${data.id}`;
+        } else {
+          throw new Error(data.error || "fallback");
+        }
+      } catch (_) {
+        // Graceful offline/static fallback
+        const tok = await encodeCompactFallback(payload);
+        shareUrl = `${location.origin}${location.pathname}#r=${tok}`;
+        modeHint = "已生成免服务器直链，复制发给朋友即可打开！";
+      }
+
+      box.innerHTML = `
+        <div style="font-size:12px;font-weight:700;color:var(--matcha);">✅ ${modeHint}</div>
+        <input class="text-in" id="shareUrlInput" readonly value="${shareUrl}" style="font-size:12px;background:#fff;color:var(--ink);" />
+        <button class="cta-btn" id="copyShareUrlBtn" style="padding:11px 16px;font-size:13.5px;">📋 一键复制链接发给朋友</button>
+        <div id="copyShareMsg" style="text-align:center;font-size:11.5px;color:var(--xhs);font-weight:700;min-height:16px;"></div>
+      `;
+      document.getElementById("copyShareUrlBtn").onclick = async () => {
+        const inp = document.getElementById("shareUrlInput");
+        const msg = document.getElementById("copyShareMsg");
+        try {
+          await navigator.clipboard.writeText(shareUrl);
+          msg.style.color = "var(--matcha)";
+          msg.textContent = "✅ 链接已复制！直接粘贴发给微信好友即可～";
+        } catch (_) {
+          inp.select();
+          document.execCommand("copy");
+          msg.style.color = "var(--matcha)";
+          msg.textContent = "✅ 已选中链接，可长按复制分享！";
+        }
+      };
+    }
+
+    // === 8. BOOT FROM SHARED SHORT LINK (?id=...) OR HASH (#r=...) ===
+    async function bootFromUrl() {
+      const params = new URLSearchParams(location.search);
+      const shareId = params.get("id");
+      if (shareId) {
+        setProgress(40, "✨ 正在加载好友的小红书年度报告...");
+        try {
+          const r = await fetch(`/api/share?id=${encodeURIComponent(shareId)}`);
+          const data = await r.json();
+          if (!r.ok) throw new Error(data.error || "链接不存在或已失效");
+          setProgress(null, "");
+          LAST_RAW_BUNDLE = null;
+          renderReport(data);
+          return;
+        } catch (err) {
+          setProgress(null, "❌ " + err.message, "var(--xhs)");
+        }
+      }
       if (location.hash && location.hash.startsWith("#r=")) {
         try {
           const obj = await decodeCompactToken(location.hash.slice(3));
-          if (obj.v === 1 && obj.k) renderReport({ ...obj, mode: "full", allowPrivate: true, privTotal: 0, hasDates: true, hasTimes: true, tiers: [[0,0],[0,0],[0,0],[0,0]] });
+          if (obj.v === 1 && obj.k) renderReport({ ...obj, mode: obj.mode || "full", allowPrivate: obj.allowPrivate !== false, privTotal: 0, hasDates: obj.hasDates !== false, hasTimes: obj.hasTimes !== false, tiers: obj.tiers || [[0,0],[0,0],[0,0],[0,0]] });
           else openBundleReport(obj, "full");
         } catch (_) {}
       }
     }
-    window.addEventListener("hashchange", bootFromHash);
-    bootFromHash();
+    window.addEventListener("hashchange", bootFromUrl);
+    bootFromUrl();
   </script>
 </body>
 </html>
