@@ -884,93 +884,179 @@
       renderThumbs();
     };
 
-    // === 3. MULTIMODAL EXTRACTION (Lite vs Full Specialized Prompts) ===
+    // === 3. MULTIMODAL EXTRACTION (Reliable Line Format + 1-Frame-At-A-Time Streaming!) ===
     function buildExtractionPrompt(mode, targetYear) {
-      const yearRule = targetYear ? `仅保留 ${targetYear} 年的笔记（如果页面没写年份则全部保留）。` : "保留所有年份的笔记。";
+      const yearRule = targetYear ? `如果是电脑笔记管理页且有年份，尽量保留 ${targetYear} 年笔记。` : "";
       if (mode === "lite") {
-        return `你是小红书数据提取专家。这些图片来自【手机小红书 App 个人主页】的截图或录屏关键帧。
-请仔细识别并返回严格 JSON（不要 markdown 代码块，不要多余解释）：
-{
-  "profile": { "name": "博主昵称(无则空)", "xhsId": "小红书号(无则空)", "bio": "简介(无则空)", "followers": 0 },
-  "notes": [
-    { "title": "笔记标题", "likes": 0, "views": 0, "vis": "public或private(有锁/仅自己可见标private)" }
-  ]
-}
-要求：1) 跨多张截图/视频帧重复出现的同一篇笔记请去重合并；2) 中文数字如 1.2万 转为整数 12000；3) ${yearRule}`;
+        return `请仔细识别这张【手机小红书App个人主页】截图里的所有笔记卡片。
+如果图片顶部能看到博主昵称或小红书号，第一行按此格式输出：
+PROFILE|博主昵称|小红书号
+然后每识别到一篇笔记卡片就输出一行，严格用竖线 | 分隔，共 5 列：
+NOTE|笔记标题|点赞数|浏览数|public或private
+规则：
+1. 点赞数和浏览数只写纯整数（例如 1.2万 写成 12000，看不到浏览数写 0）；
+2. 封面右上角或标题旁有小锁图标或“仅自己可见”写 private，否则写 public；
+3. 只输出 PROFILE 和 NOTE 开头的行，不要输出任何多余解释或序号。`;
       }
-      return `你是小红书数据提取专家。这些图片来自【电脑版小红书创作服务平台 → 笔记管理】的截图或录屏关键帧。
-请仔细识别每行笔记的完整数据并返回严格 JSON（不要 markdown 代码块，不要多余解释）：
-{
-  "profile": { "name": "博主昵称(无则空)", "xhsId": "小红书号(无则空)", "bio": "", "followers": 0 },
-  "notes": [
-    { "title": "笔记标题", "date": "YYYY-MM-DD", "time": "HH:mm", "views": 0, "likes": 0, "collects": 0, "comments": 0, "vis": "public或private(标有仅自己可见/私密则为private)" }
-  ]
-}
-要求：1) 跨多张截图/视频帧重复出现的同一篇笔记请按标题+时间去重合并；2) 精确区分观看/浏览(views)、点赞(likes)、收藏(collects)、评论(comments)，中文数字如 1.2万 转为 12000；3) ${yearRule}`;
+      return `请仔细识别这张【电脑版小红书创作服务平台-笔记管理】截图里的每一行笔记。
+如果能看到博主昵称，第一行按此格式输出：
+PROFILE|博主昵称|小红书号
+然后每识别到一篇笔记就输出一行，严格用竖线 | 分隔，共 9 列：
+NOTE|笔记标题|发布日期YYYY-MM-DD|发布时间HH:mm|观看数|点赞数|收藏数|评论数|public或private
+规则：
+1. 观看/点赞/收藏/评论只写纯整数（1.2万写12000，看不到写0）；
+2. 标有“仅自己可见”或“私密”写 private，否则写 public；
+3. ${yearRule}只输出 PROFILE 和 NOTE 开头的行，不要输出任何多余解释。`;
+    }
+
+    function mergeExtractedFrames(results) {
+      const profile = { name: "", xhsId: "", bio: "", followers: 0 };
+      const map = new Map();
+      for (const r of results) {
+        if (!r) continue;
+        if (r.profile) {
+          if (!profile.name && r.profile.name) profile.name = r.profile.name;
+          if (!profile.xhsId && r.profile.xhsId) profile.xhsId = r.profile.xhsId;
+          if (!profile.bio && r.profile.bio) profile.bio = r.profile.bio;
+          if (!profile.followers && Number(r.profile.followers)) profile.followers = Number(r.profile.followers);
+        }
+        for (const n of Array.isArray(r.notes) ? r.notes : []) {
+          const title = String(n.title || "").trim();
+          if (!title || title.length < 2) continue;
+          const key = title.replace(/\s+/g, "").slice(0, 12).toLowerCase();
+          const prev = map.get(key);
+          if (!prev) {
+            map.set(key, {
+              title,
+              date: n.date || "",
+              time: n.time || "",
+              views: Number(n.views) || 0,
+              likes: Number(n.likes) || 0,
+              collects: Number(n.collects) || 0,
+              comments: Number(n.comments) || 0,
+              vis: n.vis === "private" ? "private" : "public"
+            });
+          } else {
+            if (title.length > prev.title.length) prev.title = title;
+            if (!prev.date && n.date) prev.date = n.date;
+            if (!prev.time && n.time) prev.time = n.time;
+            prev.views = Math.max(prev.views, Number(n.views) || 0);
+            prev.likes = Math.max(prev.likes, Number(n.likes) || 0);
+            prev.collects = Math.max(prev.collects, Number(n.collects) || 0);
+            prev.comments = Math.max(prev.comments, Number(n.comments) || 0);
+            if (n.vis === "private") prev.vis = "private";
+          }
+        }
+      }
+      return { profile, notes: [...map.values()] };
+    }
+
+    function parseLineOutputClient(text, mode) {
+      const profile = { name: "", xhsId: "", bio: "", followers: 0 };
+      const notes = [];
+      const toNum = (s) => {
+        const m = String(s || "").replace(/,/g, "").match(/(\d+(?:\.\d+)?)\s*(万|w|W|千|k|K)?/);
+        if (!m) return 0;
+        let v = parseFloat(m[1]);
+        if (m[2] === "万" || m[2] === "w" || m[2] === "W") v *= 10000;
+        else if (m[2] === "千" || m[2] === "k" || m[2] === "K") v *= 1000;
+        return Math.round(v);
+      };
+      for (const rawLn of String(text || "").split(/\r?\n/)) {
+        const ln = rawLn.trim().replace(/^[\-\*\d\.\s]+/, "");
+        if (/^PROFILE\s*[|｜]/i.test(ln)) {
+          const p = ln.split(/[|｜]/).map(x => x.trim());
+          if (p[1]) profile.name = p[1];
+          if (p[2]) profile.xhsId = p[2];
+        } else if (/^NOTE\s*[|｜]/i.test(ln)) {
+          const p = ln.split(/[|｜]/).map(x => x.trim());
+          if (mode === "full" && p.length >= 8) {
+            notes.push({ title: p[1], date: p[2], time: p[3], views: toNum(p[4]), likes: toNum(p[5]), collects: toNum(p[6]), comments: toNum(p[7]), vis: /private|私密|仅自己/i.test(p[8] || "") ? "private" : "public" });
+          } else if (p.length >= 3) {
+            notes.push({ title: p[1], date: "", time: "", likes: toNum(p[2]), views: toNum(p[3]), collects: 0, comments: 0, vis: /private|私密|仅自己/i.test(p[4] || "") ? "private" : "public" });
+          }
+        }
+      }
+      if (notes.length || profile.name) return { profile, notes };
+      const jm = String(text || "").match(/\{[\s\S]*\}/);
+      if (jm) { try { return JSON.parse(jm[0]); } catch (_) {} }
+      return { profile, notes };
     }
 
     async function callVisionApi(frames, mode, targetYear) {
       const cfg = saveCfg();
       const prompt = buildExtractionPrompt(mode, targetYear);
 
+      // Stream 1 frame at a time through /api/extract so Netlify NEVER times out and free glm-4v-flash NEVER hits concurrency limit!
       if (cfg.provider === "proxy") {
         const endpoint = cfg.endpoint || "/api/extract";
-        const resp = await fetch(endpoint, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ mode, year: targetYear, prompt, images: frames.map(f => f.dataUrl) })
-        });
-        if (!resp.ok) {
-          throw new Error(`代理接口返回 ${resp.status}（如尚未部署后端代理，请在下方「⚙️ 识别引擎设置」切换为 Gemini 或兼容 API Key 直连测试）`);
+        const results = [];
+        let lastErr = "";
+        let lastRaw = "";
+        for (let i = 0; i < frames.length; i++) {
+          const curMerged = mergeExtractedFrames(results);
+          const pct = Math.round(15 + ((i + 1) / frames.length) * 80);
+          setProgress(pct, `🤖 正在识别第 ${i + 1} / ${frames.length} 张画面（已累计识别 ${curMerged.notes.length} 篇笔记）...`);
+          try {
+            const resp = await fetch(endpoint, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ mode, year: targetYear, prompt, images: [frames[i].dataUrl] })
+            });
+            const data = await resp.json().catch(() => ({}));
+            if (!resp.ok) {
+              lastErr = data.error || `代理接口返回 ${resp.status}`;
+              continue;
+            }
+            if (data._rawPreview) lastRaw = data._rawPreview;
+            results.push(data);
+          } catch (e) {
+            lastErr = e.message;
+          }
         }
-        return await resp.json();
+        const merged = mergeExtractedFrames(results);
+        if (!merged.notes.length) {
+          throw new Error(lastErr ? `识别出错：${lastErr}` : `未从画面提取到笔记（模型返回片段：${lastRaw || "空"}）`);
+        }
+        return merged;
       }
 
-      if (!cfg.key) throw new Error("请先在下方「⚙️ 识别引擎设置」填入 API Key（或部署公开代理接口）");
+      if (!cfg.key) throw new Error("请先在下方「⚙️ 识别引擎设置」填入 API Key（或使用公开代理接口）");
 
       if (cfg.provider === "gemini") {
         const model = cfg.model || "gemini-2.5-flash";
         const base = (cfg.endpoint || "https://generativelanguage.googleapis.com/v1beta").replace(/\/$/, "");
         const parts = [
-          { text: prompt },
-          ...frames.map(f => ({
-            inline_data: { mime_type: "image/jpeg", data: f.dataUrl.split(",")[1] }
-          }))
+          ...frames.map(f => ({ inline_data: { mime_type: "image/jpeg", data: f.dataUrl.split(",")[1] } })),
+          { text: prompt }
         ];
         const resp = await fetch(`${base}/models/${model}:generateContent?key=${encodeURIComponent(cfg.key)}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: [{ parts }],
-            generationConfig: { responseMimeType: "application/json", temperature: 0.1 }
-          })
+          body: JSON.stringify({ contents: [{ parts }], generationConfig: { temperature: 0.1 } })
         });
         const data = await resp.json();
         if (!resp.ok) throw new Error(data.error ? data.error.message : "Gemini 请求失败");
-        const txt = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
-        return JSON.parse(txt.replace(/^```json\s*|```$/g, "").trim());
+        return parseLineOutputClient(data.candidates?.[0]?.content?.parts?.[0]?.text || "", mode);
       }
 
-      // OpenAI-compatible Vision API (Qwen-VL / Doubao / GLM-4V / OpenAI)
-      const content = [
-        { type: "text", text: prompt },
-        ...frames.map(f => ({ type: "image_url", image_url: { url: f.dataUrl } }))
-      ];
-      const resp = await fetch(cfg.endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${cfg.key}` },
-        body: JSON.stringify({
-          model: cfg.model || "qwen-vl-plus",
-          temperature: 0.1,
-          messages: [{ role: "user", content }]
-        })
-      });
-      const data = await resp.json();
-      if (!resp.ok) throw new Error(data.error ? data.error.message : "视觉接口请求失败");
-      const txt = data.choices?.[0]?.message?.content || "";
-      const jsonMatch = txt.match(/\{[\s\S]*\}/);
-      if (!jsonMatch) throw new Error("模型未返回有效 JSON，请重试");
-      return JSON.parse(jsonMatch[0]);
+      const results = [];
+      for (let i = 0; i < frames.length; i++) {
+        setProgress(Math.round(15 + ((i + 1) / frames.length) * 80), `🤖 正在识别第 ${i + 1} / ${frames.length} 张...`);
+        const resp = await fetch(cfg.endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Authorization": `Bearer ${cfg.key}` },
+          body: JSON.stringify({
+            model: cfg.model || "qwen-vl-plus",
+            temperature: 0.1,
+            messages: [{ role: "user", content: [{ type: "image_url", image_url: { url: frames[i].dataUrl } }, { type: "text", text: prompt }] }]
+          })
+        });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data.error ? data.error.message : "视觉接口请求失败");
+        results.push(parseLineOutputClient(data.choices?.[0]?.message?.content || "", mode));
+      }
+      return mergeExtractedFrames(results);
     }
 
     document.getElementById("analyzeBtn").onclick = async () => {
