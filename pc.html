@@ -1,0 +1,2418 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>徐安安吃吃 · 2026 小红书年度干饭报告</title>
+  <style>
+    :root {
+      --bg: #FBF7F2;
+      --bg-warm: #F5ECE2;
+      --surface: #FFFFFF;
+      --surface-soft: #FFFBF6;
+      --ink: #231A17;
+      --ink-sub: #6B5B53;
+      --ink-muted: #9B8A80;
+      --border: #EDE2D6;
+      --xhs: #FF2442;
+      --xhs-deep: #D91636;
+      --xhs-soft: #FFF0F2;
+      --matcha: #4E8C5A;
+      --matcha-soft: #E9F4EB;
+      --amber: #D9822B;
+      --amber-soft: #FDF3E6;
+      --plum: #7C5295;
+      --plum-soft: #F3ECF8;
+      --sky: #3478A6;
+      --sky-soft: #EAF3FA;
+      --shadow-sm: 0 4px 16px rgba(60, 34, 20, 0.05);
+      --shadow-md: 0 12px 32px rgba(60, 34, 20, 0.08);
+      --shadow-lg: 0 20px 50px rgba(60, 34, 20, 0.12);
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-sm: 10px;
+      --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-serif: Georgia, "Songti SC", "STSong", serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(255, 36, 66, 0.06) 0%, transparent 34%),
+        radial-gradient(circle at 88% 18%, rgba(78, 140, 90, 0.07) 0%, transparent 32%),
+        radial-gradient(circle at 50% 85%, rgba(217, 130, 43, 0.06) 0%, transparent 40%);
+      color: var(--ink);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Top Sticky Navigation */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 90;
+      backdrop-filter: blur(14px);
+      background: rgba(251, 247, 242, 0.86);
+      border-bottom: 1px solid rgba(237, 226, 214, 0.9);
+      padding: 10px 20px;
+    }
+    .topbar-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--ink);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .brand-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--xhs), #FF657A);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+      box-shadow: 0 4px 10px rgba(255, 36, 66, 0.28);
+    }
+    .nav-pills {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 2px 0;
+    }
+    .nav-pills::-webkit-scrollbar { display: none; }
+    .nav-pill {
+      text-decoration: none;
+      color: var(--ink-sub);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+    .nav-pill:hover, .nav-pill.active {
+      background: var(--xhs);
+      color: #fff;
+    }
+    .progress-bar {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 2.5px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--xhs), var(--amber), var(--matcha));
+      transition: width 0.08s linear;
+    }
+
+    /* Layout Container */
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 28px 20px 80px;
+    }
+
+    section {
+      margin-bottom: 56px;
+      scroll-margin-top: 76px;
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.65s ease, transform 0.65s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Section Header */
+    .sec-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    .sec-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--xhs);
+      background: var(--xhs-soft);
+      padding: 4px 11px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .sec-title {
+      font-size: clamp(22px, 3vw, 30px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+    .sec-desc {
+      color: var(--ink-sub);
+      font-size: 14px;
+      margin-top: 4px;
+    }
+
+    /* Card Base */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Hero Cover */
+    .hero {
+      position: relative;
+      border-radius: 30px;
+      padding: clamp(28px, 4.5vw, 48px);
+      background:
+        radial-gradient(circle at 92% 14%, rgba(255, 36, 66, 0.14), transparent 36%),
+        radial-gradient(circle at 8% 88%, rgba(78, 140, 90, 0.14), transparent 40%),
+        linear-gradient(135deg, #FFFDF9 0%, #FFF6EE 55%, #F8FBF6 100%);
+      border: 1px solid #EBDCD0;
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.95fr;
+      gap: 28px;
+      align-items: center;
+      position: relative;
+      z-index: 2;
+    }
+    @media (max-width: 860px) {
+      .hero-grid { grid-template-columns: 1fr; }
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #fff;
+      border: 1px solid #F3D4D9;
+      color: var(--xhs);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 999px;
+      box-shadow: 0 4px 12px rgba(255, 36, 66, 0.08);
+      margin-bottom: 16px;
+    }
+    .hero h1 {
+      font-size: clamp(30px, 4.6vw, 48px);
+      line-height: 1.16;
+      font-weight: 900;
+      letter-spacing: -0.025em;
+      margin-bottom: 14px;
+    }
+    .hero h1 .accent {
+      background: linear-gradient(120deg, var(--xhs) 0%, #FF6B4A 65%, var(--amber) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero-sub {
+      font-size: 15px;
+      color: var(--ink-sub);
+      max-width: 560px;
+      margin-bottom: 22px;
+    }
+    .hero-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      background: #fff;
+      border: 1px solid var(--border);
+      color: var(--ink);
+    }
+    .chip.matcha { background: var(--matcha-soft); border-color: #CDE4D1; color: #2E6338; }
+    .chip.coral { background: var(--xhs-soft); border-color: #FFD1D8; color: var(--xhs-deep); }
+    .chip.amber { background: var(--amber-soft); border-color: #F4DEC1; color: #9C5A14; }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      text-decoration: none;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--xhs), #FF4D64);
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(255, 36, 66, 0.28);
+    }
+    .btn-secondary {
+      background: #fff;
+      color: var(--ink);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Profile Card in Hero */
+    .profile-box {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 22px;
+      box-shadow: var(--shadow-sm);
+    }
+    .profile-top {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .avatar {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #FF2442, #FF8E53 55%, #65A36E 100%);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-size: 26px;
+      font-weight: 800;
+      flex-shrink: 0;
+      box-shadow: 0 6px 16px rgba(255, 36, 66, 0.22);
+    }
+    .profile-name {
+      font-size: 19px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .profile-meta {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+    .profile-bio {
+      font-size: 13px;
+      color: var(--ink-sub);
+      background: var(--surface-soft);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+    }
+    .profile-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      text-align: center;
+    }
+    .pstat {
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 10px 6px;
+    }
+    .pstat strong {
+      display: block;
+      font-family: var(--font-serif);
+      font-size: 19px;
+      color: var(--ink);
+    }
+    .pstat span {
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-top: 24px;
+    }
+    @media (max-width: 820px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 480px) { .kpi-grid { grid-template-columns: 1fr; } }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .kpi-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+    }
+    .kpi-icon {
+      font-size: 22px;
+      margin-bottom: 8px;
+    }
+    .kpi-num {
+      font-family: var(--font-serif);
+      font-size: clamp(28px, 3.2vw, 38px);
+      font-weight: 800;
+      line-height: 1.1;
+      color: var(--ink);
+    }
+    .kpi-num small {
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-sub);
+      margin-left: 3px;
+    }
+    .kpi-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-sub);
+      margin-top: 6px;
+    }
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 3px;
+    }
+
+    /* Segmented Toggle */
+    .seg-toggle {
+      display: inline-flex;
+      background: var(--bg-warm);
+      padding: 4px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      gap: 4px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-sub);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .seg-btn.active {
+      background: #fff;
+      color: var(--xhs);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Monthly Chart & Highlight */
+    .chart-layout {
+      display: grid;
+      grid-template-columns: 1.7fr 1fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+    @media (max-width: 900px) { .chart-layout { grid-template-columns: 1fr; } }
+    .month-bars {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 8px;
+      align-items: end;
+      height: 230px;
+      padding: 20px 6px 8px;
+      border-bottom: 1px dashed var(--border);
+    }
+    .m-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      justify-content: flex-end;
+      cursor: pointer;
+    }
+    .m-val {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-sub);
+      margin-bottom: 6px;
+      min-height: 16px;
+      transition: color 0.2s;
+    }
+    .m-bar-wrap {
+      width: 100%;
+      max-width: 34px;
+      height: 165px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .m-bar {
+      width: 100%;
+      border-radius: 10px 10px 4px 4px;
+      background: linear-gradient(180deg, #FF6B7E 0%, #FF2442 100%);
+      transition: height 0.5s cubic-bezier(0.22, 1, 0.36, 1), transform 0.2s, filter 0.2s;
+      min-height: 4px;
+      opacity: 0.72;
+    }
+    .m-bar.likes-mode {
+      background: linear-gradient(180deg, #F2A84B 0%, #D96B27 100%);
+    }
+    .m-bar.zero {
+      background: #E8DDD2;
+      opacity: 0.6;
+    }
+    .m-col:hover .m-bar, .m-col.active .m-bar {
+      opacity: 1;
+      transform: scaleX(1.08);
+      box-shadow: 0 6px 16px rgba(255, 36, 66, 0.25);
+    }
+    .m-col.active .m-lbl {
+      color: var(--xhs);
+      font-weight: 800;
+    }
+    .m-lbl {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 8px;
+    }
+    .month-story {
+      background: linear-gradient(160deg, #FFF8F2 0%, #FFFFFF 100%);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .ms-month {
+      font-family: var(--font-serif);
+      font-size: 30px;
+      font-weight: 800;
+      color: var(--xhs);
+      line-height: 1.1;
+    }
+    .ms-tag {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--matcha);
+      background: var(--matcha-soft);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .ms-list {
+      list-style: none;
+      margin: 14px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .ms-list li {
+      font-size: 13px;
+      color: var(--ink);
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: border-color 0.18s;
+    }
+    .ms-list li:hover { border-color: var(--xhs); }
+    .ms-list .like-pill {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--xhs);
+      background: var(--xhs-soft);
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Calendar Heatmap */
+    .heatmap-wrap {
+      margin-top: 20px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+    .heatmap-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .heatmap-scroll {
+      overflow-x: auto;
+      padding-bottom: 6px;
+    }
+    .heatmap-grid {
+      display: grid;
+      grid-template-rows: repeat(7, 13px);
+      grid-auto-flow: column;
+      gap: 3px;
+      width: max-content;
+    }
+    .hm-cell {
+      width: 13px;
+      height: 13px;
+      border-radius: 3px;
+      background: #F1E8DE;
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+    .hm-cell:hover { transform: scale(1.35); outline: 1.5px solid var(--ink); }
+    .hm-cell.l1 { background: #FFB3BE; }
+    .hm-cell.l2 { background: #FF6B7F; }
+    .hm-cell.l3 { background: #FF2442; }
+    .hm-cell.l4 { background: #A80E27; }
+    .hm-cell.empty { background: transparent; pointer-events: none; }
+    .hm-legend {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+    .hm-legend span.sq {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+    .hm-info {
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--ink-sub);
+      min-height: 22px;
+    }
+
+    /* Mealtime Clock Section */
+    .clock-grid {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 880px) { .clock-grid { grid-template-columns: 1fr; } }
+    .hour-chart {
+      display: grid;
+      grid-template-columns: repeat(16, 1fr);
+      gap: 6px;
+      align-items: end;
+      height: 190px;
+      padding-top: 22px;
+    }
+    .h-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      justify-content: flex-end;
+    }
+    .h-num {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+      min-height: 14px;
+    }
+    .h-bar {
+      width: 100%;
+      max-width: 24px;
+      border-radius: 8px 8px 3px 3px;
+      background: #E8D9CC;
+      transition: all 0.25s ease;
+    }
+    .h-bar.lunch {
+      background: linear-gradient(180deg, #F6A93B, #E07A1F);
+      box-shadow: 0 4px 12px rgba(224, 122, 31, 0.25);
+    }
+    .h-bar.dinner {
+      background: linear-gradient(180deg, #FF5A70, #FF2442);
+      box-shadow: 0 4px 12px rgba(255, 36, 66, 0.25);
+    }
+    .h-bar.other {
+      background: linear-gradient(180deg, #7AB886, #4E8C5A);
+    }
+    .h-lbl {
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-top: 6px;
+    }
+    .peak-callout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .peak-pill {
+      border-radius: 14px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+    }
+    .peak-pill.lunch { background: var(--amber-soft); border-color: #F4DEC1; }
+    .peak-pill.dinner { background: var(--xhs-soft); border-color: #FFD1D8; }
+    .peak-pill strong { display: block; font-size: 15px; margin-bottom: 2px; }
+    .peak-pill span { font-size: 12px; color: var(--ink-sub); }
+
+    .wd-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .wd-row {
+      display: grid;
+      grid-template-columns: 40px 1fr 34px;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+    }
+    .wd-track {
+      height: 10px;
+      background: #F2EAE1;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .wd-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--matcha), #7DC48B);
+    }
+    .wd-row.top .wd-fill {
+      background: linear-gradient(90deg, var(--xhs), #FF7588);
+    }
+    .time-facts {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--ink-sub);
+    }
+
+    /* Top Viral Hall of Fame */
+    .viral-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    @media (max-width: 960px) { .viral-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 600px) { .viral-grid { grid-template-columns: 1fr; } }
+    .viral-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .viral-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+      border-color: #F4B9C2;
+    }
+    .viral-card.rank-1 {
+      background: linear-gradient(155deg, #FFF5F6 0%, #FFFFFF 60%);
+      border-color: #FFC6CF;
+    }
+    .viral-card.rank-2 {
+      background: linear-gradient(155deg, #FFF9F0 0%, #FFFFFF 60%);
+      border-color: #F6DCBA;
+    }
+    .viral-card.rank-3 {
+      background: linear-gradient(155deg, #F3FAF4 0%, #FFFFFF 60%);
+      border-color: #CBE5D0;
+    }
+    .v-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .rank-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--bg-warm);
+      color: var(--ink);
+    }
+    .rank-1 .rank-badge { background: var(--xhs); color: #fff; }
+    .rank-2 .rank-badge { background: var(--amber); color: #fff; }
+    .rank-3 .rank-badge { background: var(--matcha); color: #fff; }
+    .v-date { font-size: 12px; color: var(--ink-muted); }
+    .v-title {
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.4;
+      color: var(--ink);
+    }
+    .v-summary {
+      font-size: 13px;
+      color: var(--ink-sub);
+      line-height: 1.55;
+    }
+    .v-metrics {
+      display: flex;
+      gap: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .v-metrics span { display: inline-flex; align-items: center; gap: 4px; }
+    .v-metrics .m-like { color: var(--xhs); }
+    .v-metrics .m-col { color: var(--amber); }
+    .v-metrics .m-cmt { color: var(--matcha); }
+
+    /* Canteen Grand Slam + Category Donut */
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 900px) { .split-grid { grid-template-columns: 1fr; } }
+    .canteen-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .c-pill {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--ink);
+      padding: 7px 13px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+    }
+    .c-pill small {
+      background: #fff;
+      color: var(--xhs);
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .c-pill:hover, .c-pill.active {
+      background: var(--xhs);
+      border-color: var(--xhs);
+      color: #fff;
+    }
+    .c-pill.active small {
+      background: rgba(255, 255, 255, 0.22);
+      color: #fff;
+    }
+    .canteen-feed {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 290px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .c-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--bg);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.18s;
+      font-size: 13px;
+    }
+    .c-item:hover {
+      background: #fff;
+      border-color: var(--xhs);
+    }
+    .c-item-title { font-weight: 600; color: var(--ink); }
+    .c-item-meta { font-size: 11px; color: var(--ink-muted); margin-top: 2px; }
+
+    /* Donut & Keyword Cloud */
+    .donut-wrap {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 18px;
+    }
+    .donut-legend {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+      min-width: 170px;
+    }
+    .dl-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      padding: 5px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .dl-item:hover { background: var(--bg); }
+    .dl-left { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+    .dl-dot { width: 10px; height: 10px; border-radius: 50%; }
+    .kw-cloud {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+    }
+    .kw-tag {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .kw-tag:hover {
+      background: var(--matcha);
+      border-color: var(--matcha);
+      color: #fff;
+      transform: translateY(-2px);
+    }
+
+    /* Seasonal Journey */
+    .journey-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 760px) { .journey-tabs { grid-template-columns: repeat(2, 1fr); } }
+    .j-tab {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 18px;
+      padding: 16px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .j-tab:hover { transform: translateY(-2px); box-shadow: var(--shadow-sm); }
+    .j-tab.active {
+      border-color: var(--xhs);
+      background: linear-gradient(150deg, #FFF4F6, #FFFFFF);
+      box-shadow: 0 8px 22px rgba(255, 36, 66, 0.12);
+    }
+    .j-tab .jt-season { font-size: 12px; font-weight: 700; color: var(--xhs); }
+    .j-tab .jt-city { font-size: 17px; font-weight: 800; margin: 3px 0; }
+    .j-tab .jt-cnt { font-size: 12px; color: var(--ink-muted); }
+    .journey-detail {
+      display: grid;
+      grid-template-columns: 1.1fr 1.2fr;
+      gap: 20px;
+      align-items: center;
+    }
+    @media (max-width: 820px) { .journey-detail { grid-template-columns: 1fr; } }
+    .jd-dishes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .jd-dish {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* Explorer Section */
+    .explorer-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .search-input {
+      flex: 1;
+      min-width: 220px;
+      padding: 11px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 14px;
+      color: var(--ink);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .search-input:focus {
+      border-color: var(--xhs);
+      box-shadow: 0 0 0 3px rgba(255, 36, 66, 0.1);
+    }
+    .select-box {
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 16px;
+    }
+    .f-pill {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--ink-sub);
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .f-pill.active, .f-pill:hover {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #fff;
+    }
+    .notes-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    @media (max-width: 960px) { .notes-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 600px) { .notes-grid { grid-template-columns: 1fr; } }
+    .note-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      transition: transform 0.18s, box-shadow 0.18s, border-color 0.18s;
+    }
+    .note-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-sm);
+      border-color: #F3B3BE;
+    }
+    .nc-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+    .nc-cat {
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+    }
+    .cat-交大干饭 { background: var(--xhs-soft); color: var(--xhs-deep); }
+    .cat-甜品饮品 { background: var(--matcha-soft); color: #2E6338; }
+    .cat-广府寻味 { background: var(--amber-soft); color: #9A5610; }
+    .cat-校园与日常 { background: var(--plum-soft); color: var(--plum); }
+    .cat-旅行足迹 { background: var(--sky-soft); color: var(--sky); }
+    .nc-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.45;
+    }
+    .nc-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--ink-sub);
+      padding-top: 8px;
+      border-top: 1px dashed #F1E7DC;
+    }
+    .show-more-wrap {
+      text-align: center;
+      margin-top: 18px;
+    }
+
+    /* Persona Keepsake Card */
+    .persona-shell {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 24px;
+      align-items: center;
+    }
+    @media (max-width: 860px) { .persona-shell { grid-template-columns: 1fr; } }
+    .poster-preview {
+      border-radius: 28px;
+      padding: 32px;
+      color: #fff;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+      transition: background 0.35s ease;
+    }
+    .poster-preview.theme-coral {
+      background: linear-gradient(145deg, #D91636 0%, #FF435B 48%, #FF8A65 100%);
+    }
+    .poster-preview.theme-matcha {
+      background: linear-gradient(145deg, #275332 0%, #4E8C5A 52%, #87B97E 100%);
+    }
+    .poster-preview.theme-caramel {
+      background: linear-gradient(145deg, #4A2B1D 0%, #8C4E27 52%, #D98E45 100%);
+    }
+    .poster-preview::after {
+      content: "2026";
+      position: absolute;
+      right: -12px;
+      bottom: -24px;
+      font-family: var(--font-serif);
+      font-size: 128px;
+      font-weight: 900;
+      opacity: 0.1;
+      pointer-events: none;
+    }
+    .pp-kicker {
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      opacity: 0.85;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .pp-title {
+      font-size: clamp(24px, 3vw, 32px);
+      font-weight: 900;
+      margin: 10px 0 8px;
+      line-height: 1.25;
+    }
+    .pp-quote {
+      font-size: 14px;
+      opacity: 0.92;
+      margin-bottom: 20px;
+      max-width: 460px;
+    }
+    .pp-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .pp-m {
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .pp-m strong {
+      display: block;
+      font-family: var(--font-serif);
+      font-size: 24px;
+      line-height: 1.1;
+    }
+    .pp-m span { font-size: 11px; opacity: 0.88; }
+    .pp-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .pp-tags span {
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.2);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .theme-swatches {
+      display: flex;
+      gap: 10px;
+      margin: 14px 0 20px;
+    }
+    .swatch {
+      border: 2px solid transparent;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fff;
+      box-shadow: var(--shadow-sm);
+    }
+    .swatch.active { border-color: var(--ink); }
+    .swatch i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(35, 26, 23, 0.55);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 200;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: #fff;
+      border-radius: 24px;
+      max-width: 520px;
+      width: 100%;
+      padding: 26px;
+      box-shadow: var(--shadow-lg);
+      position: relative;
+      animation: popIn 0.22s ease;
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.95) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      cursor: pointer;
+      font-size: 16px;
+      color: var(--ink);
+    }
+
+    footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--ink-muted);
+      padding: 28px 20px 10px;
+      border-top: 1px dashed var(--border);
+    }
+
+    @media print {
+      .topbar, .hero-actions, .explorer-bar, .filter-pills, .show-more-wrap, .theme-swatches, #persona-actions { display: none !important; }
+      body { background: #fff !important; }
+      .reveal { opacity: 1 !important; transform: none !important; }
+      .card, .hero { box-shadow: none !important; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#cover">
+        <span class="brand-dot">食</span>
+        <span>徐安安吃吃 · 2026</span>
+      </a>
+      <nav class="nav-pills" id="navPills">
+        <a class="nav-pill active" href="#cover">年度总览</a>
+        <a class="nav-pill" href="#trends">月度与日历</a>
+        <a class="nav-pill" href="#clock">饭点生物钟</a>
+        <a class="nav-pill" href="#viral">爆款殿堂</a>
+        <a class="nav-pill" href="#canteen">交大食堂图鉴</a>
+        <a class="nav-pill" href="#journey">四城足迹</a>
+        <a class="nav-pill" href="#explorer">100篇全检索</a>
+        <a class="nav-pill" href="#persona">年度名片</a>
+      </nav>
+    </div>
+    <div class="progress-bar" id="progressBar"></div>
+  </header>
+
+  <main class="container">
+
+    <!-- 1. HERO COVER -->
+    <section id="cover">
+      <div class="hero">
+        <div class="hero-grid">
+          <div>
+            <div class="hero-badge">📕 小红书 2026 年度创作与干饭实录 · 截至 2026.12.28</div>
+            <h1>用 <span class="accent">100 篇笔记</span>，<br />把沪广渝的烟火气装进 2026</h1>
+            <p class="hero-sub">
+              从 3 月初交大绽放的第一朵茶梅与二月兰，到盛夏广州的老字号早茶与鱼粥，再到山城重庆的防空洞火锅与冬日老闵行滚烫的猪杂粥——这一年，你用真实、毒舌又温暖的味蕾评测，记录了 92 个认真吃饭的日子。
+            </p>
+            <div class="hero-tags">
+              <span class="chip coral">🔥 年度 4,214 赞</span>
+              <span class="chip matcha">🍵 抹茶 & 青团脑袋</span>
+              <span class="chip amber">🍚 交大食堂全满贯</span>
+              <span class="chip">🥟 本山东人认证</span>
+            </div>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="#viral">查看年度爆款榜 →</a>
+              <a class="btn btn-secondary" href="#persona">生成专属纪念海报</a>
+              <a class="btn btn-secondary" href="https://www.xiaohongshu.com/user/profile/5f5b8ae200000000010070a9" target="_blank" rel="noopener">打开小红书主页 ↗</a>
+            </div>
+          </div>
+
+          <div class="profile-box">
+            <div class="profile-top">
+              <div class="avatar">安</div>
+              <div>
+                <div class="profile-name">徐安安吃吃 <span style="font-size:13px;font-weight:600;color:var(--xhs);background:var(--xhs-soft);padding:2px 8px;border-radius:999px;">IP · 广东</span></div>
+                <div class="profile-meta">小红书号：312192212 · 账号累计 185 篇笔记</div>
+              </div>
+            </div>
+            <div class="profile-bio">
+              美美美美美食 🥞🍝🍵🥩🍖<br />
+              好吃好喝｜沪广逛吃｜校园生活｜探店旅行
+            </div>
+            <div class="profile-stats">
+              <div class="pstat"><strong>104</strong><span>关注</span></div>
+              <div class="pstat"><strong>171</strong><span>粉丝</span></div>
+              <div class="pstat"><strong>8,493</strong><span>累计获赞与收藏</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-icon">📝</div>
+          <div class="kpi-num"><span class="count-up" data-target="100">0</span><small>篇</small></div>
+          <div class="kpi-label">2026 年度发布笔记</div>
+          <div class="kpi-sub">94 篇公开分享 · 6 篇私密珍藏（刚好凑满 100！）</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon">❤️</div>
+          <div class="kpi-num"><span class="count-up" data-target="4214">0</span><small>赞</small></div>
+          <div class="kpi-label">年度累计收获点赞</div>
+          <div class="kpi-sub">公开笔记篇均 44.8 赞 · 最高单篇 596 赞</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon">📅</div>
+          <div class="kpi-num"><span class="count-up" data-target="92">0</span><small>天</small></div>
+          <div class="kpi-label">有干饭记录的日子</div>
+          <div class="kpi-sub">最长连续日更 5 天（3/26 – 3/30）</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon">🗺️</div>
+          <div class="kpi-num"><span class="count-up" data-target="10">0</span><small>大食堂片区</small></div>
+          <div class="kpi-label">交大食堂一网打尽</div>
+          <div class="kpi-sub">一餐至七餐 + 玉兰苑 + 哈乐 + 老闵行周边</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. MONTHLY TRENDS & HEATMAP -->
+    <section id="trends" class="reveal">
+      <div class="sec-head">
+        <div>
+          <span class="sec-kicker">Chapter 01 · Rhythm</span>
+          <h2 class="sec-title">月度创作脉冲 & 全年干饭日历</h2>
+          <p class="sec-desc">点击任意月份柱状图，查看当月高光笔记与故事；悬停日历小方块可回顾每一天的美味。</p>
+        </div>
+        <div class="seg-toggle" id="monthModeToggle">
+          <button class="seg-btn active" data-mode="count">按发帖数</button>
+          <button class="seg-btn" data-mode="likes">按获赞数</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="chart-layout">
+          <div>
+            <div class="month-bars" id="monthBars"></div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--ink-muted);margin-top:10px;">
+              <span>🌸 最高产月份：<strong>3月（21篇）</strong></span>
+              <span>🔥 最高赞月份：<strong>4月（950赞）</strong></span>
+            </div>
+          </div>
+          <div class="month-story" id="monthStory"></div>
+        </div>
+
+        <div class="heatmap-wrap">
+          <div class="heatmap-head">
+            <div>
+              <strong style="font-size:15px;">2026 全年 365 天打卡热力图</strong>
+              <span style="font-size:12px;color:var(--ink-muted);margin-left:8px;">共点亮 92 天 · 有 8 天「一日双更」</span>
+            </div>
+            <div class="hm-legend">
+              <span>休息</span>
+              <span class="sq" style="background:#F1E8DE"></span>
+              <span class="sq" style="background:#FFB3BE"></span>
+              <span class="sq" style="background:#FF6B7F"></span>
+              <span class="sq" style="background:#FF2442"></span>
+              <span class="sq" style="background:#A80E27"></span>
+              <span>爆赞 / 双更</span>
+            </div>
+          </div>
+          <div class="heatmap-scroll">
+            <div class="heatmap-grid" id="heatmapGrid"></div>
+          </div>
+          <div class="hm-info" id="hmInfo">👆 悬停或点击任意彩色方块，查看当天的干饭记录</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. MEALTIME BIOLOGICAL CLOCK -->
+    <section id="clock" class="reveal">
+      <div class="sec-head">
+        <div>
+          <span class="sec-kicker">Chapter 02 · Mealtime Clock</span>
+          <h2 class="sec-title">极其自律的「饭点生物钟」</h2>
+          <p class="sec-desc">根据 100 篇笔记的精确发布时刻统计：你不是在吃午饭，就是在吃晚饭的路上！</p>
+        </div>
+      </div>
+
+      <div class="clock-grid">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <strong style="font-size:16px;">每日发帖时段分布（08:00 – 23:00）</strong>
+            <span class="chip coral" style="font-size:12px;padding:4px 10px;">65% 精准卡在饭点</span>
+          </div>
+          <div class="hour-chart" id="hourChart"></div>
+          <div class="peak-callout">
+            <div class="peak-pill lunch">
+              <strong>☀️ 午饭高峰 11:00–12:59</strong>
+              <span>共发出 <strong>31 篇</strong>（占比 31%）· 刚下课就冲食堂</span>
+            </div>
+            <div class="peak-pill dinner">
+              <strong>🌇 晚饭高峰 17:00–18:59</strong>
+              <span>共发出 <strong>34 篇</strong>（占比 34%）· 17 点是全年第一高峰（18篇）</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <strong style="font-size:16px;">周内发帖偏好</strong>
+          <p style="font-size:12px;color:var(--ink-muted);margin-top:2px;">周一最爱发美食（18篇），用好吃的治愈 Monday Blue！</p>
+          <div class="wd-bars" id="wdBars"></div>
+          <div class="time-facts">
+            <div>🌅 <strong>全年最早发帖：</strong>09:12（7月19日《我喝这个茶的表情-沈腾皱眉痛苦》）</div>
+            <div>🌙 <strong>全年最晚发帖：</strong>22:15（9月13日《交大三餐｜重庆小面抄手档口》）</div>
+            <div>😴 <strong>健康作息认证：</strong>23:00–09:00 发帖数为 <strong>0</strong>，绝不熬夜深夜 emo！</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. TOP VIRAL HALL OF FAME -->
+    <section id="viral" class="reveal">
+      <div class="sec-head">
+        <div>
+          <span class="sec-kicker">Chapter 03 · Hall of Fame</span>
+          <h2 class="sec-title">2026 年度爆款笔记殿堂</h2>
+          <p class="sec-desc">这一年最受欢迎的 12 篇高光种草！点击卡片查看详细点评、标签与原帖入口。</p>
+        </div>
+        <div class="seg-toggle" id="viralSortToggle">
+          <button class="seg-btn active" data-sort="likes">按获赞</button>
+          <button class="seg-btn" data-sort="collects">按收藏</button>
+          <button class="seg-btn" data-sort="comments">按评论</button>
+        </div>
+      </div>
+
+      <div class="viral-grid" id="viralGrid"></div>
+    </section>
+
+    <!-- 5. SJTU CANTEEN GRAND SLAM & FLAVOR DNA -->
+    <section id="canteen" class="reveal">
+      <div class="sec-head">
+        <div>
+          <span class="sec-kicker">Chapter 04 · Campus & Taste DNA</span>
+          <h2 class="sec-title">交大食堂全满贯 & 味蕾基因图谱</h2>
+          <p class="sec-desc">62 篇笔记与交大紧密相连——点击任意食堂标签，立刻调出你在那里的全部 2026 吃喝实录。</p>
+        </div>
+      </div>
+
+      <div class="split-grid">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <strong style="font-size:16px;">🍽️ 交大食堂与周边打卡榜</strong>
+            <span id="canteenSummary" style="font-size:12px;color:var(--ink-muted);">点击筛选食堂</span>
+          </div>
+          <div class="canteen-pills" id="canteenPills"></div>
+          <div class="canteen-feed" id="canteenFeed"></div>
+        </div>
+
+        <div class="card">
+          <strong style="font-size:16px;display:block;margin-bottom:14px;">🧬 100 篇内容赛道分布</strong>
+          <div class="donut-wrap">
+            <svg id="donutSvg" width="164" height="164" viewBox="0 0 164 164"></svg>
+            <div class="donut-legend" id="donutLegend"></div>
+          </div>
+          <div>
+            <div style="font-size:12px;font-weight:700;color:var(--ink-muted);margin-bottom:8px;">🔖 年度高频味蕾关键词（点击一键搜索相关笔记）</div>
+            <div class="kw-cloud" id="kwCloud"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. GEOGRAPHICAL JOURNEY -->
+    <section id="journey" class="reveal">
+      <div class="sec-head">
+        <div>
+          <span class="sec-kicker">Chapter 05 · Four-City Food Arc</span>
+          <h2 class="sec-title">2026 四城四季寻味路线</h2>
+          <p class="sec-desc">从上海闵行到广州番禺、珠海长隆，再到山城重庆——你的 2026 是一张色香味俱全的迁徙地图。</p>
+        </div>
+      </div>
+
+      <div class="journey-tabs" id="journeyTabs"></div>
+      <div class="card journey-detail" id="journeyDetail"></div>
+    </section>
+
+    <!-- 7. FULL 100-NOTE ARCHIVE EXPLORER -->
+    <section id="explorer" class="reveal">
+      <div class="sec-head">
+        <div>
+          <span class="sec-kicker">Chapter 06 · Complete Archive</span>
+          <h2 class="sec-title">2026 全部 100 篇笔记可交互图鉴</h2>
+          <p class="sec-desc">支持按菜名、食堂、城市、月份与可见状态自由检索，不错过任何一顿好饭。</p>
+        </div>
+        <div style="font-size:13px;font-weight:700;color:var(--xhs);" id="explorerCount">共 100 篇</div>
+      </div>
+
+      <div class="card">
+        <div class="explorer-bar">
+          <input class="search-input" id="searchInput" type="text" placeholder="🔍 搜菜名 / 食堂 / 品牌（试试：抹茶、青团、锅包肉、瑞幸、早茶、四餐...）" />
+          <select class="select-box" id="monthFilter">
+            <option value="all">全部月份</option>
+          </select>
+          <select class="select-box" id="visFilter">
+            <option value="all">公开 + 私密</option>
+            <option value="public">仅公开（94）</option>
+            <option value="private">仅自己可见（6）</option>
+          </select>
+          <select class="select-box" id="sortSelect">
+            <option value="newest">最新发布</option>
+            <option value="likes">获赞最高</option>
+            <option value="oldest">最早发布</option>
+          </select>
+        </div>
+
+        <div class="filter-pills" id="catFilters"></div>
+        <div class="notes-grid" id="notesGrid"></div>
+        <div class="show-more-wrap" id="showMoreWrap"></div>
+      </div>
+    </section>
+
+    <!-- 8. SHAREABLE PERSONA CARD -->
+    <section id="persona" class="reveal">
+      <div class="sec-head">
+        <div>
+          <span class="sec-kicker">Finale · Your 2026 Food Persona</span>
+          <h2 class="sec-title">你的 2026 小红书年度美食人格名片</h2>
+          <p class="sec-desc">切换配色风格，直接导出高清 PNG 纪念卡片发小红书，或打印保存整份年度报告！</p>
+        </div>
+      </div>
+
+      <div class="card persona-shell">
+        <div class="poster-preview theme-coral" id="posterPreview">
+          <div class="pp-kicker">XIAOHONGSHU · 2026 ANNUAL FOOD REPORT</div>
+          <div class="pp-title">准点开饭的沪广抹茶鉴赏家</div>
+          <div class="pp-quote">
+            “以山东人的豪爽胃口，评遍上海交大十座食堂与老广早茶鱼粥；65% 精准卡点干饭，每一口抹茶、青团与锅包肉都认真打分。”
+          </div>
+          <div class="pp-metrics">
+            <div class="pp-m"><strong>100</strong><span>2026 年度笔记</span></div>
+            <div class="pp-m"><strong>4,214</strong><span>年度收获点赞</span></div>
+            <div class="pp-m"><strong>92 天</strong><span>干饭打卡足迹</span></div>
+          </div>
+          <div class="pp-tags">
+            <span>#交大食堂全满贯</span>
+            <span>#本山东人认证</span>
+            <span>#抹茶脑袋</span>
+            <span>#饭点准时投喂</span>
+            <span>#沪广渝四城寻味</span>
+          </div>
+          <div style="margin-top:18px;font-size:12px;opacity:0.82;">@徐安安吃吃 · ID 312192212 · 2026.02 – 2026.12</div>
+        </div>
+
+        <div>
+          <h3 style="font-size:20px;font-weight:800;margin-bottom:6px;">定制你的纪念海报</h3>
+          <p style="font-size:13px;color:var(--ink-sub);">
+            点击下方主题色预览效果，再点「下载 PNG 纪念卡片」即可纯本地生成高清小红书 3:4 竖版纪念图，无需联网！
+          </p>
+          <div class="theme-swatches" id="themeSwatches">
+            <button class="swatch active" data-theme="coral"><i style="background:#FF2442"></i>小红书赤焰红</button>
+            <button class="swatch" data-theme="matcha"><i style="background:#4E8C5A"></i>抹茶脑袋绿</button>
+            <button class="swatch" data-theme="caramel"><i style="background:#B5652A"></i>暖秋焦糖棕</button>
+          </div>
+          <div id="persona-actions" style="display:flex;flex-wrap:wrap;gap:10px;">
+            <button class="btn btn-primary" id="downloadPosterBtn">📸 下载 PNG 纪念卡片</button>
+            <button class="btn btn-secondary" onclick="window.print()">🖨️ 打印 / 存为 PDF</button>
+          </div>
+          <p id="exportHint" style="font-size:12px;color:var(--matcha);margin-top:10px;min-height:18px;"></p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    数据采集自小红书主页 <strong>徐安安吃吃（ID: 312192212）</strong> 2026 年全部 100 篇笔记（统计截止 2026-12-28） · 纯本地单文件网页，可永久离线保存与分享 🍜✨
+  </footer>
+
+  <!-- Detail Modal -->
+  <div class="modal-backdrop" id="noteModal" aria-hidden="true">
+    <div class="modal-card">
+      <button class="modal-close" id="modalClose" aria-label="关闭">×</button>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    const PROFILE_URL = "https://www.xiaohongshu.com/user/profile/5f5b8ae200000000010070a9";
+    const NOTES = [{"idx": 0, "id": "6b168166000000000a03fb3b", "likes": 2, "vis": "public", "title": "交大老闵行｜被猪杂粥香迷糊了😋正宗认证！", "date": "2026-12-07", "time": "17:50", "month": 12, "hour": 17, "weekday": 0, "cat": "交大干饭", "canteens": ["老闵行/校外"], "collects": 2, "comments": 0, "badge": "年度收官篇", "summary": "2026 收官美味：老闵行正宗广式猪杂粥、腐乳鸡翅与虾饼，用一碗热粥温暖入冬。", "tags": ["猪杂粥", "上海粤菜", "闵行美食", "交大食堂"]}, {"idx": 1, "id": "6b0958a7000000002a00d563", "likes": 3, "vis": "public", "title": "自带这个鸭肠辣酱🌶️去食堂吃拌粉", "date": "2026-11-27", "time": "18:17", "month": 11, "hour": 18, "weekday": 4, "cat": "交大干饭", "canteens": []}, {"idx": 2, "id": "6b06a10a000000002a00e1d0", "likes": 16, "vis": "public", "title": "交大老闵行｜吃过数不清次的东北菜😋", "date": "2026-11-25", "time": "16:49", "month": 11, "hour": 16, "weekday": 2, "cat": "交大干饭", "canteens": ["老闵行/校外"]}, {"idx": 3, "id": "6b03bc83000000002a02dff7", "likes": 36, "vis": "public", "title": "交大闵行附近｜日式拉面🍜好香好香😋", "date": "2026-11-23", "time": "12:09", "month": 11, "hour": 12, "weekday": 0, "cat": "交大干饭", "canteens": ["老闵行/校外"]}, {"idx": 4, "id": "6b001f76000000002a02c390", "likes": 72, "vis": "public", "title": "交大四餐｜二楼新窗口开业怒排半小时", "date": "2026-11-20", "time": "18:22", "month": 11, "hour": 18, "weekday": 4, "cat": "交大干饭", "canteens": ["四餐"], "collects": 33, "comments": 36, "badge": "排队人气王", "summary": "交大四餐二楼新窗口开业怒排半小时，10元福鼎肉片+8元梅干菜肉饼冬日必冲。", "tags": ["交大食堂", "冬日美食", "上交食堂", "食堂打卡"]}, {"idx": 5, "id": "6affc08b000000001803a816", "likes": 6, "vis": "public", "title": "吃上交大的免费biang biang面（附榜单", "date": "2026-11-20", "time": "11:37", "month": 11, "hour": 11, "weekday": 4, "cat": "交大干饭", "canteens": []}, {"idx": 6, "id": "6afecaf70000000018038dab", "likes": 4, "vis": "public", "title": "罗森的新品🍵抹茶铜锣烧浓郁好吃不甜！", "date": "2026-11-19", "time": "18:09", "month": 11, "hour": 18, "weekday": 3, "cat": "甜品饮品", "canteens": []}, {"idx": 7, "id": "6afac9a5000000001802a12d", "likes": 48, "vis": "public", "title": "交大五餐｜新品韩式鱿鱼煲🦑香辣好吃😋", "date": "2026-11-16", "time": "17:15", "month": 11, "hour": 17, "weekday": 0, "cat": "交大干饭", "canteens": ["五餐"], "collects": 58, "comments": 18, "badge": "新品高藏", "summary": "交大五餐韩式鱿鱼煲新品实测，香辣入味配空心年糕与金针菇，收藏反超点赞！", "tags": ["韩式美食", "交大食堂", "校园里的美食"]}, {"idx": 8, "id": "6af2de10000000002a02c48b", "likes": 134, "vis": "public", "title": "交大又一仙品 吃热热脆脆鸡蛋仔在寒冷的天", "date": "2026-11-10", "time": "17:04", "month": 11, "hour": 17, "weekday": 1, "cat": "甜品饮品", "canteens": ["玉兰苑"], "collects": 49, "comments": 68, "badge": "冬日仙品", "summary": "玉兰苑现烤热脆抹茶芋泥鸡蛋仔，寒风里的温暖碳水直接晋升交大新晋仙品。", "tags": ["上交食堂", "鸡蛋仔", "大学食堂", "甜品"]}, {"idx": 9, "id": "6aed4d180000000009010cab", "likes": 40, "vis": "public", "title": "交大玉兰苑｜新品香辣虾味道不错👍", "date": "2026-11-06", "time": "11:44", "month": 11, "hour": 11, "weekday": 4, "cat": "交大干饭", "canteens": ["玉兰苑"]}, {"idx": 10, "id": "6ae32ee0000000001503f8b2", "likes": 85, "vis": "public", "title": "交大新开的面包店｜开业打折划算可冲😋", "date": "2026-10-29", "time": "19:32", "month": 10, "hour": 19, "weekday": 3, "cat": "甜品饮品", "canteens": ["五餐"], "collects": 30, "comments": 107, "badge": "校内热议榜", "summary": "五餐旁新开面包店开业半价实测，杏仁曲奇与肉桂卷收获 107 条同学热评。", "tags": ["面包店", "面包", "上交食堂", "交大食堂"]}, {"idx": 11, "id": "6ae1a9c300000000340295f8", "likes": 47, "vis": "public", "title": "交大港式牛杂🥘软糯好吃！", "date": "2026-10-28", "time": "15:52", "month": 10, "hour": 15, "weekday": 2, "cat": "交大干饭", "canteens": ["玉兰苑"]}, {"idx": 12, "id": "6ad33da7000000000b0046c2", "likes": 24, "vis": "public", "title": "交大六餐｜蘸水菜🥗糊辣椒和木姜子油香香😋", "date": "2026-10-17", "time": "17:19", "month": 10, "hour": 17, "weekday": 5, "cat": "交大干饭", "canteens": ["六餐"]}, {"idx": 13, "id": "6ad04a5a000000000a0273fe", "likes": 16, "vis": "public", "title": "交大食堂｜我的重庆豌杂拌刀削它复活了？！🍜", "date": "2026-10-15", "time": "11:36", "month": 10, "hour": 11, "weekday": 3, "cat": "交大干饭", "canteens": ["三餐"]}, {"idx": 14, "id": "6acca7590000000014003206", "likes": 38, "vis": "public", "title": "交大惊现生煎主理人！让我尝尝怎么个事儿", "date": "2026-10-12", "time": "17:24", "month": 10, "hour": 17, "weekday": 0, "cat": "交大干饭", "canteens": ["四餐"]}, {"idx": 15, "id": "6acb09d800000000180103cb", "likes": 29, "vis": "public", "title": "交大广式早茶｜我心中的Top 1它出现了！", "date": "2026-10-11", "time": "12:00", "month": 10, "hour": 12, "weekday": 6, "cat": "交大干饭", "canteens": ["四餐"]}, {"idx": 16, "id": "6ac8687400000000140021ec", "likes": 10, "vis": "public", "title": "交大三餐｜蛋白质拉满的一餐呐", "date": "2026-10-09", "time": "12:07", "month": 10, "hour": 12, "weekday": 4, "cat": "交大干饭", "canteens": ["一餐", "三餐"]}, {"idx": 17, "id": "6ac45cf8000000000a023cc9", "likes": 10, "vis": "public", "title": "交大泰餐｜浓郁！咖喱虾香爆了🦐", "date": "2026-10-06", "time": "10:29", "month": 10, "hour": 10, "weekday": 1, "cat": "交大干饭", "canteens": ["老闵行/校外"]}, {"idx": 18, "id": "6abb88bd000000001303f877", "likes": 15, "vis": "public", "title": "交大四餐｜咖喱蛋包饭鸡腿好吃！椰香浓郁🥘", "date": "2026-09-29", "time": "17:45", "month": 9, "hour": 17, "weekday": 1, "cat": "交大干饭", "canteens": ["四餐"]}, {"idx": 19, "id": "6ab8980a000000000b005594", "likes": 129, "vis": "public", "title": "交大三餐｜贵州蘸水菜 我承认之前声音太大了", "date": "2026-09-27", "time": "12:14", "month": 9, "hour": 12, "weekday": 6, "cat": "交大干饭", "canteens": ["三餐"], "collects": 28, "comments": 79, "badge": "真香反转王", "summary": "交大三餐贵州蘸水菜“大型真香现场”，麻酱与糊辣椒双蘸料彻底征服味蕾。", "tags": ["贵州蘸水菜", "交大食堂", "校园里的美食", "食堂打卡"]}, {"idx": 20, "id": "6ab7304200000000180101f3", "likes": 11, "vis": "public", "title": "罗森谁教你这么做的？我就说怎么这么眼熟", "date": "2026-09-26", "time": "10:38", "month": 9, "hour": 10, "weekday": 5, "cat": "甜品饮品", "canteens": []}, {"idx": 21, "id": "6ab504be000000001800636d", "likes": 16, "vis": "public", "title": "在交大 开学两周吃了啥🍜🍱", "date": "2026-09-24", "time": "19:08", "month": 9, "hour": 19, "weekday": 3, "cat": "交大干饭", "canteens": []}, {"idx": 22, "id": "6ab24ca700000000340168b3", "likes": 35, "vis": "public", "title": "在交大吃正宗本帮麻酱拌面🍜（荷兰弟同款", "date": "2026-09-22", "time": "17:38", "month": 9, "hour": 17, "weekday": 1, "cat": "交大干饭", "canteens": []}, {"idx": 23, "id": "6ab0ee0d00000000340143c2", "likes": 2, "vis": "public", "title": "交大面包节最后一天！也是蹭上热度了", "date": "2026-09-21", "time": "16:42", "month": 9, "hour": 16, "weekday": 0, "cat": "甜品饮品", "canteens": []}, {"idx": 24, "id": "6ab0b04f000000000d027087", "likes": 48, "vis": "public", "title": "交大四餐｜广式点心阶段测评（品味过正宗茶点", "date": "2026-09-21", "time": "12:19", "month": 9, "hour": 12, "weekday": 0, "cat": "交大干饭", "canteens": ["四餐"], "collects": 23, "comments": 21, "badge": "广沪双城对比", "summary": "刚在广州吃过正宗早茶，回交大四餐直接开启广式点心专业横向阶段测评。", "tags": ["早茶", "点心", "交大食堂", "大学生吃喝"]}, {"idx": 25, "id": "6aab6701000000002802ffea", "likes": 63, "vis": "public", "title": "交大哈乐｜菜煎饼来喽，本山东人认证豪吃！", "date": "2026-09-17", "time": "12:05", "month": 9, "hour": 12, "weekday": 3, "cat": "交大干饭", "canteens": ["哈乐"], "collects": 38, "comments": 36, "badge": "山东人认证", "summary": "交大哈乐 12 元自助菜煎饼，获本山东人亲自盖章“豪吃”，地道家乡味认证！", "tags": ["菜夹饼主理人", "交大食堂", "杂粮煎饼", "上海交通大学"]}, {"idx": 26, "id": "6aa90c650000000011033a13", "likes": 30, "vis": "public", "title": "交大三餐｜二楼老北京爆肚粉🍜很顶！👍", "date": "2026-09-15", "time": "17:14", "month": 9, "hour": 17, "weekday": 1, "cat": "交大干饭", "canteens": ["三餐"]}, {"idx": 27, "id": "6aa8000f00000000260170a8", "likes": 89, "vis": "public", "title": "交大五餐东南亚菜｜人爆多！附完整菜单展示", "date": "2026-09-14", "time": "22:09", "month": 9, "hour": 22, "weekday": 0, "cat": "交大干饭", "canteens": ["五餐"], "collects": 76, "comments": 68, "badge": "高藏攻略王", "summary": "交大五餐东南亚菜新开实探，人均 50 元附完整菜单，成为开学季干饭实用攻略。", "tags": ["东南亚菜", "泰国菜", "交大食堂", "食堂日记"]}, {"idx": 28, "id": "6aa6affa00000000260141b5", "likes": 3, "vis": "public", "title": "交大三餐｜重庆小面抄手档口（还我豌杂刀削😭", "date": "2026-09-13", "time": "22:15", "month": 9, "hour": 22, "weekday": 6, "cat": "交大干饭", "canteens": ["三餐"]}, {"idx": 29, "id": "6aa519a40000000025035146", "likes": 23, "vis": "public", "title": "返交第一顿｜依旧是四餐小众灵魂单品", "date": "2026-09-12", "time": "17:21", "month": 9, "hour": 17, "weekday": 5, "cat": "交大干饭", "canteens": ["四餐"]}, {"idx": 30, "id": "6aa0fc48000000000d0279ec", "likes": 0, "vis": "public", "title": "重庆Day3: 戴公祠➡️白公馆➡️渣滓洞 路线", "date": "2026-09-09", "time": "14:27", "month": 9, "hour": 14, "weekday": 2, "cat": "旅行足迹", "canteens": []}, {"idx": 31, "id": "6a9a5f7a000000002802c00f", "likes": 35, "vis": "public", "title": "重庆Day2 山城步道➡️十八梯➡️解放碑 路线", "date": "2026-09-04", "time": "14:04", "month": 9, "hour": 14, "weekday": 4, "cat": "旅行足迹", "canteens": [], "collects": 24, "comments": 12, "badge": "山城暴走", "summary": "重庆 Day2 路线：山城步道→十八梯→解放碑→观音桥，边走边吃火锅实录。", "tags": ["这才是重庆", "山城步道", "十八梯", "解放碑"]}, {"idx": 32, "id": "6a97982d000000001001d6a0", "likes": 3, "vis": "public", "title": "瑞幸咸法酪泰奶🧋｜对味了！", "date": "2026-09-02", "time": "11:29", "month": 9, "hour": 11, "weekday": 2, "cat": "甜品饮品", "canteens": []}, {"idx": 33, "id": "6a967b56000000002802c46b", "likes": 0, "vis": "public", "title": "重庆Day 1: 防空洞火锅➡️李子坝➡️洪崖洞", "date": "2026-09-01", "time": "15:14", "month": 9, "hour": 15, "weekday": 1, "cat": "旅行足迹", "canteens": []}, {"idx": 34, "id": "6a94f7220000000026005496", "likes": 0, "vis": "public", "title": "瑞幸新品泰奶鸳鸯拿铁 丝滑浓郁☕️🧋", "date": "2026-08-31", "time": "11:38", "month": 8, "hour": 11, "weekday": 0, "cat": "甜品饮品", "canteens": []}, {"idx": 35, "id": "6a8adb2e00000000260386d9", "likes": 0, "vis": "private", "title": "广州吃蚝好地方｜吃过的顶级蚝仔🦪", "date": "2026-08-23", "time": "19:36", "month": 8, "hour": 19, "weekday": 6, "cat": "广府寻味", "canteens": []}, {"idx": 36, "id": "6a89a42100000000280026ce", "likes": 3, "vis": "public", "title": "个人认为朴朴超市坠值得购入的甜品", "date": "2026-08-22", "time": "21:29", "month": 8, "hour": 21, "weekday": 5, "cat": "甜品饮品", "canteens": []}, {"idx": 37, "id": "6a794169000000002403fd08", "likes": 3, "vis": "private", "title": "周末两天一晚珠海记忆🌊🐋", "date": "2026-08-10", "time": "11:11", "month": 8, "hour": 11, "weekday": 0, "cat": "旅行足迹", "canteens": []}, {"idx": 38, "id": "6a768c4000000000220324b1", "likes": 1, "vis": "public", "title": "瑞幸大西瓜椰椰冷萃，好喝的！没有烂西瓜味", "date": "2026-08-08", "time": "09:54", "month": 8, "hour": 9, "weekday": 5, "cat": "甜品饮品", "canteens": []}, {"idx": 39, "id": "6a730f99000000002403f389", "likes": 6, "vis": "public", "title": "煲珠公这一杯抹茶🍵真的浓郁好喝，配料干净", "date": "2026-08-05", "time": "18:25", "month": 8, "hour": 18, "weekday": 2, "cat": "甜品饮品", "canteens": []}, {"idx": 40, "id": "6a71be80000000000600504b", "likes": 25, "vis": "public", "title": "广州斑斓馒头吃到了！好吃好喝好香…", "date": "2026-08-04", "time": "18:27", "month": 8, "hour": 18, "weekday": 1, "cat": "广府寻味", "canteens": [], "collects": 10, "comments": 2, "badge": "糯叽叽控", "summary": "广州斑斓馒头、斑斓糕、斑斓豆浆全套打卡，清香软糯一口沦陷。", "tags": ["广州美食", "斑斓", "斑斓糯叽叽", "甜品"]}, {"idx": 41, "id": "6a6f0f14000000002403fd79", "likes": 3, "vis": "public", "title": "广州番禺烧鹅全太顶了！会一直来吃…", "date": "2026-08-02", "time": "17:34", "month": 8, "hour": 17, "weekday": 6, "cat": "广府寻味", "canteens": []}, {"idx": 42, "id": "6a6ac4870000000001033b22", "likes": 4, "vis": "public", "title": "麦麦新品大四角配芥末酱豪吃！😋", "date": "2026-07-30", "time": "11:27", "month": 7, "hour": 11, "weekday": 3, "cat": "甜品饮品", "canteens": []}, {"idx": 43, "id": "6a69cd63000000000301f5d8", "likes": 5, "vis": "public", "title": "每个山东人路过这里都会笑一声的吧🤣", "date": "2026-07-29", "time": "17:52", "month": 7, "hour": 17, "weekday": 2, "cat": "校园与日常", "canteens": []}, {"idx": 44, "id": "6a68803d00000000040284e1", "likes": 0, "vis": "public", "title": "广州番禺真正的农庄桑拿鸡…新鲜", "date": "2026-07-28", "time": "18:11", "month": 7, "hour": 18, "weekday": 1, "cat": "广府寻味", "canteens": []}, {"idx": 45, "id": "6a66e698000000000402beec", "likes": 5, "vis": "public", "title": "朴朴超市三重抹茶虎皮卷是好吃的！🍵", "date": "2026-07-27", "time": "13:03", "month": 7, "hour": 13, "weekday": 0, "cat": "甜品饮品", "canteens": []}, {"idx": 46, "id": "6a6196490000000004029f22", "likes": 3, "vis": "public", "title": "我倒要尝尝天天刷到的农庄柴火鸡好不好吃", "date": "2026-07-23", "time": "12:19", "month": 7, "hour": 12, "weekday": 3, "cat": "广府寻味", "canteens": []}, {"idx": 47, "id": "6a604c5f00000000010314f0", "likes": 13, "vis": "public", "title": "寻味广州第7站滋粥楼｜鱼粥鱼皮好吃，芋泥双", "date": "2026-07-22", "time": "12:51", "month": 7, "hour": 12, "weekday": 2, "cat": "广府寻味", "canteens": []}, {"idx": 48, "id": "6a5cb4b90000000004029643", "likes": 14, "vis": "public", "title": "分享一个广州吃烤黄油鸡的好地方，香拽了！", "date": "2026-07-19", "time": "19:27", "month": 7, "hour": 19, "weekday": 6, "cat": "广府寻味", "canteens": []}, {"idx": 49, "id": "6a5c2494000000000101cf16", "likes": 1, "vis": "public", "title": "我喝这个茶的表情-沈腾皱眉痛苦，但忍不住再", "date": "2026-07-19", "time": "09:12", "month": 7, "hour": 9, "weekday": 6, "cat": "甜品饮品", "canteens": []}, {"idx": 50, "id": "6a5b7b400000000001000009", "likes": 0, "vis": "private", "title": "没人告诉我金银花露水这么好喝，从垃圾桶捡", "date": "2026-07-18", "time": "21:10", "month": 7, "hour": 21, "weekday": 5, "cat": "甜品饮品", "canteens": []}, {"idx": 51, "id": "6a544000000000001702d3cc", "likes": 565, "vis": "public", "title": "神奇的瑞幸乳酸菌美式", "date": "2026-07-13", "time": "09:31", "month": 7, "hour": 9, "weekday": 0, "cat": "甜品饮品", "canteens": [], "collects": 45, "comments": 207, "badge": "年度热议王", "summary": "瑞幸神奇新品乳酸菌美式测评，自带乳酸菌吸管引发评论区 207 条热烈讨论。", "tags": ["美式咖啡", "瑞幸新品", "乳酸菌美式", "咖啡续命"]}, {"idx": 52, "id": "6a5223d100000000170097f2", "likes": 8, "vis": "public", "title": "广州大学城吃到超满意的juejue煲，吃到光盘", "date": "2026-07-11", "time": "19:06", "month": 7, "hour": 19, "weekday": 5, "cat": "广府寻味", "canteens": []}, {"idx": 53, "id": "6a4f6a47000000001603f7b9", "likes": 3, "vis": "public", "title": "被遇见小面的新品惊艳了！", "date": "2026-07-09", "time": "17:30", "month": 7, "hour": 17, "weekday": 3, "cat": "广府寻味", "canteens": []}, {"idx": 54, "id": "6a4e147e000000001702f864", "likes": 0, "vis": "private", "title": "会为了这口蛋挞再去一次友诚早茶，没想到最", "date": "2026-07-08", "time": "17:12", "month": 7, "hour": 17, "weekday": 2, "cat": "广府寻味", "canteens": []}, {"idx": 55, "id": "6a4b8d0b000000001c027c6a", "likes": 22, "vis": "public", "title": "广州早茶｜友诚鼎点有啥好吃啊（菜单在最后", "date": "2026-07-06", "time": "19:10", "month": 7, "hour": 19, "weekday": 0, "cat": "广府寻味", "canteens": [], "collects": 3, "comments": 1, "badge": "老广早茶", "summary": "广州老字号友诚鼎点早茶实测，贴心附上完整菜单，还被蛋挞狠狠惊艳。", "tags": ["广州早茶", "友诚鼎点", "粤菜", "老字号"]}, {"idx": 56, "id": "6a4a3637000000001702d0e5", "likes": 7, "vis": "public", "title": "粥底火锅真是个伟大的发现🥹", "date": "2026-07-05", "time": "18:47", "month": 7, "hour": 18, "weekday": 6, "cat": "广府寻味", "canteens": []}, {"idx": 57, "id": "6a44f4660000000017009496", "likes": 3, "vis": "public", "title": "落地广州第一顿｜番禺B记鱼粥啫鸡", "date": "2026-07-01", "time": "19:05", "month": 7, "hour": 19, "weekday": 2, "cat": "广府寻味", "canteens": []}, {"idx": 58, "id": "6a3f485e000000001503ef19", "likes": 62, "vis": "public", "title": "交大老闵行｜山东人认证的山东菜馆！", "date": "2026-06-27", "time": "11:49", "month": 6, "hour": 11, "weekday": 5, "cat": "交大干饭", "canteens": ["老闵行/校外"], "collects": 58, "comments": 25, "badge": "家乡味认证", "summary": "老闵行红园路宝藏山东菜馆，枣庄辣子鸡与风味茄子直接吃出 58 份高收藏。", "tags": ["山东菜", "风味茄子", "辣子鸡", "交大食堂"]}, {"idx": 59, "id": "6a2fcbf6000000001702ad85", "likes": 81, "vis": "public", "title": "有如此美味的拌面进入交大，怎么才发现而连", "date": "2026-06-15", "time": "17:55", "month": 6, "hour": 17, "weekday": 0, "cat": "交大干饭", "canteens": ["三餐"], "collects": 66, "comments": 31, "badge": "灵魂拌面", "summary": "三餐一楼手削重庆豌杂拌刀削，好吃到后来档口变动时念念不忘求“复活”。", "tags": ["拌面", "刀削面", "交大食堂", "食堂打卡"]}, {"idx": 60, "id": "6a278c2d0000000015025e0b", "likes": 23, "vis": "public", "title": "在交大吃上小龙虾了，四餐蒜蓉、二餐香", "date": "2026-06-09", "time": "11:44", "month": 6, "hour": 11, "weekday": 1, "cat": "交大干饭", "canteens": ["二餐", "四餐"]}, {"idx": 61, "id": "6a224df90000000036018bbf", "likes": 392, "vis": "public", "title": "罗森新品迪拜软曲奇，是酥脆的，好吃！", "date": "2026-06-05", "time": "12:18", "month": 6, "hour": 12, "weekday": 4, "cat": "甜品饮品", "canteens": [], "collects": 58, "comments": 50, "badge": "便利店爆款", "summary": "罗森 9.9 元迪拜软曲奇，开心果与抹茶双味，酥脆不腻成功种草大批抹茶控。", "tags": ["甜品", "罗森新品", "迪拜软曲奇", "抹茶", "开心果"]}, {"idx": 62, "id": "6a0455c20000000036019ee1", "likes": 20, "vis": "public", "title": "交大思源门外的披萨店香晕了🍕", "date": "2026-05-13", "time": "18:43", "month": 5, "hour": 18, "weekday": 2, "cat": "交大干饭", "canteens": ["老闵行/校外"]}, {"idx": 63, "id": "6a005531000000003601b53c", "likes": 10, "vis": "public", "title": "分享在广州华工附近的美味：鱼粥鸡煲烧腊…", "date": "2026-05-10", "time": "17:51", "month": 5, "hour": 17, "weekday": 6, "cat": "广府寻味", "canteens": []}, {"idx": 64, "id": "69f47fad000000003701cadd", "likes": 2, "vis": "public", "title": "鲍师傅两款抹茶新品🍵一夯一拉爆了", "date": "2026-05-01", "time": "18:25", "month": 5, "hour": 18, "weekday": 4, "cat": "甜品饮品", "canteens": []}, {"idx": 65, "id": "69e85417000000002102de75", "likes": 0, "vis": "private", "title": "打卡世界地球日", "date": "2026-04-22", "time": "12:52", "month": 4, "hour": 12, "weekday": 2, "cat": "校园与日常", "canteens": []}, {"idx": 66, "id": "69e6195c000000002202768a", "likes": 203, "vis": "public", "title": "御陕坊不要只吃𰻝𰻝面，牛肉拉条子香爆", "date": "2026-04-20", "time": "20:17", "month": 4, "hour": 20, "weekday": 0, "cat": "交大干饭", "canteens": ["老闵行/校外"], "collects": 124, "comments": 67, "badge": "高藏面食王", "summary": "交大老闵行御陕坊隐藏王者——香辣牛肉拉条子，狂揽 124 收藏成为碳水指南。", "tags": ["面条", "好吃的面食", "交大食堂", "新疆菜", "拌面"]}, {"idx": 67, "id": "69df5afa000000001a02060b", "likes": 596, "vis": "public", "title": "交大老闵行附近超绝正宗锅包肉，东北同学认", "date": "2026-04-15", "time": "17:31", "month": 4, "hour": 17, "weekday": 2, "cat": "交大干饭", "canteens": ["老闵行/校外"], "collects": 457, "comments": 108, "badge": "年度赞藏双冠", "summary": "老闵行校外宝藏东北菜，36元超大份锅包肉获东北同学盖章认证，收藏率高达 76.7%！", "tags": ["交大食堂", "东北菜", "锅包肉", "上海东北菜", "跟着大学生吃就对了"]}, {"idx": 68, "id": "69db647b000000001a033edf", "likes": 18, "vis": "public", "title": "交大｜下雨天来一碗热气腾腾的羊肉烩面", "date": "2026-04-12", "time": "17:23", "month": 4, "hour": 17, "weekday": 6, "cat": "交大干饭", "canteens": []}, {"idx": 69, "id": "69d8cf09000000001a02b528", "likes": 16, "vis": "public", "title": "交大真小吃街｜看着还不错的几家", "date": "2026-04-10", "time": "18:20", "month": 4, "hour": 18, "weekday": 4, "cat": "交大干饭", "canteens": ["七餐"]}, {"idx": 70, "id": "69d8a0b0000000002103adf4", "likes": 4, "vis": "public", "title": "凑一个迟来的热闹，竟成为绝唱", "date": "2026-04-10", "time": "15:03", "month": 4, "hour": 15, "weekday": 4, "cat": "校园与日常", "canteens": []}, {"idx": 71, "id": "69d7831600000000210135d6", "likes": 2, "vis": "public", "title": "近期抹茶记录｜罗森抹茶冰皮月亮蛋糕好好吃", "date": "2026-04-09", "time": "18:44", "month": 4, "hour": 18, "weekday": 3, "cat": "甜品饮品", "canteens": []}, {"idx": 72, "id": "69d502550000000021038c97", "likes": 21, "vis": "public", "title": "在交大两周吃了啥 ｜ Part 4", "date": "2026-04-07", "time": "21:10", "month": 4, "hour": 21, "weekday": 1, "cat": "交大干饭", "canteens": []}, {"idx": 73, "id": "69cf35e9000000001a029862", "likes": 5, "vis": "public", "title": "香迷糊了！在交大吃上红烧肉夹馍了", "date": "2026-04-03", "time": "11:37", "month": 4, "hour": 11, "weekday": 4, "cat": "交大干饭", "canteens": []}, {"idx": 74, "id": "69ce658d0000000021010b1f", "likes": 28, "vis": "public", "title": "在交大两周吃了啥 ｜ Part 3", "date": "2026-04-02", "time": "20:48", "month": 4, "hour": 20, "weekday": 3, "cat": "交大干饭", "canteens": []}, {"idx": 75, "id": "69cdef660000000021039540", "likes": 9, "vis": "public", "title": "交大美食节｜烤乳扇香香！", "date": "2026-04-02", "time": "12:24", "month": 4, "hour": 12, "weekday": 3, "cat": "交大干饭", "canteens": []}, {"idx": 76, "id": "69cce714000000001a028719", "likes": 6, "vis": "public", "title": "130限定全国交大美食 之 北交上交篇", "date": "2026-04-01", "time": "17:36", "month": 4, "hour": 17, "weekday": 2, "cat": "交大干饭", "canteens": []}, {"idx": 77, "id": "69cca987000000001a030747", "likes": 42, "vis": "public", "title": "交大美食节 二餐青团校外人员可以买！", "date": "2026-04-01", "time": "13:13", "month": 4, "hour": 13, "weekday": 2, "cat": "甜品饮品", "canteens": ["二餐"]}, {"idx": 78, "id": "69c9fc96000000001a033e77", "likes": 56, "vis": "public", "title": "前线探报！交大七餐小吃街真的要开起来了", "date": "2026-03-30", "time": "12:31", "month": 3, "hour": 12, "weekday": 0, "cat": "交大干饭", "canteens": ["七餐"], "collects": 21, "comments": 80, "badge": "校园前线报", "summary": "交大七餐小吃街开业前线情报，80 条评论在线蹲守交大新晋夜宵根据地。", "tags": ["小吃街", "交大食堂", "上海交通大学", "食堂打卡"]}, {"idx": 79, "id": "69c89f29000000001a02775f", "likes": 122, "vis": "public", "title": "在交大印度人做的咖喱饭 正宗到下不去嘴😂", "date": "2026-03-29", "time": "11:40", "month": 3, "hour": 11, "weekday": 6, "cat": "交大干饭", "canteens": ["一餐"], "collects": 17, "comments": 31, "badge": "幽默测评王", "summary": "交大一餐印度师傅亲手做的正宗咖喱饭，“正宗到下不去嘴”笑翻评论区。", "tags": ["交大食堂", "咖喱饭", "学校食堂", "食堂打卡"]}, {"idx": 80, "id": "69c752d0000000002103882b", "likes": 48, "vis": "public", "title": "交大青团上新｜ 紫薯坚果香爆了（附青团地图", "date": "2026-03-28", "time": "12:02", "month": 3, "hour": 12, "weekday": 5, "cat": "甜品饮品", "canteens": [], "collects": 24, "comments": 29, "badge": "青团地图", "summary": "交大青团上新紫薯坚果味并贴心整理校园青团地图，实用度满分。", "tags": ["青团", "糯叽叽", "交大食堂"]}, {"idx": 81, "id": "69c65c30000000001a023299", "likes": 11, "vis": "public", "title": "晴天的交大真是sha疯了", "date": "2026-03-27", "time": "18:30", "month": 3, "hour": 18, "weekday": 4, "cat": "校园与日常", "canteens": []}, {"idx": 82, "id": "69c60cbd0000000022001b9f", "likes": 8, "vis": "public", "title": "在交大吃一口春天 🌱", "date": "2026-03-27", "time": "12:51", "month": 3, "hour": 12, "weekday": 4, "cat": "交大干饭", "canteens": []}, {"idx": 83, "id": "69c4b1fa000000001a021230", "likes": 62, "vis": "public", "title": "交大三餐牛肉铁锅炖 确实很不错", "date": "2026-03-26", "time": "12:11", "month": 3, "hour": 12, "weekday": 3, "cat": "交大干饭", "canteens": ["三餐"], "collects": 42, "comments": 29, "badge": "硬核暖胃", "summary": "交大三餐牛肉铁锅炖，扎实热乎、配菜吸满汤汁，春季校园干饭高赞推荐。", "tags": ["铁锅炖", "交大食堂", "食堂打卡", "上海交通大学"]}, {"idx": 84, "id": "69c264a40000000022000e5a", "likes": 12, "vis": "public", "title": "交大青团｜蛋黄肉松口味小测评", "date": "2026-03-24", "time": "18:17", "month": 3, "hour": 18, "weekday": 1, "cat": "甜品饮品", "canteens": []}, {"idx": 85, "id": "69bf6332000000002102cb92", "likes": 36, "vis": "public", "title": "交大校内韩餐｜鱼饼炒年糕", "date": "2026-03-22", "time": "11:34", "month": 3, "hour": 11, "weekday": 6, "cat": "交大干饭", "canteens": []}, {"idx": 86, "id": "69bcc56800000000210384db", "likes": 295, "vis": "public", "title": "交大青团 ｜ 南瓜黑芝麻豪吃！", "date": "2026-03-20", "time": "11:56", "month": 3, "hour": 11, "weekday": 4, "cat": "甜品饮品", "canteens": ["二餐"], "collects": 63, "comments": 83, "badge": "春季限定王", "summary": "交大二餐秋林阁南瓜黑芝麻青团测评，糯叽叽星人狂喜，点燃交大春季青团季。", "tags": ["青团", "交大食堂", "上海交通大学", "糯叽叽", "食堂打卡"]}, {"idx": 87, "id": "69bc0404000000001a0227e5", "likes": 11, "vis": "public", "title": "交大春日游园会 | 领取绿色烘焙小甜甜", "date": "2026-03-19", "time": "22:11", "month": 3, "hour": 22, "weekday": 3, "cat": "交大干饭", "canteens": []}, {"idx": 88, "id": "69bb6dc3000000001a029069", "likes": 9, "vis": "public", "title": "二餐南瓜泥小圆子又换回板栗了，还有新品", "date": "2026-03-19", "time": "11:30", "month": 3, "hour": 11, "weekday": 3, "cat": "甜品饮品", "canteens": ["二餐"]}, {"idx": 89, "id": "69ba7a61000000001a02b919", "likes": 19, "vis": "public", "title": "雨天的交大校园 ｜ live", "date": "2026-03-18", "time": "18:11", "month": 3, "hour": 18, "weekday": 2, "cat": "校园与日常", "canteens": []}, {"idx": 90, "id": "69b806f6000000001a0293b6", "likes": 25, "vis": "public", "title": "交大｜两周甜品饮品摄入", "date": "2026-03-16", "time": "21:34", "month": 3, "hour": 21, "weekday": 0, "cat": "甜品饮品", "canteens": []}, {"idx": 91, "id": "69b531c3000000001a025058", "likes": 32, "vis": "public", "title": "交大开学两周吃了啥 ｜ Part 2", "date": "2026-03-14", "time": "18:00", "month": 3, "hour": 18, "weekday": 5, "cat": "交大干饭", "canteens": []}, {"idx": 92, "id": "69b40c92000000002102d11a", "likes": 39, "vis": "public", "title": "交大开学两周吃了啥 ｜ Part 1", "date": "2026-03-13", "time": "21:09", "month": 3, "hour": 21, "weekday": 4, "cat": "交大干饭", "canteens": []}, {"idx": 93, "id": "69b1218b000000001b015f13", "likes": 12, "vis": "public", "title": "交大 ｜ 散落校园的一些郁金香🌷附地点定位", "date": "2026-03-11", "time": "16:02", "month": 3, "hour": 16, "weekday": 2, "cat": "校园与日常", "canteens": []}, {"idx": 94, "id": "69af929f000000001b01e128", "likes": 34, "vis": "public", "title": "交大七餐要开小吃街了，大家快去填问卷！", "date": "2026-03-10", "time": "11:40", "month": 3, "hour": 11, "weekday": 1, "cat": "交大干饭", "canteens": ["七餐"]}, {"idx": 95, "id": "69ae44e4000000001b017457", "likes": 7, "vis": "public", "title": "交大青团季开始了…", "date": "2026-03-09", "time": "11:56", "month": 3, "hour": 11, "weekday": 0, "cat": "甜品饮品", "canteens": []}, {"idx": 96, "id": "69abd7a20000000016009f4f", "likes": 10, "vis": "public", "title": "又美了，交大！春天在校园散步简直…", "date": "2026-03-07", "time": "15:45", "month": 3, "hour": 15, "weekday": 5, "cat": "校园与日常", "canteens": []}, {"idx": 97, "id": "69a957a9000000001b0179dc", "likes": 3, "vis": "public", "title": "交大茶梅和二月兰开得正艳🌺", "date": "2026-03-05", "time": "18:15", "month": 3, "hour": 18, "weekday": 3, "cat": "校园与日常", "canteens": []}, {"idx": 98, "id": "69a7eae50000000015031328", "likes": 7, "vis": "public", "title": "交大花开🌸", "date": "2026-03-04", "time": "16:18", "month": 3, "hour": 16, "weekday": 2, "cat": "校园与日常", "canteens": []}, {"idx": 99, "id": "69931a73000000001d01340d", "likes": 0, "vis": "private", "title": "我是春节主理人 交换新春祝福", "date": "2026-02-16", "time": "21:24", "month": 2, "hour": 21, "weekday": 0, "cat": "校园与日常", "canteens": []}];
+
+    const CAT_COLORS = {
+      "交大干饭": "#FF2442",
+      "甜品饮品": "#4E8C5A",
+      "广府寻味": "#D9822B",
+      "校园与日常": "#7C5295",
+      "旅行足迹": "#3478A6"
+    };
+
+    const MONTH_STORIES = {
+      1: { tag: "蓄力待发", desc: "1 月暂歇笔墨，为新一年的百篇美食之旅攒足胃口。" },
+      2: { tag: "新春启程", desc: "2 月 16 日发下 2026 第一篇私密新春打卡，正式拉开年度序幕。" },
+      3: { tag: "全年最高产 · 春日狂更", desc: "一口气连发 21 篇！交大花开、郁金香定位、青团季全面爆发，并创下连续 5 天日更纪录。" },
+      4: { tag: "年度赞王月 · 950 赞登顶", desc: "老闵行锅包肉（596赞）与御陕坊牛肉拉条子（203赞）双双出圈，美食节烤乳扇与青团地图口碑爆棚。" },
+      5: { tag: "校园×广府双城彩蛋", desc: "打卡鲍师傅抹茶新品、思源门外披萨，还顺路分享了一波广州华工周边的鱼粥烧腊美味。" },
+      6: { tag: "罗森迪拜曲奇出圈", desc: "仅发 4 篇却狂揽 558 赞！罗森迪拜软曲奇（392赞）、三餐拌面与山东人认证菜馆篇篇精品。" },
+      7: { tag: "盛夏落地广州 · 寻味老广", desc: "发帖 16 篇！深度探店番禺 B 记、友诚鼎点早茶、滋粥楼、烤黄油鸡；瑞幸乳酸菌美式更拿下 565 赞 + 207 评。" },
+      8: { tag: "广珠夏日冰爽续命", desc: "在广州继续解锁烧鹅全、斑斓馒头、农庄桑拿鸡与朴朴抹茶甜品，并奔赴珠海长隆度过两天一晚海岛周末。" },
+      9: { tag: "重庆暴走 + 返交开学季", desc: "月初三日攻略打卡山城重庆，月中“返交第一顿”强势回归，五餐东南亚菜与三餐贵州蘸水菜引爆校园共鸣。" },
+      10: { tag: "交大新品雷达全开", desc: "从新开面包店半价实测、港式牛杂、生煎主理人到广式早茶 Top 1 沙茶金钱肚，篇篇精准种草。" },
+      11: { tag: "冬日暖胃碳水季", desc: "玉兰苑热脆鸡蛋仔（134赞）、四餐二楼新窗口排半小时、五餐韩式鱿鱼煲、老闵行东北菜轮番上桌。" },
+      12: { tag: "温润收官", desc: "12 月 7 日以老闵行正宗猪杂粥完美收官，刚好达成 2026 年度 100 篇笔记里程碑！" }
+    };
+
+    const JOURNEYS = [
+      {
+        id: "spring-sh",
+        season: "3月 – 6月 · 春季学期",
+        city: "上海 · 交大闵行",
+        count: "41 篇 · 2,398 赞",
+        emoji: "🌸",
+        headline: "花开满园的青团季与老闵行硬核碳水",
+        story: "整个春天你把交大校园逛成了美食与花情播报站：追茶梅、寻郁金香、画青团地图、蹲守七餐小吃街开业，还凭借老闵行正宗锅包肉、御陕坊牛肉拉条子和罗森迪拜软曲奇接连打造多篇百赞爆款。",
+        dishes: ["🥟 东北同学认证锅包肉", "🟢 南瓜黑芝麻青团", "🍜 御陕坊牛肉拉条子", "🍪 罗森迪拜软曲奇", "🦞 四餐蒜蓉小龙虾", "🐔 山东人认证辣子鸡"],
+        filterMonths: [3, 4, 5, 6]
+      },
+      {
+        id: "summer-gd",
+        season: "7月 – 8月 · 盛夏假期",
+        city: "广州 & 珠海",
+        count: "24 篇 · 694 赞",
+        emoji: "🥘",
+        headline: "食鸡还得是老广！早茶鱼粥与海风周末",
+        story: "一落地广州便直奔番禺 B 记鱼粥啫鸡，两个月里系统解锁友诚鼎点早茶、滋粥楼、烧鹅全、农庄桑拿鸡、烤黄油鸡与斑斓馒头；期间还靠一杯神奇的瑞幸乳酸菌美式引爆 207 条热评，并抽空去珠海长隆看了鲸鲨。",
+        dishes: ["🫖 友诚鼎点早茶", "🐟 番禺鱼粥 & 滋粥楼", "🍗 烤黄油鸡 & 烧鹅全", "☕ 瑞幸乳酸菌美式", "🍵 朴朴三重抹茶虎皮卷", "🐋 珠海长隆两天一晚"],
+        filterMonths: [7, 8]
+      },
+      {
+        id: "autumn-cq",
+        season: "9月初 · 初秋远行",
+        city: "重庆 · 8D 魔幻山城",
+        count: "3 篇攻略 · 35 赞",
+        emoji: "🌶️",
+        headline: "防空洞火锅到歌乐山，三天暴走路线全记录",
+        story: "开学前用一场酣畅淋漓的重庆三日游切换季节：Day 1 钻进防空洞吃火锅、打卡李子坝与洪崖洞夜景；Day 2 走遍山城步道、十八梯与解放碑；Day 3 沿着戴公祠、白公馆、渣滓洞走完红岩路线，顺便安排烤匠收尾。",
+        dishes: ["🍲 防空洞火锅", "🚝 李子坝 & 洪崖洞", "🪜 山城步道 & 十八梯", "🏙️ 解放碑 & 观音桥", "⛰️ 歌乐山红岩路线", "🐟 磁器口 & 烤匠"],
+        filterMonths: [9]
+      },
+      {
+        id: "winter-sh",
+        season: "9月中 – 12月 · 秋冬季",
+        city: "重返 · 上海交大",
+        count: "31 篇 · 1,087 赞",
+        emoji: "🧇",
+        headline: "返交大食堂大巡礼，热粥与鸡蛋仔温暖入冬",
+        story: "带着广府早茶的味蕾标准回到交大后，你化身专业美食评审：给四餐沙茶金钱肚颁出 6 星 Top 1，用山东人身份认证哈乐菜煎饼，在三餐与六餐爱上贵州蘸水菜，又在寒风里吃下玉兰苑鸡蛋仔与老闵行猪杂粥，凑满整整 100 篇！",
+        dishes: ["🥗 贵州蘸水菜真香现场", "🧇 玉兰苑抹茶芋泥鸡蛋仔", "🥘 五餐东南亚菜 & 鱿鱼煲", "🥞 哈乐山东认证菜煎饼", "🥐 五餐旁新开面包店", "🥣 老闵行正宗猪杂粥"],
+        filterMonths: [9, 10, 11, 12]
+      }
+    ];
+
+    // 1. Scroll progress & Reveal & Nav highlight
+    const progressBar = document.getElementById("progressBar");
+    const navLinks = Array.from(document.querySelectorAll(".nav-pill"));
+    const sections = Array.from(document.querySelectorAll("main section"));
+
+    window.addEventListener("scroll", () => {
+      const h = document.documentElement;
+      const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+      progressBar.style.width = Math.min(100, Math.max(0, pct)) + "%";
+
+      let current = sections[0].id;
+      for (const sec of sections) {
+        if (sec.getBoundingClientRect().top <= 130) current = sec.id;
+      }
+      navLinks.forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + current));
+    }, { passive: true });
+
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) e.target.classList.add("visible");
+      });
+    }, { threshold: 0.08 });
+    document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+
+    // Count-up hero metrics
+    document.querySelectorAll(".count-up").forEach(el => {
+      const target = +el.dataset.target;
+      const dur = 900;
+      const start = performance.now();
+      function step(now) {
+        const p = Math.min(1, (now - start) / dur);
+        const eased = 1 - Math.pow(1 - p, 3);
+        el.textContent = Math.round(target * eased).toLocaleString();
+        if (p < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    });
+
+    // Helper: open note detail modal
+    const modal = document.getElementById("noteModal");
+    const modalBody = document.getElementById("modalBody");
+    document.getElementById("modalClose").onclick = () => modal.classList.remove("open");
+    modal.onclick = (e) => { if (e.target === modal) modal.classList.remove("open"); };
+    document.addEventListener("keydown", e => { if (e.key === "Escape") modal.classList.remove("open"); });
+
+    function openNoteModal(note) {
+      const noteUrl = `${PROFILE_URL}/${note.id}`;
+      const tagsHtml = (note.tags || []).map(t => `<span class="chip" style="font-size:12px;padding:4px 10px;">#${t}</span>`).join("");
+      const metricsExtra = (note.collects !== undefined)
+        ? `<span>⭐ 收藏 ${note.collects}</span><span>💬 评论 ${note.comments}</span>`
+        : `<span style="color:var(--ink-muted);font-weight:500;">（列表页点赞数据）</span>`;
+      modalBody.innerHTML = `
+        <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap;">
+          <span class="nc-cat cat-${note.cat}">${note.cat}</span>
+          ${note.badge ? `<span class="chip coral" style="font-size:11px;padding:3px 9px;">🏆 ${note.badge}</span>` : ""}
+          ${note.vis === "private" ? `<span class="chip" style="font-size:11px;padding:3px 9px;">🔒 仅自己可见</span>` : ""}
+        </div>
+        <h3 style="font-size:20px;font-weight:800;line-height:1.35;margin-bottom:10px;">${note.title}</h3>
+        <div style="font-size:13px;color:var(--ink-muted);margin-bottom:14px;">
+          发布时间：<strong>${note.date} ${note.time}</strong>
+          ${note.canteens && note.canteens.length ? ` · 地点：<strong>${note.canteens.join(" / ")}</strong>` : ""}
+        </div>
+        ${note.summary ? `<p style="font-size:14px;color:var(--ink-sub);background:var(--bg);padding:12px 14px;border-radius:12px;margin-bottom:14px;">${note.summary}</p>` : ""}
+        <div style="display:flex;gap:16px;font-size:14px;font-weight:800;margin-bottom:14px;color:var(--xhs);flex-wrap:wrap;">
+          <span>❤️ 点赞 ${note.likes}</span>
+          ${metricsExtra}
+        </div>
+        ${tagsHtml ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px;">${tagsHtml}</div>` : ""}
+        <div style="display:flex;justify-content:flex-end;gap:10px;">
+          <a class="btn btn-primary" style="padding:9px 16px;font-size:13px;" href="${noteUrl}" target="_blank" rel="noopener">前往小红书查看原帖 ↗</a>
+        </div>
+      `;
+      modal.classList.add("open");
+    }
+
+    // 2. Monthly Chart & Story Panel
+    const monthData = Array.from({ length: 12 }, (_, i) => {
+      const m = i + 1;
+      const list = NOTES.filter(n => n.month === m);
+      return {
+        month: m,
+        count: list.length,
+        likes: list.reduce((s, n) => s + n.likes, 0),
+        notes: list.sort((a, b) => b.likes - a.likes)
+      };
+    });
+
+    let monthMode = "count";
+    let activeMonth = 4; // Start on April (highest likes)
+
+    function renderMonthChart() {
+      const wrap = document.getElementById("monthBars");
+      const maxVal = Math.max(...monthData.map(d => d[monthMode]), 1);
+      wrap.innerHTML = monthData.map(d => {
+        const val = d[monthMode];
+        const h = val === 0 ? 4 : Math.max(12, Math.round((val / maxVal) * 155));
+        const cls = [
+          "m-bar",
+          monthMode === "likes" ? "likes-mode" : "",
+          val === 0 ? "zero" : ""
+        ].join(" ");
+        return `
+          <div class="m-col ${d.month === activeMonth ? "active" : ""}" data-m="${d.month}" title="${d.month}月：${d.count}篇 / ${d.likes}赞">
+            <div class="m-val">${val || ""}</div>
+            <div class="m-bar-wrap"><div class="${cls}" style="height:${h}px"></div></div>
+            <div class="m-lbl">${d.month}月</div>
+          </div>
+        `;
+      }).join("");
+
+      wrap.querySelectorAll(".m-col").forEach(col => {
+        col.onclick = () => {
+          activeMonth = +col.dataset.m;
+          renderMonthChart();
+          renderMonthStory();
+        };
+      });
+    }
+
+    function renderMonthStory() {
+      const d = monthData[activeMonth - 1];
+      const info = MONTH_STORIES[activeMonth];
+      const top3 = d.notes.slice(0, 3);
+      const listHtml = top3.length
+        ? `<ul class="ms-list">${top3.map(n => `
+            <li data-idx="${n.idx}">
+              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${n.title}</span>
+              <span class="like-pill">❤️ ${n.likes}</span>
+            </li>`).join("")}</ul>`
+        : `<div style="margin:24px 0;text-align:center;color:var(--ink-muted);font-size:13px;">本月暂无发帖记录 🍵</div>`;
+
+      const box = document.getElementById("monthStory");
+      box.innerHTML = `
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;">
+            <div class="ms-month">${activeMonth} 月</div>
+            <div style="font-size:13px;font-weight:700;color:var(--ink-sub);">${d.count} 篇 · ${d.likes} 赞</div>
+          </div>
+          <span class="ms-tag">${info.tag}</span>
+          <p style="font-size:13px;color:var(--ink-sub);margin-top:10px;">${info.desc}</p>
+          ${listHtml}
+        </div>
+        ${d.count > 0 ? `<button class="btn btn-secondary" style="width:100%;padding:9px;font-size:13px;" id="jumpMonthBtn">在全部笔记中筛选 ${activeMonth} 月 →</button>` : ""}
+      `;
+      box.querySelectorAll(".ms-list li").forEach(li => {
+        li.onclick = () => openNoteModal(NOTES.find(x => x.idx === +li.dataset.idx));
+      });
+      const jumpBtn = document.getElementById("jumpMonthBtn");
+      if (jumpBtn) {
+        jumpBtn.onclick = () => {
+          document.getElementById("monthFilter").value = String(activeMonth);
+          explorerLimit = 24;
+          renderExplorer();
+          document.getElementById("explorer").scrollIntoView({ behavior: "smooth" });
+        };
+      }
+    }
+
+    document.querySelectorAll("#monthModeToggle .seg-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll("#monthModeToggle .seg-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        monthMode = btn.dataset.mode;
+        renderMonthChart();
+      };
+    });
+
+    // Calendar Heatmap (2026-01-01 to 2026-12-28)
+    function renderHeatmap() {
+      const byDate = {};
+      NOTES.forEach(n => {
+        if (!byDate[n.date]) byDate[n.date] = [];
+        byDate[n.date].push(n);
+      });
+      const grid = document.getElementById("heatmapGrid");
+      const infoEl = document.getElementById("hmInfo");
+      const start = new Date(2026, 0, 1);
+      const end = new Date(2026, 11, 28);
+      // Pad leading empty days (Mon=0..Sun=6)
+      const firstDow = (start.getDay() + 6) % 7;
+      let html = "";
+      for (let i = 0; i < firstDow; i++) html += `<div class="hm-cell empty"></div>`;
+
+      for (let dt = new Date(start); dt <= end; dt.setDate(dt.getDate() + 1)) {
+        const y = dt.getFullYear();
+        const m = String(dt.getMonth() + 1).padStart(2, "0");
+        const day = String(dt.getDate()).padStart(2, "0");
+        const key = `${y}-${m}-${day}`;
+        const list = byDate[key] || [];
+        let lvl = "";
+        if (list.length > 0) {
+          const maxL = Math.max(...list.map(x => x.likes));
+          if (list.length >= 2 || maxL >= 200) lvl = "l4";
+          else if (maxL >= 60) lvl = "l3";
+          else if (maxL >= 15) lvl = "l2";
+          else lvl = "l1";
+        }
+        html += `<div class="hm-cell ${lvl}" data-date="${key}"></div>`;
+      }
+      grid.innerHTML = html;
+
+      grid.querySelectorAll(".hm-cell[data-date]").forEach(cell => {
+        const show = () => {
+          const key = cell.dataset.date;
+          const list = byDate[key];
+          if (!list) {
+            infoEl.innerHTML = `📅 <strong>${key}</strong>：当天没有发帖，可能正在默默干饭～`;
+          } else {
+            const txt = list.map(n => `《${n.title}》（${n.time} · ❤️${n.likes}）`).join(" ｜ ");
+            infoEl.innerHTML = `📅 <strong>${key}</strong>（共 ${list.length} 篇）：${txt}`;
+          }
+        };
+        cell.onmouseenter = show;
+        cell.onclick = () => {
+          show();
+          const list = byDate[cell.dataset.date];
+          if (list && list.length) openNoteModal(list[0]);
+        };
+      });
+    }
+
+    // 3. Mealtime Clock & Weekday Bars
+    function renderClock() {
+      const hourCounts = Array(24).fill(0);
+      NOTES.forEach(n => hourCounts[n.hour]++);
+      const slice = hourCounts.slice(8, 24); // 08h to 23h
+      const maxH = Math.max(...slice, 1);
+
+      document.getElementById("hourChart").innerHTML = slice.map((c, idx) => {
+        const h = idx + 8;
+        const px = c === 0 ? 4 : Math.max(10, Math.round((c / maxH) * 140));
+        let cls = "h-bar";
+        if (c > 0) {
+          if (h === 11 || h === 12) cls += " lunch";
+          else if (h === 17 || h === 18) cls += " dinner";
+          else cls += " other";
+        }
+        return `
+          <div class="h-col" title="${String(h).padStart(2,"0")}:00–${String(h).padStart(2,"0")}:59 · ${c}篇">
+            <div class="h-num">${c || ""}</div>
+            <div class="${cls}" style="height:${px}px"></div>
+            <div class="h-lbl">${h}时</div>
+          </div>
+        `;
+      }).join("");
+
+      const wds = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"];
+      const wdCounts = Array(7).fill(0);
+      NOTES.forEach(n => wdCounts[n.weekday]++);
+      const maxW = Math.max(...wdCounts, 1);
+      document.getElementById("wdBars").innerHTML = wds.map((name, i) => `
+        <div class="wd-row ${wdCounts[i] === maxW ? "top" : ""}">
+          <span style="font-weight:700;color:var(--ink-sub);">${name}</span>
+          <div class="wd-track"><div class="wd-fill" style="width:${Math.round((wdCounts[i] / maxW) * 100)}%"></div></div>
+          <strong style="text-align:right;">${wdCounts[i]}</strong>
+        </div>
+      `).join("");
+    }
+
+    // 4. Viral Hall of Fame (Top 12)
+    const TOP_CANDIDATES = NOTES.filter(n => n.collects !== undefined && n.likes >= 48);
+    let viralSort = "likes";
+
+    function renderViral() {
+      const list = [...TOP_CANDIDATES]
+        .sort((a, b) => (b[viralSort] || 0) - (a[viralSort] || 0))
+        .slice(0, 12);
+
+      const grid = document.getElementById("viralGrid");
+      grid.innerHTML = list.map((n, i) => {
+        const medal = i === 0 ? "🥇 TOP 1" : i === 1 ? "🥈 TOP 2" : i === 2 ? "🥉 TOP 3" : `NO.${i + 1}`;
+        return `
+          <article class="viral-card rank-${i + 1}" data-idx="${n.idx}">
+            <div>
+              <div class="v-top">
+                <span class="rank-badge">${medal}${n.badge ? " · " + n.badge : ""}</span>
+                <span class="v-date">${n.date.slice(5)}</span>
+              </div>
+              <h3 class="v-title" style="margin-top:10px;">${n.title}</h3>
+              <p class="v-summary" style="margin-top:6px;">${n.summary || ""}</p>
+            </div>
+            <div class="v-metrics">
+              <span class="m-like">❤️ ${n.likes}</span>
+              <span class="m-col">⭐ ${n.collects}</span>
+              <span class="m-cmt">💬 ${n.comments}</span>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      grid.querySelectorAll(".viral-card").forEach(card => {
+        card.onclick = () => openNoteModal(NOTES.find(x => x.idx === +card.dataset.idx));
+      });
+    }
+
+    document.querySelectorAll("#viralSortToggle .seg-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll("#viralSortToggle .seg-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        viralSort = btn.dataset.sort;
+        renderViral();
+      };
+    });
+
+    // 5. SJTU Canteen Grand Slam & Donut & Keyword Cloud
+    const CANTEEN_ORDER = ["老闵行/校外", "四餐", "三餐", "二餐", "五餐", "玉兰苑", "七餐", "一餐", "六餐", "哈乐"];
+    let activeCanteen = "全部交大点位";
+
+    function renderCanteens() {
+      const map = { "全部交大点位": NOTES.filter(n => n.canteens && n.canteens.length > 0) };
+      CANTEEN_ORDER.forEach(c => {
+        map[c] = NOTES.filter(n => n.canteens && n.canteens.includes(c));
+      });
+
+      const pillsEl = document.getElementById("canteenPills");
+      pillsEl.innerHTML = ["全部交大点位", ...CANTEEN_ORDER].map(name => `
+        <button class="c-pill ${name === activeCanteen ? "active" : ""}" data-c="${name}">
+          <span>${name}</span>
+          <small>${map[name].length}</small>
+        </button>
+      `).join("");
+
+      pillsEl.querySelectorAll(".c-pill").forEach(btn => {
+        btn.onclick = () => {
+          activeCanteen = btn.dataset.c;
+          renderCanteens();
+        };
+      });
+
+      const list = [...map[activeCanteen]].sort((a, b) => b.likes - a.likes);
+      const totalL = list.reduce((s, n) => s + n.likes, 0);
+      document.getElementById("canteenSummary").textContent = `${activeCanteen} · ${list.length} 篇 · 共 ${totalL} 赞`;
+
+      const feed = document.getElementById("canteenFeed");
+      feed.innerHTML = list.map(n => `
+        <div class="c-item" data-idx="${n.idx}">
+          <div>
+            <div class="c-item-title">${n.title}</div>
+            <div class="c-item-meta">${n.date} ${n.time} · ${n.canteens.join(" / ")}</div>
+          </div>
+          <span class="chip coral" style="font-size:12px;padding:3px 9px;white-space:nowrap;">❤️ ${n.likes}</span>
+        </div>
+      `).join("");
+
+      feed.querySelectorAll(".c-item").forEach(el => {
+        el.onclick = () => openNoteModal(NOTES.find(x => x.idx === +el.dataset.idx));
+      });
+    }
+
+    function renderDonutAndKeywords() {
+      const catEntries = Object.keys(CAT_COLORS).map(cat => {
+        const list = NOTES.filter(n => n.cat === cat);
+        return { cat, count: list.length, likes: list.reduce((s, n) => s + n.likes, 0), color: CAT_COLORS[cat] };
+      }).sort((a, b) => b.count - a.count);
+
+      const svg = document.getElementById("donutSvg");
+      const R = 60, C = 2 * Math.PI * R;
+      let offset = 0;
+      const circles = catEntries.map(d => {
+        const dash = (d.count / NOTES.length) * C;
+        const seg = `<circle cx="82" cy="82" r="${R}" fill="none" stroke="${d.color}" stroke-width="22" stroke-dasharray="${dash} ${C - dash}" stroke-dashoffset="${-offset}" transform="rotate(-90 82 82)"></circle>`;
+        offset += dash;
+        return seg;
+      }).join("");
+
+      svg.innerHTML = `
+        ${circles}
+        <text x="82" y="78" text-anchor="middle" font-family="Georgia,serif" font-size="26" font-weight="800" fill="#231A17">100</text>
+        <text x="82" y="98" text-anchor="middle" font-size="11" fill="#8C7A70">年度总篇数</text>
+      `;
+
+      const leg = document.getElementById("donutLegend");
+      leg.innerHTML = catEntries.map(d => `
+        <div class="dl-item" data-cat="${d.cat}">
+          <span class="dl-left"><i class="dl-dot" style="background:${d.color}"></i>${d.cat}</span>
+          <span style="color:var(--ink-sub);font-size:12px;"><strong>${d.count}篇</strong> · ${d.likes}赞</span>
+        </div>
+      `).join("");
+
+      leg.querySelectorAll(".dl-item").forEach(item => {
+        item.onclick = () => {
+          activeCat = item.dataset.cat;
+          renderCatFilters();
+          explorerLimit = 24;
+          renderExplorer();
+          document.getElementById("explorer").scrollIntoView({ behavior: "smooth" });
+        };
+      });
+
+      const keywords = [
+        ["交大", 62], ["面 / 粉", 13, "面"], ["广州", 11], ["粥 / 煲", 8, "粥"],
+        ["抹茶 🍵", 5, "抹茶"], ["青团", 5, "青团"], ["瑞幸 ☕", 4, "瑞幸"],
+        ["罗森", 4, "罗森"], ["蘸水菜", 2, "蘸水菜"], ["锅包肉", 2, "锅包肉"],
+        ["早茶", 3, "早茶"], ["山东认证", 3, "山东"], ["重庆", 5, "重庆"]
+      ];
+      const cloud = document.getElementById("kwCloud");
+      cloud.innerHTML = keywords.map(([label, cnt, q]) => `
+        <button class="kw-tag" data-q="${q || label}">${label} <span style="opacity:0.6;font-size:11px;">${cnt}</span></button>
+      `).join("");
+
+      cloud.querySelectorAll(".kw-tag").forEach(btn => {
+        btn.onclick = () => {
+          document.getElementById("searchInput").value = btn.dataset.q;
+          activeCat = "全部";
+          document.getElementById("monthFilter").value = "all";
+          renderCatFilters();
+          explorerLimit = 30;
+          renderExplorer();
+          document.getElementById("explorer").scrollIntoView({ behavior: "smooth" });
+        };
+      });
+    }
+
+    // 6. Seasonal Four-City Journey
+    let activeJourney = JOURNEYS[0].id;
+
+    function renderJourney() {
+      const tabs = document.getElementById("journeyTabs");
+      tabs.innerHTML = JOURNEYS.map(j => `
+        <button class="j-tab ${j.id === activeJourney ? "active" : ""}" data-id="${j.id}">
+          <div class="jt-season">${j.emoji} ${j.season}</div>
+          <div class="jt-city">${j.city}</div>
+          <div class="jt-cnt">${j.count}</div>
+        </button>
+      `).join("");
+
+      tabs.querySelectorAll(".j-tab").forEach(t => {
+        t.onclick = () => {
+          activeJourney = t.dataset.id;
+          renderJourney();
+        };
+      });
+
+      const cur = JOURNEYS.find(j => j.id === activeJourney);
+      const sampleNotes = NOTES.filter(n => {
+        if (cur.id === "autumn-cq") return n.title.includes("重庆Day");
+        if (cur.id === "winter-sh") return n.month >= 9 && !n.title.includes("重庆Day") && !n.title.includes("瑞幸咸法酪");
+        return cur.filterMonths.includes(n.month);
+      }).sort((a, b) => b.likes - a.likes).slice(0, 4);
+
+      const det = document.getElementById("journeyDetail");
+      det.innerHTML = `
+        <div>
+          <span class="sec-kicker" style="margin-bottom:8px;">${cur.emoji} ${cur.season} · ${cur.city}</span>
+          <h3 style="font-size:22px;font-weight:800;margin-bottom:10px;">${cur.headline}</h3>
+          <p style="font-size:14px;color:var(--ink-sub);line-height:1.7;">${cur.story}</p>
+          <div class="jd-dishes">
+            ${cur.dishes.map(d => `<span class="jd-dish">${d}</span>`).join("")}
+          </div>
+        </div>
+        <div style="background:var(--bg);border-radius:18px;padding:18px;border:1px solid var(--border);">
+          <div style="font-size:13px;font-weight:800;margin-bottom:10px;color:var(--ink);">✨ 本阶段高光笔记</div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            ${sampleNotes.map(n => `
+              <div class="c-item" style="background:#fff;" data-idx="${n.idx}">
+                <div>
+                  <div class="c-item-title">${n.title}</div>
+                  <div class="c-item-meta">${n.date} · ${n.cat}</div>
+                </div>
+                <span class="chip coral" style="font-size:12px;padding:3px 9px;white-space:nowrap;">❤️ ${n.likes}</span>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+      det.querySelectorAll(".c-item").forEach(el => {
+        el.onclick = () => openNoteModal(NOTES.find(x => x.idx === +el.dataset.idx));
+      });
+    }
+
+    // 7. Full 100-Note Archive Explorer
+    const ALL_CATS = ["全部", "交大干饭", "甜品饮品", "广府寻味", "校园与日常", "旅行足迹"];
+    let activeCat = "全部";
+    let explorerLimit = 18;
+
+    const monthSel = document.getElementById("monthFilter");
+    for (let m = 1; m <= 12; m++) {
+      const c = monthData[m - 1].count;
+      const opt = document.createElement("option");
+      opt.value = String(m);
+      opt.textContent = `${m} 月（${c}篇）`;
+      monthSel.appendChild(opt);
+    }
+
+    function renderCatFilters() {
+      const wrap = document.getElementById("catFilters");
+      wrap.innerHTML = ALL_CATS.map(c => `
+        <button class="f-pill ${c === activeCat ? "active" : ""}" data-cat="${c}">${c}</button>
+      `).join("");
+      wrap.querySelectorAll(".f-pill").forEach(b => {
+        b.onclick = () => {
+          activeCat = b.dataset.cat;
+          explorerLimit = 18;
+          renderCatFilters();
+          renderExplorer();
+        };
+      });
+    }
+
+    function renderExplorer() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const mVal = document.getElementById("monthFilter").value;
+      const vVal = document.getElementById("visFilter").value;
+      const sVal = document.getElementById("sortSelect").value;
+
+      let list = NOTES.filter(n => {
+        if (activeCat !== "全部" && n.cat !== activeCat) return false;
+        if (mVal !== "all" && String(n.month) !== mVal) return false;
+        if (vVal !== "all" && n.vis !== vVal) return false;
+        if (q) {
+          const hay = (n.title + " " + n.cat + " " + (n.canteens || []).join(" ") + " " + (n.tags || []).join(" ")).toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (sVal === "likes") list.sort((a, b) => b.likes - a.likes);
+      else if (sVal === "oldest") list.sort((a, b) => b.idx - a.idx);
+      else list.sort((a, b) => a.idx - b.idx);
+
+      document.getElementById("explorerCount").textContent = `匹配 ${list.length} / 100 篇`;
+
+      const visible = list.slice(0, explorerLimit);
+      const grid = document.getElementById("notesGrid");
+      if (!visible.length) {
+        grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:36px;color:var(--ink-muted);">没有找到符合条件的笔记，换个关键词试试吧 🍜</div>`;
+      } else {
+        grid.innerHTML = visible.map(n => `
+          <div class="note-card" data-idx="${n.idx}">
+            <div>
+              <div class="nc-head">
+                <span class="nc-cat cat-${n.cat}">${n.cat}</span>
+                <span>${n.date} ${n.time}</span>
+              </div>
+              <div class="nc-title" style="margin-top:8px;">${n.title}</div>
+            </div>
+            <div class="nc-foot">
+              <span>${n.vis === "private" ? "🔒 仅自己可见" : (n.canteens && n.canteens.length ? "📍 " + n.canteens[0] : "📕 小红书笔记")}</span>
+              <strong style="color:var(--xhs);">❤️ ${n.likes}</strong>
+            </div>
+          </div>
+        `).join("");
+        grid.querySelectorAll(".note-card").forEach(card => {
+          card.onclick = () => openNoteModal(NOTES.find(x => x.idx === +card.dataset.idx));
+        });
+      }
+
+      const moreWrap = document.getElementById("showMoreWrap");
+      if (list.length > explorerLimit) {
+        moreWrap.innerHTML = `<button class="btn btn-secondary" id="loadMoreBtn">展开更多（剩余 ${list.length - explorerLimit} 篇）</button>`;
+        document.getElementById("loadMoreBtn").onclick = () => {
+          explorerLimit += 24;
+          renderExplorer();
+        };
+      } else {
+        moreWrap.innerHTML = "";
+      }
+    }
+
+    ["searchInput", "monthFilter", "visFilter", "sortSelect"].forEach(id => {
+      document.getElementById(id).addEventListener(id === "searchInput" ? "input" : "change", () => {
+        explorerLimit = 18;
+        renderExplorer();
+      });
+    });
+
+    // 8. Persona Theme Switcher & Offline PNG Canvas Poster Generator
+    let activeTheme = "coral";
+    const THEMES = {
+      coral:   { stops: ["#D91636", "#FF435B", "#FF8A65"], accent: "#FFE5E9" },
+      matcha:  { stops: ["#275332", "#4E8C5A", "#87B97E"], accent: "#E4F5E7" },
+      caramel: { stops: ["#4A2B1D", "#8C4E27", "#D98E45"], accent: "#FCEBD6" }
+    };
+
+    document.querySelectorAll("#themeSwatches .swatch").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll("#themeSwatches .swatch").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeTheme = btn.dataset.theme;
+        const preview = document.getElementById("posterPreview");
+        preview.className = "poster-preview theme-" + activeTheme;
+      };
+    });
+
+    document.getElementById("downloadPosterBtn").onclick = () => {
+      const canvas = document.createElement("canvas");
+      canvas.width = 900;
+      canvas.height = 1200;
+      const ctx = canvas.getContext("2d");
+      const t = THEMES[activeTheme];
+
+      // Background gradient
+      const grad = ctx.createLinearGradient(0, 0, 900, 1200);
+      grad.addColorStop(0, t.stops[0]);
+      grad.addColorStop(0.52, t.stops[1]);
+      grad.addColorStop(1, t.stops[2]);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 900, 1200);
+
+      // Decorative soft circles
+      ctx.fillStyle = "rgba(255,255,255,0.08)";
+      ctx.beginPath(); ctx.arc(760, 160, 210, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(140, 1060, 240, 0, Math.PI * 2); ctx.fill();
+
+      // Inner editorial frame
+      ctx.strokeStyle = "rgba(255,255,255,0.28)";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(42, 42, 816, 1116);
+
+      // Kicker
+      ctx.fillStyle = "rgba(255,255,255,0.88)";
+      ctx.font = "bold 22px 'PingFang SC','Microsoft YaHei',sans-serif";
+      ctx.fillText("XIAOHONGSHU · 2026 ANNUAL FOOD REPORT", 82, 118);
+
+      // Author
+      ctx.font = "bold 30px 'PingFang SC','Microsoft YaHei',sans-serif";
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillText("@徐安安吃吃  ·  ID 312192212", 82, 170);
+
+      // Persona Title
+      ctx.font = "900 54px 'PingFang SC','Microsoft YaHei',sans-serif";
+      ctx.fillText("准点开饭的", 82, 275);
+      ctx.fillText("沪广抹茶鉴赏家", 82, 345);
+
+      // Quote
+      ctx.fillStyle = "rgba(255,255,255,0.92)";
+      ctx.font = "24px 'PingFang SC','Microsoft YaHei',sans-serif";
+      const lines = [
+        "从交大十座食堂到广州老字号早茶鱼粥，",
+        "再到重庆防空洞火锅与罗森抹茶新品——",
+        "65% 精准卡在饭点发帖，用 100 篇热气腾腾的笔记，",
+        "认真记录了 2026 年的 92 个干饭日。"
+      ];
+      lines.forEach((ln, i) => ctx.fillText(ln, 82, 415 + i * 38));
+
+      // Metrics Boxes
+      const stats = [
+        ["100 篇", "2026 年度笔记"],
+        ["4,214", "年度累计获赞"],
+        ["92 天", "干饭打卡足迹"]
+      ];
+      stats.forEach((s, i) => {
+        const x = 82 + i * 252;
+        ctx.fillStyle = "rgba(255,255,255,0.16)";
+        ctx.beginPath();
+        ctx.roundRect(x, 600, 232, 138, 22);
+        ctx.fill();
+        ctx.strokeStyle = "rgba(255,255,255,0.28)";
+        ctx.stroke();
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = "bold 46px Georgia,serif";
+        ctx.fillText(s[0], x + 24, 666);
+        ctx.fillStyle = "rgba(255,255,255,0.88)";
+        ctx.font = "20px 'PingFang SC','Microsoft YaHei',sans-serif";
+        ctx.fillText(s[1], x + 24, 710);
+      });
+
+      // Top 3 Viral Notes Box
+      ctx.fillStyle = "rgba(0,0,0,0.16)";
+      ctx.beginPath();
+      ctx.roundRect(82, 775, 736, 230, 22);
+      ctx.fill();
+      ctx.fillStyle = t.accent;
+      ctx.font = "bold 22px 'PingFang SC','Microsoft YaHei',sans-serif";
+      ctx.fillText("🏆 2026 年度爆款 TOP 3", 112, 822);
+
+      const top3 = [
+        "🥇 交大老闵行正宗锅包肉（596赞 · 457藏）",
+        "🥈 神奇的瑞幸乳酸菌美式（565赞 · 207评）",
+        "🥉 罗森新品迪拜软曲奇（392赞 · 58藏）"
+      ];
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "24px 'PingFang SC','Microsoft YaHei',sans-serif";
+      top3.forEach((item, i) => ctx.fillText(item, 112, 875 + i * 44));
+
+      // Footer tags
+      ctx.fillStyle = "rgba(255,255,255,0.9)";
+      ctx.font = "bold 22px 'PingFang SC','Microsoft YaHei',sans-serif";
+      ctx.fillText("#交大食堂全满贯   #抹茶脑袋   #本山东人认证   #沪广逛吃", 82, 1080);
+
+      ctx.fillStyle = "rgba(255,255,255,0.68)";
+      ctx.font = "18px 'PingFang SC','Microsoft YaHei',sans-serif";
+      ctx.fillText("Generated 2026.12.28 · 祝 2027 继续吃香喝辣！", 82, 1128);
+
+      const link = document.createElement("a");
+      link.download = `徐安安吃吃_2026小红书年度报告_${activeTheme}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+
+      document.getElementById("exportHint").textContent = "✅ 已生成并开始下载高清 PNG 纪念海报！";
+    };
+
+    // Initial Renders
+    renderMonthChart();
+    renderMonthStory();
+    renderHeatmap();
+    renderClock();
+    renderViral();
+    renderCanteens();
+    renderDonutAndKeywords();
+    renderJourney();
+    renderCatFilters();
+    renderExplorer();
+  </script>
+</body>
+</html>
