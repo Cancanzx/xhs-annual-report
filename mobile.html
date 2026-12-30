@@ -1,0 +1,1671 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#FFF7F0" />
+  <title>徐安安吃吃 · 2026 小红书年度干饭报告 H5</title>
+  <style>
+    :root {
+      --cream: #FFF9F3;
+      --card: rgba(255, 255, 255, 0.93);
+      --ink: #231A17;
+      --ink-sub: #695951;
+      --ink-muted: #9A887E;
+      --border: rgba(120, 82, 56, 0.12);
+      --xhs: #FF2442;
+      --xhs-deep: #D81332;
+      --xhs-soft: #FFECEF;
+      --matcha: #4E8C5A;
+      --matcha-soft: #E8F4EA;
+      --amber: #D9822B;
+      --amber-soft: #FDF2E4;
+      --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-serif: Georgia, "Songti SC", serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      font-family: var(--font-sans);
+      color: var(--ink);
+      background: var(--cream);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .stage {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(255, 36, 66, 0.22), transparent 42%),
+        radial-gradient(circle at 80% 80%, rgba(78, 140, 90, 0.22), transparent 45%),
+        #181210;
+      position: relative;
+    }
+
+    .desktop-hint {
+      position: fixed;
+      left: 28px;
+      bottom: 24px;
+      color: rgba(255, 245, 238, 0.72);
+      font-size: 12px;
+      line-height: 1.7;
+      max-width: 250px;
+      pointer-events: none;
+    }
+    .desktop-hint strong { color: #fff; display: block; font-size: 13px; margin-bottom: 2px; }
+
+    .phone-frame {
+      width: 100%;
+      max-width: 420px;
+      height: 100%;
+      max-height: 840px;
+      position: relative;
+      overflow: hidden;
+      background: var(--cream);
+      border-radius: 34px;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.55), 0 0 0 8px rgba(255, 255, 255, 0.08);
+    }
+
+    /* Mobile Mode: Static safe fallback (QuickLook) vs Full-Screen Snap Story (Real Browser / URL) */
+    @media (max-width: 560px) {
+      .desktop-hint { display: none; }
+      html, body {
+        height: auto;
+        overflow-x: hidden;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+      .stage {
+        background: var(--cream);
+        display: block;
+        height: auto;
+        overflow: visible;
+      }
+      .phone-frame {
+        max-width: 100%;
+        max-height: none;
+        width: 100%;
+        height: auto;
+        overflow: visible;
+        border-radius: 0;
+        box-shadow: none;
+      }
+      .slides {
+        height: auto;
+        overflow: visible;
+        scroll-snap-type: none;
+      }
+      .slide {
+        height: auto;
+        min-height: calc(100vh - 96px);
+        min-height: min(100svh, calc(100vh - 96px));
+        scroll-snap-align: none;
+        padding: 10px 16px 20px;
+      }
+      .sheet-mask { position: fixed; }
+
+      /* When JS runs (Safari / Chrome / WeChat http/https URL): full-screen Story snap */
+      html.js-anim, html.js-anim body {
+        height: 100%;
+        height: 100dvh;
+        overflow: hidden;
+      }
+      html.js-anim .stage, html.js-anim .phone-frame {
+        height: 100%;
+        height: 100dvh;
+        overflow: hidden;
+      }
+      html.js-anim .slides {
+        height: 100%;
+        overflow-y: auto;
+        scroll-snap-type: y mandatory;
+        -webkit-overflow-scrolling: touch;
+      }
+      html.js-anim .slide {
+        height: 100%;
+        min-height: 100%;
+        scroll-snap-align: start;
+        scroll-snap-stop: always;
+        padding: calc(10px + env(safe-area-inset-top, 0px)) 16px calc(16px + env(safe-area-inset-bottom, 0px));
+      }
+      html.js-anim .sheet-mask { position: absolute; }
+    }
+
+    /* Vertical Snap Container */
+    .slides {
+      height: 100%;
+      width: 100%;
+      overflow-y: auto;
+      scroll-snap-type: y mandatory;
+      scroll-behavior: smooth;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .slides::-webkit-scrollbar { display: none; }
+
+    .slide {
+      height: 100%;
+      min-height: 100%;
+      width: 100%;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 10px 16px 16px;
+      gap: 8px;
+    }
+
+    /* Per-Slide Header */
+    .slide-top {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .story-bars {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 5px;
+    }
+    .s-bar {
+      height: 3.5px;
+      border-radius: 999px;
+      background: rgba(35, 26, 23, 0.14);
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .s-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--xhs);
+      border-radius: 999px;
+    }
+    .s-bar.filled .s-bar-fill { width: 100%; }
+    .bg-clock .s-bar { background: rgba(255, 255, 255, 0.22); }
+    .bg-clock .s-bar-fill { background: #FFB454; }
+
+    .hud-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .hud-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.86);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .bg-clock .hud-pill {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.22);
+      color: #FFF8F2;
+    }
+
+    .slide-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-evenly;
+      gap: 8px;
+    }
+
+    /* Slide Backgrounds */
+    .bg-cover { background: radial-gradient(circle at 86% 14%, rgba(255,36,66,0.16), transparent 40%), radial-gradient(circle at 12% 84%, rgba(78,140,90,0.16), transparent 42%), linear-gradient(165deg, #FFFDF9 0%, #FFF3E8 55%, #F6FAF4 100%); }
+    .bg-score { background: radial-gradient(circle at 90% 82%, rgba(255,36,66,0.12), transparent 42%), linear-gradient(170deg, #FFFBF6 0%, #FDF2EA 100%); }
+    .bg-month { background: radial-gradient(circle at 14% 20%, rgba(217,130,43,0.12), transparent 40%), linear-gradient(175deg, #FFFDF9 0%, #F9F2E8 100%); }
+    .bg-clock { background: radial-gradient(circle at 82% 16%, rgba(255,92,114,0.22), transparent 42%), radial-gradient(circle at 14% 84%, rgba(246,169,59,0.18), transparent 45%), linear-gradient(165deg, #211715 0%, #2F1F1B 55%, #1E1614 100%); color: #FFF8F2; }
+    .bg-viral { background: radial-gradient(circle at 15% 18%, rgba(255,36,66,0.13), transparent 42%), linear-gradient(170deg, #FFF9F5 0%, #FCEEEB 100%); }
+    .bg-canteen { background: radial-gradient(circle at 85% 18%, rgba(78,140,90,0.15), transparent 42%), linear-gradient(170deg, #FBFDF9 0%, #EEF6EE 100%); }
+    .bg-journey { background: radial-gradient(circle at 80% 80%, rgba(52,120,166,0.12), transparent 42%), linear-gradient(170deg, #FFFDF9 0%, #F4F0EA 100%); }
+    .bg-finale { background: radial-gradient(circle at 50% 10%, rgba(255,36,66,0.14), transparent 46%), linear-gradient(175deg, #FFF9F4 0%, #F6EBE2 100%); }
+
+    /* Safe Entrance Animation */
+    .anim { opacity: 1; transform: none; }
+    html.js-anim .slide:not(.in-view) .anim { opacity: 0; transform: translateY(12px); }
+    html.js-anim .anim { transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1), transform 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+    html.js-anim .slide.in-view .d1 { transition-delay: 0.04s; }
+    html.js-anim .slide.in-view .d2 { transition-delay: 0.10s; }
+    html.js-anim .slide.in-view .d3 { transition-delay: 0.16s; }
+    html.js-anim .slide.in-view .d4 { transition-delay: 0.22s; }
+
+    /* Typography */
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      padding: 3.5px 9px;
+      border-radius: 999px;
+      background: var(--xhs-soft);
+      color: var(--xhs);
+      margin-bottom: 4px;
+    }
+    .bg-clock .kicker { background: rgba(255, 180, 84, 0.18); color: #FFC67A; }
+    .bg-canteen .kicker { background: var(--matcha-soft); color: #2E6338; }
+    .s-title { font-size: 22px; font-weight: 900; line-height: 1.24; letter-spacing: -0.02em; }
+    .s-sub { font-size: 12px; color: var(--ink-sub); margin-top: 3px; line-height: 1.48; }
+    .bg-clock .s-sub { color: rgba(255, 240, 230, 0.72); }
+
+    .glass-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 17px;
+      padding: 12px;
+      box-shadow: 0 6px 18px rgba(55, 30, 18, 0.055);
+    }
+    .bg-clock .glass-card {
+      background: rgba(255, 255, 255, 0.07);
+      border-color: rgba(255, 255, 255, 0.12);
+      box-shadow: none;
+    }
+
+    .swipe-cue {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      padding: 4px 0 0;
+      cursor: pointer;
+      user-select: none;
+    }
+    .bg-clock .swipe-cue { color: rgba(255, 238, 224, 0.55); }
+    .chevron { display: inline-block; animation: bounceDown 1.6s infinite; }
+    @keyframes bounceDown {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(4px); }
+    }
+
+    /* Cover */
+    .cover-avatar-row { display: flex; align-items: center; gap: 11px; }
+    .avatar-circle {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #FF2442, #FF8E53 55%, #4E8C5A 100%);
+      color: #fff;
+      font-size: 19px;
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 8px 18px rgba(255, 36, 66, 0.25);
+      flex-shrink: 0;
+    }
+    .cover-hero-title { font-size: 28px; font-weight: 900; line-height: 1.2; letter-spacing: -0.025em; }
+    .cover-hero-title .grad {
+      background: linear-gradient(120deg, var(--xhs), #FF6F47 65%, var(--amber));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .mini-chip { font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 999px; background: #fff; border: 1px solid var(--border); color: var(--ink); }
+    .mini-chip.red { background: var(--xhs-soft); border-color: #FFD0D8; color: var(--xhs-deep); }
+    .mini-chip.green { background: var(--matcha-soft); border-color: #C9E3CD; color: #2E6338; }
+    .mini-chip.amber { background: var(--amber-soft); border-color: #F4DCC0; color: #9C5A12; }
+
+    .cta-btn {
+      flex-shrink: 0;
+      width: 100%;
+      border: none;
+      border-radius: 999px;
+      padding: 12px 18px;
+      font-size: 14px;
+      font-weight: 800;
+      color: #fff;
+      background: linear-gradient(135deg, var(--xhs), #FF566B);
+      box-shadow: 0 8px 20px rgba(255, 36, 66, 0.28);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+    .ghost-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    /* Scorecard */
+    .kpi-2x2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .kpi-tile { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 11px; box-shadow: 0 5px 14px rgba(55, 30, 18, 0.05); }
+    .kpi-tile .num { font-family: var(--font-serif); font-size: 28px; font-weight: 900; line-height: 1.05; margin: 3px 0 2px; }
+    .kpi-tile .num.red { color: var(--xhs); }
+    .kpi-tile .num.green { color: var(--matcha); }
+    .kpi-tile .lbl { font-size: 11.5px; font-weight: 700; color: var(--ink-sub); }
+    .kpi-tile .sub { font-size: 10.5px; color: var(--ink-muted); margin-top: 2px; }
+    .bookends { display: flex; flex-direction: column; gap: 7px; }
+    .be-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: rgba(255, 255, 255, 0.86); border: 1px solid var(--border); border-radius: 13px; padding: 9px 11px; font-size: 12px; }
+
+    /* Monthly */
+    .seg { display: inline-flex; background: rgba(120, 82, 56, 0.08); padding: 3px; border-radius: 999px; gap: 3px; flex-shrink: 0; }
+    .seg button { border: none; background: transparent; color: var(--ink-sub); font-size: 11.5px; font-weight: 700; padding: 4.5px 10px; border-radius: 999px; cursor: pointer; }
+    .seg button.active { background: #fff; color: var(--xhs); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); }
+    .m-chart { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; align-items: end; height: 124px; padding: 10px 2px 3px; }
+    .m-col { display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; cursor: pointer; }
+    .m-val { font-size: 9px; font-weight: 800; color: var(--ink-muted); margin-bottom: 3px; min-height: 11px; }
+    .m-bar { width: 100%; max-width: 17px; border-radius: 6px 6px 3px 3px; background: linear-gradient(180deg, #FF7386, #FF2442); opacity: 0.55; }
+    .m-bar.likes { background: linear-gradient(180deg, #F5B04E, #D96B27); }
+    .m-bar.zero { background: #E3D6C8; }
+    .m-col.active .m-bar { opacity: 1; transform: scaleX(1.15); box-shadow: 0 4px 12px rgba(255, 36, 66, 0.3); }
+    .m-col.active .m-lbl, .m-col.active .m-val { color: var(--xhs); font-weight: 900; }
+    .m-lbl { font-size: 10px; color: var(--ink-muted); margin-top: 4px; }
+
+    /* Clock */
+    .clock-bars { display: grid; grid-template-columns: repeat(14, 1fr); gap: 4px; align-items: end; height: 118px; padding-top: 8px; }
+    .c-col { display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; }
+    .c-num { font-size: 9px; font-weight: 700; color: rgba(255, 240, 230, 0.65); margin-bottom: 3px; min-height: 11px; }
+    .c-bar { width: 100%; border-radius: 5px 5px 2px 2px; background: rgba(255, 255, 255, 0.22); }
+    .c-bar.lunch { background: linear-gradient(180deg, #FFD07A, #E88724); box-shadow: 0 0 10px rgba(232, 135, 36, 0.45); }
+    .c-bar.dinner { background: linear-gradient(180deg, #FF7085, #FF2442); box-shadow: 0 0 10px rgba(255, 36, 66, 0.5); }
+    .c-lbl { font-size: 9px; color: rgba(255, 240, 230, 0.5); margin-top: 4px; }
+    .clock-twin { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .twin-box { border-radius: 12px; padding: 8px 9px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.12); }
+    .twin-box strong { display: block; font-size: 12px; margin-bottom: 2px; }
+    .twin-box span { font-size: 10.5px; color: rgba(255, 240, 230, 0.72); }
+
+    /* SLIDE 5: VERTICAL CARD-FLIP STACK (Conflict-Free!) */
+    .viral-deck-shell {
+      position: relative;
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+      touch-action: none; /* Prevent outer scroll hijack ONLY while touching inside the card deck */
+    }
+    .viral-stage {
+      flex: 1;
+      min-width: 0;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    /* Stacked paper depth effect when JS flip mode is active */
+    html.js-anim .viral-stage {
+      min-height: 296px;
+      padding-bottom: 12px;
+    }
+    html.js-anim .viral-stage::before,
+    html.js-anim .viral-stage::after {
+      content: "";
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 6px;
+      height: 24px;
+      border-radius: 0 0 18px 18px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid var(--border);
+      z-index: 1;
+      pointer-events: none;
+    }
+    html.js-anim .viral-stage::after {
+      left: 20px;
+      right: 20px;
+      bottom: 0;
+      background: rgba(255, 255, 255, 0.45);
+      z-index: 0;
+    }
+    .v-card {
+      position: relative;
+      z-index: 2;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 15px;
+      box-shadow: 0 10px 24px rgba(55, 30, 18, 0.08);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 274px;
+    }
+    .v-card.top1 { background: linear-gradient(160deg, #FFF3F5 0%, #FFFFFF 55%); border-color: #FFC3CD; }
+    /* Vertical Flip Animation */
+    .v-card.flip-next { animation: cardRiseIn 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+    .v-card.flip-prev { animation: cardDropIn 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes cardRiseIn {
+      from { opacity: 0; transform: translateY(26px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes cardDropIn {
+      from { opacity: 0; transform: translateY(-26px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .v-badge { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 800; padding: 3.5px 10px; border-radius: 999px; background: var(--xhs); color: #fff; }
+    .v-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
+    .vm { background: var(--cream); border-radius: 11px; padding: 7px 4px; text-align: center; }
+    .vm strong { display: block; font-family: var(--font-serif); font-size: 17px; }
+    .vm span { font-size: 10px; color: var(--ink-muted); }
+
+    /* Right-side vertical dot rail */
+    .v-rail {
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 2px;
+    }
+    html.js-anim .v-rail { display: flex; }
+    .v-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(35, 26, 23, 0.16);
+      cursor: pointer;
+      transition: all 0.22s ease;
+    }
+    .v-dot.active {
+      height: 18px;
+      background: var(--xhs);
+    }
+
+    /* Vertical Flip Controls Bar */
+    .v-controls {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    html.js-anim .v-controls { display: flex; }
+    .v-nav-btn {
+      flex: 1;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(55, 30, 18, 0.05);
+      transition: all 0.16s;
+    }
+    .v-nav-btn:disabled {
+      opacity: 0.38;
+      cursor: default;
+      box-shadow: none;
+    }
+    .v-nav-btn.primary {
+      background: var(--xhs-soft);
+      border-color: #FFC6D0;
+      color: var(--xhs-deep);
+    }
+    .v-counter {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ink-sub);
+      min-width: 44px;
+      text-align: center;
+      font-family: var(--font-serif);
+    }
+
+    /* Canteen */
+    .canteen-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+    .ct-chip { border: 1px solid var(--border); background: #fff; color: var(--ink); font-size: 11px; font-weight: 700; padding: 4.5px 8px; border-radius: 10px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+    .ct-chip span { font-size: 10px; color: var(--matcha); background: var(--matcha-soft); padding: 1px 5px; border-radius: 999px; }
+    .ct-chip.active { background: var(--matcha); border-color: var(--matcha); color: #fff; }
+    .ct-chip.active span { background: rgba(255, 255, 255, 0.24); color: #fff; }
+    .cat-bar { display: flex; height: 10px; border-radius: 999px; overflow: hidden; gap: 2px; margin: 7px 0; }
+    .canteen-mini-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+    .cm-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: var(--cream); border-radius: 10px; padding: 7px 9px; font-size: 11.5px; }
+
+    /* Journey */
+    .j-pills { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .j-btn { border: 1px solid var(--border); background: rgba(255, 255, 255, 0.85); border-radius: 13px; padding: 7px 4px; text-align: center; cursor: pointer; }
+    .j-btn .em { font-size: 17px; display: block; }
+    .j-btn .ct { font-size: 11px; font-weight: 800; color: var(--ink); display: block; margin-top: 2px; }
+    .j-btn .sn { font-size: 9px; color: var(--ink-muted); }
+    .j-btn.active { background: var(--xhs); border-color: var(--xhs); box-shadow: 0 6px 16px rgba(255, 36, 66, 0.24); }
+    .j-btn.active .ct, .j-btn.active .sn { color: #fff; }
+
+    /* Finale Poster */
+    .poster-card {
+      width: 100%;
+      border-radius: 20px;
+      padding: 15px;
+      color: #fff;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 12px 28px rgba(45, 20, 14, 0.22);
+    }
+    .poster-card.coral { background: linear-gradient(150deg, #D81332 0%, #FF425B 52%, #FF8C64 100%); }
+    .poster-card.matcha { background: linear-gradient(150deg, #244F2E 0%, #4E8C5A 54%, #8BBE82 100%); }
+    .poster-card.caramel { background: linear-gradient(150deg, #47281B 0%, #8C4E27 54%, #DC9046 100%); }
+    .poster-card::after {
+      content: "2026";
+      position: absolute;
+      right: -10px;
+      bottom: -20px;
+      font-family: var(--font-serif);
+      font-size: 92px;
+      font-weight: 900;
+      opacity: 0.11;
+      pointer-events: none;
+    }
+    .p-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+    .p-stat { background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.24); border-radius: 11px; padding: 6px 5px; text-align: center; }
+    .p-stat strong { display: block; font-family: var(--font-serif); font-size: 17px; line-height: 1.1; }
+    .p-stat span { font-size: 9.5px; opacity: 0.88; }
+    .skin-row { display: flex; justify-content: center; gap: 7px; margin-top: 8px; }
+    .skin-dot { border: 2px solid transparent; background: #fff; border-radius: 999px; padding: 4.5px 10px; font-size: 11px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.06); }
+    .skin-dot.active { border-color: var(--ink); }
+    .skin-dot i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+
+    /* Bottom Sheets */
+    .sheet-mask { position: absolute; inset: 0; z-index: 80; background: rgba(24, 18, 16, 0.56); backdrop-filter: blur(5px); display: none; align-items: flex-end; }
+    .sheet-mask.open { display: flex; }
+    .sheet { width: 100%; max-height: 86%; background: var(--cream); border-radius: 26px 26px 0 0; padding: 14px 16px 22px; display: flex; flex-direction: column; gap: 10px; }
+    .sheet-handle { width: 40px; height: 4px; border-radius: 999px; background: rgba(35, 26, 23, 0.18); margin: 0 auto 2px; }
+    .sheet-head { display: flex; justify-content: space-between; align-items: center; }
+    .sheet-close { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--border); background: #fff; font-size: 16px; cursor: pointer; }
+    .sheet-search { width: 100%; padding: 10px 14px; border-radius: 999px; border: 1px solid var(--border); background: #fff; font-size: 13px; outline: none; }
+    .sheet-cats { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+    .sheet-cats::-webkit-scrollbar { display: none; }
+    .sc-pill { border: 1px solid var(--border); background: #fff; color: var(--ink-sub); font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 999px; white-space: nowrap; cursor: pointer; }
+    .sc-pill.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .sheet-list { overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 2px; }
+    .ar-item { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 11px 12px; text-decoration: none; color: inherit; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div class="desktop-hint">
+      <strong>📱 手机端竖屏 H5 预览模式</strong>
+      已按 9:16 手机屏精准适配！<br />
+      · 电脑端可滚轮 / 方向键 ↑↓ 翻页<br />
+      · 第 5 页爆款榜支持卡片内上下翻，到头自动衔接整页翻页
+    </div>
+
+    <div class="phone-frame" id="phoneFrame">
+      <div class="slides" id="slides">
+
+        <!-- SLIDE 1: COVER -->
+        <section class="slide bg-cover in-view" data-index="0">
+          <div class="slide-top">
+      <div class="story-bars"><div class="s-bar filled" onclick="goSlide(0)"><div class="s-bar-fill"></div></div><div class="s-bar " onclick="goSlide(1)"><div class="s-bar-fill"></div></div><div class="s-bar " onclick="goSlide(2)"><div class="s-bar-fill"></div></div><div class="s-bar " onclick="goSlide(3)"><div class="s-bar-fill"></div></div><div class="s-bar " onclick="goSlide(4)"><div class="s-bar-fill"></div></div><div class="s-bar " onclick="goSlide(5)"><div class="s-bar-fill"></div></div><div class="s-bar " onclick="goSlide(6)"><div class="s-bar-fill"></div></div><div class="s-bar " onclick="goSlide(7)"><div class="s-bar-fill"></div></div></div>
+      <div class="hud-row">
+        <span class="hud-pill">📕 徐安安吃吃 · 1/8</span>
+        <button class="hud-pill" onclick="openArchive()">🔍 100篇检索</button>
+      </div>
+    </div>
+          <div class="slide-body">
+            <div class="cover-avatar-row anim d1">
+              <div class="avatar-circle">安</div>
+              <div>
+                <div style="font-size:17px;font-weight:900;">徐安安吃吃</div>
+                <div style="font-size:11px;color:var(--ink-muted);">小红书号 312192212 · IP 广东 · 粉丝 171</div>
+              </div>
+            </div>
+
+            <div class="anim d2">
+              <span class="kicker">2026 XIAOHONGSHU ANNUAL REPORT</span>
+              <h1 class="cover-hero-title">
+                用 <span class="grad">100 篇笔记</span>，<br />
+                把沪广渝的烟火气<br />装进 2026
+              </h1>
+              <p class="s-sub">
+                美美美美美食 🥞🍝🍵🥩🍖<br />
+                好吃好喝｜沪广逛吃｜校园生活｜探店旅行
+              </p>
+            </div>
+
+            <div class="pill-row anim d3">
+              <span class="mini-chip red">❤️ 年度 4,214 赞</span>
+              <span class="mini-chip green">🍵 抹茶 & 青团脑袋</span>
+              <span class="mini-chip amber">🍚 交大食堂全满贯</span>
+              <span class="mini-chip">🥟 本山东人认证</span>
+            </div>
+
+            <div class="glass-card anim d4" style="font-size:12px;color:var(--ink-sub);line-height:1.6;">
+              这一年，你从上海交大吃到广州番禺、珠海长隆与山城重庆，用 <strong>92 个认真干饭的日子</strong>，写下了一份热气腾腾的年度食记。
+            </div>
+          </div>
+
+          <button class="cta-btn anim d4" onclick="goSlide(1)">开启我的 2026 年度报告 ↓</button>
+        </section>
+
+        <!-- SLIDE 2: SCORECARD -->
+        <section class="slide bg-score" data-index="1">
+          <div class="slide-top">
+      <div class="story-bars"><div class="s-bar filled" onclick="goSlide(0)"><div class="s-bar-fill"></div></div><div class="s-bar filled" onclick="goSlide(1)"><div class="s-bar-fill"></div></div><div class="s-bar " onclick="goSlide(2)"><div class="s-bar-fill"></div></div><div class="s-bar " onclick="goSlide(3)"><div class="s-bar-fill"></div></div><div class="s-bar " onclick="goSlide(4)"><div class="s-bar-fill"></div></div><div class="s-bar " onclick="goSlide(5)"><div class="s-bar-fill"></div></div><div class="s-bar " onclick="goSlide(6)"><div class="s-bar-fill"></div></div><div class="s-bar " onclick="goSlide(7)"><div class="s-bar-fill"></div></div></div>
+      <div class="hud-row">
+        <span class="hud-pill">📕 徐安安吃吃 · 2/8</span>
+        <button class="hud-pill" onclick="openArchive()">🔍 100篇检索</button>
+      </div>
+    </div>
+          <div class="slide-body">
+            <div class="anim d1">
+              <span class="kicker">01 · 年度成绩单</span>
+              <h2 class="s-title">刚好凑满 100 篇！<br />每一顿都没白吃</h2>
+              <p class="s-sub">统计范围：2026.01.01 – 2026.12.28（含 94 公开 + 6 私密）</p>
+            </div>
+
+            <div class="kpi-2x2 anim d2">
+              <div class="kpi-tile">
+                <div class="lbl">📝 年度发布</div>
+                <div class="num red"><span class="cu" data-v="100">100</span><small style="font-size:13px;">篇</small></div>
+                <div class="sub">账号累计 185 篇</div>
+              </div>
+              <div class="kpi-tile">
+                <div class="lbl">❤️ 年度获赞</div>
+                <div class="num"><span class="cu" data-v="4214">4,214</span></div>
+                <div class="sub">累计赞藏 8,493</div>
+              </div>
+              <div class="kpi-tile">
+                <div class="lbl">📅 干饭打卡</div>
+                <div class="num green"><span class="cu" data-v="92">92</span><small style="font-size:13px;">天</small></div>
+                <div class="sub">8 天「一日双更」</div>
+              </div>
+              <div class="kpi-tile">
+                <div class="lbl">🔥 最长连更</div>
+                <div class="num"><span class="cu" data-v="5">5</span><small style="font-size:13px;">天</small></div>
+                <div class="sub">3/26 – 3/30 青团季</div>
+              </div>
+            </div>
+
+            <div class="bookends anim d3">
+              <div class="be-row">
+                <div>
+                  <div style="font-size:10px;font-weight:800;color:var(--matcha);">🌸 2026 首篇公开笔记 · 03-04</div>
+                  <div style="font-weight:800;margin-top:2px;">交大花开🌸</div>
+                </div>
+                <span class="mini-chip red" style="font-size:11px;padding:3px 8px;">❤️ 7</span>
+              </div>
+              <div class="be-row">
+                <div>
+                  <div style="font-size:10px;font-weight:800;color:var(--xhs);">🥣 2026 第 100 篇收官 · 12-07</div>
+                  <div style="font-weight:800;margin-top:2px;">交大老闵行｜被猪杂粥香迷糊了😋</div>
+                </div>
+                <span class="mini-chip red" style="font-size:11px;padding:3px 8px;">❤️ 2</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="swipe-cue" onclick="goSlide(2)">上滑看月度节奏 <span class="chevron">↓</span></div>
+        </section>
+
+        <!-- SLIDE 3: MONTHLY RHYTHM -->
+        <section class="slide bg-month" data-index="2">
+          <div class="slide-top">
+      <div class="story-bars"><div class="s-bar filled" onclick="goSlide(0)"><div class="s-bar-fill"></div></div><div class="s-bar filled" onclick="goSlide(1)"><div class="s-bar-fill"></div></div><div class="s-bar filled" onclick="goSlide(2)"><div class="s-bar-fill"></div></div><div class="s-bar " onclick="goSlide(3)"><div class="s-bar-fill"></div></div><div class="s-bar " onclick="goSlide(4)"><div class="s-bar-fill"></div></div><div class="s-bar " onclick="goSlide(5)"><div class="s-bar-fill"></div></div><div class="s-bar " onclick="goSlide(6)"><div class="s-bar-fill"></div></div><div class="s-bar " onclick="goSlide(7)"><div class="s-bar-fill"></div></div></div>
+      <div class="hud-row">
+        <span class="hud-pill">📕 徐安安吃吃 · 3/8</span>
+        <button class="hud-pill" onclick="openArchive()">🔍 100篇检索</button>
+      </div>
+    </div>
+          <div class="slide-body">
+            <div class="anim d1" style="display:flex;justify-content:space-between;align-items:flex-end;gap:8px;">
+              <div>
+                <span class="kicker">02 · 月度脉冲</span>
+                <h2 class="s-title">3月狂更 21 篇<br />4月冲上 950 赞巅峰</h2>
+              </div>
+              <div class="seg" id="mSeg">
+                <button class="active" data-m="count">发帖</button>
+                <button data-m="likes">获赞</button>
+              </div>
+            </div>
+
+            <div class="glass-card anim d2">
+              <div style="font-size:11px;color:var(--ink-muted);display:flex;justify-content:space-between;">
+                <span>👆 点按月份柱子切换故事</span>
+                <span id="mPeakLabel" style="color:var(--xhs);font-weight:700;">最高产 3月（21篇）</span>
+              </div>
+              <div class="m-chart" id="mChart"><div class="m-col " data-m="1">
+      <div class="m-val"></div>
+      <div class="m-bar zero" style="height:4px"></div>
+      <div class="m-lbl">1</div>
+    </div><div class="m-col " data-m="2">
+      <div class="m-val">1</div>
+      <div class="m-bar " style="height:12px"></div>
+      <div class="m-lbl">2</div>
+    </div><div class="m-col active" data-m="3">
+      <div class="m-val">21</div>
+      <div class="m-bar " style="height:90px"></div>
+      <div class="m-lbl">3</div>
+    </div><div class="m-col " data-m="4">
+      <div class="m-val">13</div>
+      <div class="m-bar " style="height:56px"></div>
+      <div class="m-lbl">4</div>
+    </div><div class="m-col " data-m="5">
+      <div class="m-val">3</div>
+      <div class="m-bar " style="height:13px"></div>
+      <div class="m-lbl">5</div>
+    </div><div class="m-col " data-m="6">
+      <div class="m-val">4</div>
+      <div class="m-bar " style="height:17px"></div>
+      <div class="m-lbl">6</div>
+    </div><div class="m-col " data-m="7">
+      <div class="m-val">16</div>
+      <div class="m-bar " style="height:69px"></div>
+      <div class="m-lbl">7</div>
+    </div><div class="m-col " data-m="8">
+      <div class="m-val">8</div>
+      <div class="m-bar " style="height:34px"></div>
+      <div class="m-lbl">8</div>
+    </div><div class="m-col " data-m="9">
+      <div class="m-val">16</div>
+      <div class="m-bar " style="height:69px"></div>
+      <div class="m-lbl">9</div>
+    </div><div class="m-col " data-m="10">
+      <div class="m-val">8</div>
+      <div class="m-bar " style="height:34px"></div>
+      <div class="m-lbl">10</div>
+    </div><div class="m-col " data-m="11">
+      <div class="m-val">9</div>
+      <div class="m-bar " style="height:39px"></div>
+      <div class="m-lbl">11</div>
+    </div><div class="m-col " data-m="12">
+      <div class="m-val">1</div>
+      <div class="m-bar " style="height:12px"></div>
+      <div class="m-lbl">12</div>
+    </div></div>
+            </div>
+
+            <div class="glass-card anim d3" id="mStoryBox">
+  <div style="display:flex;justify-content:space-between;align-items:center;">
+    <div>
+      <strong style="font-size:18px;font-family:var(--font-serif);color:var(--xhs);">3月</strong>
+      <span class="mini-chip green" style="font-size:10px;padding:2px 8px;margin-left:6px;">全年最高产</span>
+    </div>
+    <span style="font-size:12px;font-weight:800;color:var(--ink-sub);">21篇 · ❤️858</span>
+  </div>
+  <p style="font-size:12px;color:var(--ink-sub);margin-top:6px;line-height:1.5;">连更 21 篇！交大花开、青团季全面爆发，创下连续 5 天日更纪录。</p>
+  <a href="https://www.xiaohongshu.com/user/profile/5f5b8ae200000000010070a9/69bcc56800000000210384db" target="_blank" rel="noopener" style="margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--cream);border-radius:11px;padding:8px 10px;text-decoration:none;color:var(--ink);font-size:12px;">
+    <span style="font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">🏆 交大青团 ｜ 南瓜黑芝麻豪吃！</span>
+    <span style="color:var(--xhs);font-weight:800;white-space:nowrap;">❤️295</span>
+  </a>
+</div>
+          </div>
+
+          <div class="swipe-cue" onclick="goSlide(3)">上滑解锁你的饭点生物钟 <span class="chevron">↓</span></div>
+        </section>
+
+        <!-- SLIDE 4: MEALTIME CLOCK -->
+        <section class="slide bg-clock" data-index="3">
+          <div class="slide-top">
+      <div class="story-bars"><div class="s-bar filled" onclick="goSlide(0)"><div class="s-bar-fill"></div></div><div class="s-bar filled" onclick="goSlide(1)"><div class="s-bar-fill"></div></div><div class="s-bar filled" onclick="goSlide(2)"><div class="s-bar-fill"></div></div><div class="s-bar filled" onclick="goSlide(3)"><div class="s-bar-fill"></div></div><div class="s-bar " onclick="goSlide(4)"><div class="s-bar-fill"></div></div><div class="s-bar " onclick="goSlide(5)"><div class="s-bar-fill"></div></div><div class="s-bar " onclick="goSlide(6)"><div class="s-bar-fill"></div></div><div class="s-bar " onclick="goSlide(7)"><div class="s-bar-fill"></div></div></div>
+      <div class="hud-row">
+        <span class="hud-pill">📕 徐安安吃吃 · 4/8</span>
+        <button class="hud-pill" onclick="openArchive()">🔍 100篇检索</button>
+      </div>
+    </div>
+          <div class="slide-body">
+            <div class="anim d1">
+              <span class="kicker">03 · 饭点生物钟</span>
+              <h2 class="s-title">65% 精准卡在饭点！<br />绝不深夜放毒的自律博主</h2>
+              <p class="s-sub">你不是刚下课冲食堂，就是在准点干晚饭的路上</p>
+            </div>
+
+            <div class="glass-card anim d2">
+              <div style="font-size:11px;color:rgba(255,240,230,0.7);display:flex;justify-content:space-between;">
+                <span>每日发帖时段（09:00 – 22:00）</span>
+                <span style="color:#FFC67A;font-weight:800;">17时第一高峰（18篇）</span>
+              </div>
+              <div class="clock-bars" id="clockBars"><div class="c-col">
+      <div class="c-num">3</div>
+      <div class="c-bar " style="height:14px"></div>
+      <div class="c-lbl">9</div>
+    </div><div class="c-col">
+      <div class="c-num">2</div>
+      <div class="c-bar " style="height:10px"></div>
+      <div class="c-lbl">10</div>
+    </div><div class="c-col">
+      <div class="c-num">16</div>
+      <div class="c-bar lunch" style="height:76px"></div>
+      <div class="c-lbl">11</div>
+    </div><div class="c-col">
+      <div class="c-num">15</div>
+      <div class="c-bar lunch" style="height:72px"></div>
+      <div class="c-lbl">12</div>
+    </div><div class="c-col">
+      <div class="c-num">2</div>
+      <div class="c-bar " style="height:10px"></div>
+      <div class="c-lbl">13</div>
+    </div><div class="c-col">
+      <div class="c-num">2</div>
+      <div class="c-bar " style="height:10px"></div>
+      <div class="c-lbl">14</div>
+    </div><div class="c-col">
+      <div class="c-num">4</div>
+      <div class="c-bar " style="height:19px"></div>
+      <div class="c-lbl">15</div>
+    </div><div class="c-col">
+      <div class="c-num">4</div>
+      <div class="c-bar " style="height:19px"></div>
+      <div class="c-lbl">16</div>
+    </div><div class="c-col">
+      <div class="c-num">18</div>
+      <div class="c-bar dinner" style="height:86px"></div>
+      <div class="c-lbl">17</div>
+    </div><div class="c-col">
+      <div class="c-num">16</div>
+      <div class="c-bar dinner" style="height:76px"></div>
+      <div class="c-lbl">18</div>
+    </div><div class="c-col">
+      <div class="c-num">7</div>
+      <div class="c-bar " style="height:33px"></div>
+      <div class="c-lbl">19</div>
+    </div><div class="c-col">
+      <div class="c-num">2</div>
+      <div class="c-bar " style="height:10px"></div>
+      <div class="c-lbl">20</div>
+    </div><div class="c-col">
+      <div class="c-num">6</div>
+      <div class="c-bar " style="height:29px"></div>
+      <div class="c-lbl">21</div>
+    </div><div class="c-col">
+      <div class="c-num">3</div>
+      <div class="c-bar " style="height:14px"></div>
+      <div class="c-lbl">22</div>
+    </div></div>
+              <div class="clock-twin">
+                <div class="twin-box">
+                  <strong style="color:#FFD07A;">☀️ 午饭档 11–12点</strong>
+                  <span>共 <strong>31 篇</strong>（占比 31%）</span>
+                </div>
+                <div class="twin-box">
+                  <strong style="color:#FF8295;">🌇 晚饭档 17–18点</strong>
+                  <span>共 <strong>34 篇</strong>（占比 34%）</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="glass-card anim d3" style="font-size:11.5px;line-height:1.68;color:rgba(255,244,236,0.88);">
+              <div>🌅 <strong>最早发帖 09:12</strong> · 7/19《我喝这个茶的表情-沈腾皱眉》</div>
+              <div>🌙 <strong>最晚发帖 22:15</strong> · 9/13《交大三餐｜重庆小面抄手》</div>
+              <div>😴 <strong>23:00–09:00 发帖为 0</strong> · 周一最爱发（18篇）治愈周一！</div>
+            </div>
+          </div>
+
+          <div class="swipe-cue" onclick="goSlide(4)">上滑揭晓年度爆款殿堂 <span class="chevron">↓</span></div>
+        </section>
+
+        <!-- SLIDE 5: VIRAL TOP 8 (CONFLICT-FREE VERTICAL CARD DECK!) -->
+        <section class="slide bg-viral" data-index="4">
+          <div class="slide-top">
+      <div class="story-bars"><div class="s-bar filled" onclick="goSlide(0)"><div class="s-bar-fill"></div></div><div class="s-bar filled" onclick="goSlide(1)"><div class="s-bar-fill"></div></div><div class="s-bar filled" onclick="goSlide(2)"><div class="s-bar-fill"></div></div><div class="s-bar filled" onclick="goSlide(3)"><div class="s-bar-fill"></div></div><div class="s-bar filled" onclick="goSlide(4)"><div class="s-bar-fill"></div></div><div class="s-bar " onclick="goSlide(5)"><div class="s-bar-fill"></div></div><div class="s-bar " onclick="goSlide(6)"><div class="s-bar-fill"></div></div><div class="s-bar " onclick="goSlide(7)"><div class="s-bar-fill"></div></div></div>
+      <div class="hud-row">
+        <span class="hud-pill">📕 徐安安吃吃 · 5/8</span>
+        <button class="hud-pill" onclick="openArchive()">🔍 100篇检索</button>
+      </div>
+    </div>
+          <div class="slide-body">
+            <div class="anim d1" style="display:flex;justify-content:space-between;align-items:flex-end;gap:8px;">
+              <div>
+                <span class="kicker">04 · 年度爆款 TOP 8</span>
+                <h2 class="s-title">这些美味，今年<br />把小红书刷屏了</h2>
+              </div>
+              <div class="seg" id="vSeg">
+                <button class="active" data-s="likes">赞</button>
+                <button data-s="collects">藏</button>
+                <button data-s="comments">评</button>
+              </div>
+            </div>
+
+            <div class="anim d2">
+              <div style="font-size:11px;color:var(--ink-muted);margin-bottom:6px;display:flex;justify-content:space-between;">
+                <span>↕️ 在卡片内上下滑动或点按钮翻帖子</span>
+                <span style="color:var(--xhs);font-weight:700;">滑到底自动切下一页</span>
+              </div>
+
+              <div class="viral-deck-shell" id="viralDeck">
+                <div class="viral-stage" id="viralStage"><article class="v-card top1 v-active">
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+          <span class="v-badge">🥇 TOP 1 · 年度赞藏双冠</span>
+          <span style="font-size:11px;color:var(--ink-muted);">04-15</span>
+        </div>
+        <h3 style="font-size:16.5px;font-weight:900;line-height:1.38;margin-top:10px;">交大老闵行附近超绝正宗锅包肉，东北同学认</h3>
+        <p style="font-size:12px;color:var(--ink-sub);line-height:1.58;margin-top:7px;">老闵行宝藏东北菜，36元超大份锅包肉获东北同学盖章认证，藏赞比高达 76.7%！</p>
+        <div class="pill-row" style="margin-top:9px;"><span class="mini-chip" style="font-size:10px;padding:3px 8px;">#东北菜</span><span class="mini-chip" style="font-size:10px;padding:3px 8px;">#锅包肉</span><span class="mini-chip" style="font-size:10px;padding:3px 8px;">#老闵行</span></div>
+      </div>
+      <div>
+        <div class="v-metrics">
+          <div class="vm"><strong style="color:var(--xhs);">596</strong><span>❤️ 点赞</span></div>
+          <div class="vm"><strong style="color:var(--amber);">457</strong><span>⭐ 收藏</span></div>
+          <div class="vm"><strong style="color:var(--matcha);">108</strong><span>💬 评论</span></div>
+        </div>
+        <a href="https://www.xiaohongshu.com/user/profile/5f5b8ae200000000010070a9/69df5afa000000001a02060b" target="_blank" rel="noopener" style="display:block;text-align:center;margin-top:9px;font-size:12px;font-weight:700;color:var(--xhs);text-decoration:none;">去小红书查看原帖 ↗</a>
+      </div>
+    </article><article class="v-card  ">
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+          <span class="v-badge">🥈 TOP 2 · 年度热议王</span>
+          <span style="font-size:11px;color:var(--ink-muted);">07-13</span>
+        </div>
+        <h3 style="font-size:16.5px;font-weight:900;line-height:1.38;margin-top:10px;">神奇的瑞幸乳酸菌美式</h3>
+        <p style="font-size:12px;color:var(--ink-sub);line-height:1.58;margin-top:7px;">瑞幸神奇新品乳酸菌美式测评，乳酸菌吸管引发评论区 207 条热烈讨论。</p>
+        <div class="pill-row" style="margin-top:9px;"><span class="mini-chip" style="font-size:10px;padding:3px 8px;">#瑞幸新品</span><span class="mini-chip" style="font-size:10px;padding:3px 8px;">#乳酸菌美式</span><span class="mini-chip" style="font-size:10px;padding:3px 8px;">#咖啡续命</span></div>
+      </div>
+      <div>
+        <div class="v-metrics">
+          <div class="vm"><strong style="color:var(--xhs);">565</strong><span>❤️ 点赞</span></div>
+          <div class="vm"><strong style="color:var(--amber);">45</strong><span>⭐ 收藏</span></div>
+          <div class="vm"><strong style="color:var(--matcha);">207</strong><span>💬 评论</span></div>
+        </div>
+        <a href="https://www.xiaohongshu.com/user/profile/5f5b8ae200000000010070a9/6a544000000000001702d3cc" target="_blank" rel="noopener" style="display:block;text-align:center;margin-top:9px;font-size:12px;font-weight:700;color:var(--xhs);text-decoration:none;">去小红书查看原帖 ↗</a>
+      </div>
+    </article><article class="v-card  ">
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+          <span class="v-badge">🥉 TOP 3 · 便利店爆款</span>
+          <span style="font-size:11px;color:var(--ink-muted);">06-05</span>
+        </div>
+        <h3 style="font-size:16.5px;font-weight:900;line-height:1.38;margin-top:10px;">罗森新品迪拜软曲奇，是酥脆的，好吃！</h3>
+        <p style="font-size:12px;color:var(--ink-sub);line-height:1.58;margin-top:7px;">罗森 9.9 元迪拜软曲奇，开心果与抹茶双味酥脆不腻，精准戳中甜品控。</p>
+        <div class="pill-row" style="margin-top:9px;"><span class="mini-chip" style="font-size:10px;padding:3px 8px;">#罗森新品</span><span class="mini-chip" style="font-size:10px;padding:3px 8px;">#迪拜软曲奇</span><span class="mini-chip" style="font-size:10px;padding:3px 8px;">#抹茶</span></div>
+      </div>
+      <div>
+        <div class="v-metrics">
+          <div class="vm"><strong style="color:var(--xhs);">392</strong><span>❤️ 点赞</span></div>
+          <div class="vm"><strong style="color:var(--amber);">58</strong><span>⭐ 收藏</span></div>
+          <div class="vm"><strong style="color:var(--matcha);">50</strong><span>💬 评论</span></div>
+        </div>
+        <a href="https://www.xiaohongshu.com/user/profile/5f5b8ae200000000010070a9/6a224df90000000036018bbf" target="_blank" rel="noopener" style="display:block;text-align:center;margin-top:9px;font-size:12px;font-weight:700;color:var(--xhs);text-decoration:none;">去小红书查看原帖 ↗</a>
+      </div>
+    </article></div>
+                <div class="v-rail" id="viralRail"><span class="v-dot active" data-vi="0"></span><span class="v-dot " data-vi="1"></span><span class="v-dot " data-vi="2"></span><span class="v-dot " data-vi="3"></span><span class="v-dot " data-vi="4"></span><span class="v-dot " data-vi="5"></span><span class="v-dot " data-vi="6"></span><span class="v-dot " data-vi="7"></span></div>
+              </div>
+
+              <div class="v-controls">
+                <button class="v-nav-btn" id="vPrevBtn">▲ 上一篇</button>
+                <span class="v-counter" id="vCounter">1 / 8</span>
+                <button class="v-nav-btn primary" id="vNextBtn">▼ 下一篇</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="swipe-cue" onclick="goSlide(5)">跳过余下卡片 · 直达交大食堂大满贯 <span class="chevron">↓</span></div>
+        </section>
+
+        <!-- SLIDE 6: SJTU CANTEEN & TASTE DNA -->
+        <section class="slide bg-canteen" data-index="5">
+          <div class="slide-top">
+      <div class="story-bars"><div class="s-bar filled" onclick="goSlide(0)"><div class="s-bar-fill"></div></div><div class="s-bar filled" onclick="goSlide(1)"><div class="s-bar-fill"></div></div><div class="s-bar filled" onclick="goSlide(2)"><div class="s-bar-fill"></div></div><div class="s-bar filled" onclick="goSlide(3)"><div class="s-bar-fill"></div></div><div class="s-bar filled" onclick="goSlide(4)"><div class="s-bar-fill"></div></div><div class="s-bar filled" onclick="goSlide(5)"><div class="s-bar-fill"></div></div><div class="s-bar " onclick="goSlide(6)"><div class="s-bar-fill"></div></div><div class="s-bar " onclick="goSlide(7)"><div class="s-bar-fill"></div></div></div>
+      <div class="hud-row">
+        <span class="hud-pill">📕 徐安安吃吃 · 6/8</span>
+        <button class="hud-pill" onclick="openArchive()">🔍 100篇检索</button>
+      </div>
+    </div>
+          <div class="slide-body">
+            <div class="anim d1">
+              <span class="kicker">05 · 交大食堂全满贯</span>
+              <h2 class="s-title">62 篇献给交大！<br />十座食堂片区一网打尽</h2>
+            </div>
+
+            <div class="glass-card anim d2">
+              <div style="font-size:11px;color:var(--ink-muted);margin-bottom:6px;">👆 点按食堂标签，查看最高赞打卡</div>
+              <div class="canteen-chips" id="ctChips"><button class="ct-chip active" data-c="老闵行/校外">老闵行/校外<span>8</span></button><button class="ct-chip " data-c="四餐">四餐<span>7</span></button><button class="ct-chip " data-c="三餐">三餐<span>7</span></button><button class="ct-chip " data-c="二餐">二餐<span>4</span></button><button class="ct-chip " data-c="五餐">五餐<span>3</span></button><button class="ct-chip " data-c="玉兰苑">玉兰苑<span>3</span></button><button class="ct-chip " data-c="七餐">七餐<span>3</span></button><button class="ct-chip " data-c="一餐">一餐<span>2</span></button><button class="ct-chip " data-c="六餐">六餐<span>1</span></button><button class="ct-chip " data-c="哈乐">哈乐<span>1</span></button></div>
+              <div class="canteen-mini-list" id="ctList"><a class="cm-row" href="https://www.xiaohongshu.com/user/profile/5f5b8ae200000000010070a9/69df5afa000000001a02060b" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;">
+      <span style="font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">交大老闵行附近超绝正宗锅包肉，东北同学认</span>
+      <span style="color:var(--xhs);font-weight:800;white-space:nowrap;">❤️596</span>
+    </a><a class="cm-row" href="https://www.xiaohongshu.com/user/profile/5f5b8ae200000000010070a9/69e6195c000000002202768a" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;">
+      <span style="font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">御陕坊不要只吃𰻝𰻝面，牛肉拉条子香爆</span>
+      <span style="color:var(--xhs);font-weight:800;white-space:nowrap;">❤️203</span>
+    </a><a class="cm-row" href="https://www.xiaohongshu.com/user/profile/5f5b8ae200000000010070a9/6a3f485e000000001503ef19" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;">
+      <span style="font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">交大老闵行｜山东人认证的山东菜馆！</span>
+      <span style="color:var(--xhs);font-weight:800;white-space:nowrap;">❤️62</span>
+    </a></div>
+            </div>
+
+            <div class="glass-card anim d3">
+              <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:800;">
+                <span>🧬 100 篇内容赛道分布</span>
+                <span style="color:var(--matcha);">交大干饭 47% · 甜品 25%</span>
+              </div>
+              <div class="cat-bar" id="catBar"><div style="width:47%;background:#FF2442;" title="交大干饭 47篇"></div><div style="width:25%;background:#4E8C5A;" title="甜品饮品 25篇"></div><div style="width:14%;background:#D9822B;" title="广府寻味 14篇"></div><div style="width:10%;background:#7C5295;" title="校园与日常 10篇"></div><div style="width:4%;background:#3478A6;" title="旅行足迹 4篇"></div></div>
+              <div class="pill-row" style="margin-top:6px;">
+                <span class="mini-chip green">🍵 抹茶 5篇</span>
+                <span class="mini-chip green">🟢 青团 5篇</span>
+                <span class="mini-chip amber">🍜 面/粉 13篇</span>
+                <span class="mini-chip red">☕ 瑞幸 4篇</span>
+                <span class="mini-chip">🏪 罗森 4篇</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="swipe-cue" onclick="goSlide(6)">上滑重走 2026 四城寻味路 <span class="chevron">↓</span></div>
+        </section>
+
+        <!-- SLIDE 7: FOUR-CITY JOURNEY -->
+        <section class="slide bg-journey" data-index="6">
+          <div class="slide-top">
+      <div class="story-bars"><div class="s-bar filled" onclick="goSlide(0)"><div class="s-bar-fill"></div></div><div class="s-bar filled" onclick="goSlide(1)"><div class="s-bar-fill"></div></div><div class="s-bar filled" onclick="goSlide(2)"><div class="s-bar-fill"></div></div><div class="s-bar filled" onclick="goSlide(3)"><div class="s-bar-fill"></div></div><div class="s-bar filled" onclick="goSlide(4)"><div class="s-bar-fill"></div></div><div class="s-bar filled" onclick="goSlide(5)"><div class="s-bar-fill"></div></div><div class="s-bar filled" onclick="goSlide(6)"><div class="s-bar-fill"></div></div><div class="s-bar " onclick="goSlide(7)"><div class="s-bar-fill"></div></div></div>
+      <div class="hud-row">
+        <span class="hud-pill">📕 徐安安吃吃 · 7/8</span>
+        <button class="hud-pill" onclick="openArchive()">🔍 100篇检索</button>
+      </div>
+    </div>
+          <div class="slide-body">
+            <div class="anim d1">
+              <span class="kicker">06 · 四季四城足迹</span>
+              <h2 class="s-title">从上海闵行到广珠渝<br />跟着季节换口味</h2>
+            </div>
+
+            <div class="j-pills anim d2" id="jPills">
+  <button class="j-btn active" data-id="sh1"><span class="em">🌸</span><span class="ct">上海交大</span><span class="sn">3–6月</span></button>
+  <button class="j-btn" data-id="gd"><span class="em">🥘</span><span class="ct">广州珠海</span><span class="sn">7–8月</span></button>
+  <button class="j-btn" data-id="cq"><span class="em">🌶️</span><span class="ct">山城重庆</span><span class="sn">9月初</span></button>
+  <button class="j-btn" data-id="sh2"><span class="em">🧇</span><span class="ct">重返闵行</span><span class="sn">9–12月</span></button>
+</div>
+
+            <div class="glass-card anim d3" id="jDetail" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
+  <div>
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <span class="mini-chip red" style="font-size:11px;padding:3px 9px;">🌸 3–6月 · 上海交大</span>
+      <span style="font-size:11px;font-weight:800;color:var(--ink-muted);">41篇 · 2,398赞</span>
+    </div>
+    <h3 style="font-size:17px;font-weight:900;line-height:1.35;margin-top:10px;">花开满园的青团季与老闵行硬核碳水</h3>
+    <p style="font-size:12.5px;color:var(--ink-sub);line-height:1.6;margin-top:7px;">追郁金香、画青团地图、探七餐小吃街，老闵行正宗锅包肉（596赞）与御陕坊拉条子（203赞）连创高光。</p>
+  </div>
+  <div>
+    <div style="font-size:11px;font-weight:800;color:var(--ink-muted);margin-bottom:6px;">✨ 本站代表美味</div>
+    <div class="pill-row">
+      <span class="mini-chip" style="background:var(--cream);">🥟 正宗锅包肉</span>
+      <span class="mini-chip" style="background:var(--cream);">🟢 南瓜黑芝麻青团</span>
+      <span class="mini-chip" style="background:var(--cream);">🍜 牛肉拉条子</span>
+      <span class="mini-chip" style="background:var(--cream);">🍪 罗森迪拜曲奇</span>
+    </div>
+  </div>
+</div>
+          </div>
+
+          <div class="swipe-cue" onclick="goSlide(7)">上滑领取你的 2026 人格海报 <span class="chevron">↓</span></div>
+        </section>
+
+        <!-- SLIDE 8: FINALE POSTER -->
+        <section class="slide bg-finale" data-index="7">
+          <div class="slide-top">
+      <div class="story-bars"><div class="s-bar filled" onclick="goSlide(0)"><div class="s-bar-fill"></div></div><div class="s-bar filled" onclick="goSlide(1)"><div class="s-bar-fill"></div></div><div class="s-bar filled" onclick="goSlide(2)"><div class="s-bar-fill"></div></div><div class="s-bar filled" onclick="goSlide(3)"><div class="s-bar-fill"></div></div><div class="s-bar filled" onclick="goSlide(4)"><div class="s-bar-fill"></div></div><div class="s-bar filled" onclick="goSlide(5)"><div class="s-bar-fill"></div></div><div class="s-bar filled" onclick="goSlide(6)"><div class="s-bar-fill"></div></div><div class="s-bar filled" onclick="goSlide(7)"><div class="s-bar-fill"></div></div></div>
+      <div class="hud-row">
+        <span class="hud-pill">📕 徐安安吃吃 · 8/8</span>
+        <button class="hud-pill" onclick="openArchive()">🔍 100篇检索</button>
+      </div>
+    </div>
+          <div class="slide-body">
+            <div class="anim d1" style="text-align:center;">
+              <span class="kicker">FINALE · 专属纪念海报</span>
+              <h2 class="s-title" style="font-size:20px;">你的 2026 小红书美食人格</h2>
+            </div>
+
+            <div class="anim d2">
+              <div class="poster-card coral" id="posterCard">
+                <div>
+                  <div style="font-size:10px;letter-spacing:0.14em;opacity:0.86;font-weight:700;">XIAOHONGSHU · 2026 FOOD REPORT</div>
+                  <div style="font-size:22px;font-weight:900;line-height:1.24;margin-top:4px;">准点开饭的<br />沪广抹茶鉴赏家</div>
+                  <div style="font-size:11.5px;opacity:0.92;margin-top:6px;line-height:1.48;">
+                    以山东人的豪爽胃口，吃遍交大十座食堂与老广早茶鱼粥；65% 卡点干饭，每口抹茶与锅包肉都认真打分。
+                  </div>
+                </div>
+
+                <div>
+                  <div class="p-stats">
+                    <div class="p-stat"><strong>100</strong><span>年度笔记</span></div>
+                    <div class="p-stat"><strong>4,214</strong><span>年度点赞</span></div>
+                    <div class="p-stat"><strong>92天</strong><span>干饭足迹</span></div>
+                  </div>
+                  <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;">
+                    <span style="font-size:10px;font-weight:700;background:rgba(255,255,255,0.2);padding:3px 8px;border-radius:999px;">#交大食堂全满贯</span>
+                    <span style="font-size:10px;font-weight:700;background:rgba(255,255,255,0.2);padding:3px 8px;border-radius:999px;">#抹茶脑袋</span>
+                    <span style="font-size:10px;font-weight:700;background:rgba(255,255,255,0.2);padding:3px 8px;border-radius:999px;">#本山东人认证</span>
+                  </div>
+                  <div style="font-size:10px;opacity:0.8;margin-top:7px;">@徐安安吃吃 · ID 312192212 · 2026.12.28</div>
+                </div>
+              </div>
+
+              <div class="skin-row" id="skinRow">
+                <button class="skin-dot active" data-skin="coral"><i style="background:#FF2442"></i>赤焰红</button>
+                <button class="skin-dot" data-skin="matcha"><i style="background:#4E8C5A"></i>抹茶绿</button>
+                <button class="skin-dot" data-skin="caramel"><i style="background:#B5652A"></i>焦糖棕</button>
+              </div>
+            </div>
+
+            <div class="anim d3" style="display:flex;flex-direction:column;gap:7px;">
+              <button class="cta-btn" id="makePosterBtn" style="padding:11px 16px;font-size:13.5px;">📸 生成 3:4 高清小红书海报图</button>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
+                <button class="ghost-btn" onclick="openArchive()">🔍 翻看全部 100 篇</button>
+                <button class="ghost-btn" onclick="goSlide(0)">↺ 回到第 1 页</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- Bottom Sheet 1: Full 100-Note Archive -->
+      <div class="sheet-mask" id="archiveSheet">
+        <div class="sheet">
+          <div class="sheet-handle"></div>
+          <div class="sheet-head">
+            <strong style="font-size:15px;">📕 2026 全部 100 篇笔记</strong>
+            <button class="sheet-close" onclick="closeSheet('archiveSheet')">×</button>
+          </div>
+          <input class="sheet-search" id="arSearch" type="text" placeholder="🔍 搜关键词（抹茶、锅包肉、瑞幸、四餐、早茶...）" />
+          <div class="sheet-cats" id="arCats"></div>
+          <div style="font-size:11px;color:var(--ink-muted);" id="arCount">共 100 篇 · 点击卡片可直达小红书原帖</div>
+          <div class="sheet-list" id="arList"></div>
+        </div>
+      </div>
+
+      <!-- Bottom Sheet 2: Generated Poster Image Preview -->
+      <div class="sheet-mask" id="posterSheet">
+        <div class="sheet" style="align-items:center;">
+          <div class="sheet-handle"></div>
+          <div class="sheet-head" style="width:100%;">
+            <strong style="font-size:15px;">🎉 3:4 高清海报已生成</strong>
+            <button class="sheet-close" onclick="closeSheet('posterSheet')">×</button>
+          </div>
+          <div style="font-size:12px;color:var(--xhs);font-weight:700;">👇 手机端可直接「长按下方图片」保存到相册发小红书！</div>
+          <img id="posterImg" alt="2026小红书年度报告海报" style="width:74%;max-height:52vh;object-fit:contain;border-radius:16px;box-shadow:0 10px 28px rgba(0,0,0,0.18);" />
+          <button class="cta-btn" id="directDlBtn" style="padding:11px 16px;font-size:13px;">⬇️ 直接下载 PNG 原图（900×1200）</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    document.documentElement.classList.add("js-anim");
+
+    const PROFILE_URL = "https://www.xiaohongshu.com/user/profile/5f5b8ae200000000010070a9";
+    const NOTES = [{"idx": 0, "id": "6b168166000000000a03fb3b", "likes": 2, "vis": "public", "title": "交大老闵行｜被猪杂粥香迷糊了😋正宗认证！", "date": "2026-12-07", "time": "17:50", "month": 12, "hour": 17, "weekday": 0, "cat": "交大干饭", "canteens": ["老闵行/校外"], "collects": 2, "comments": 0, "badge": "年度收官篇", "summary": "2026 收官美味：老闵行正宗广式猪杂粥、腐乳鸡翅与虾饼，用热粥温暖入冬。", "tags": ["猪杂粥", "上海粤菜", "闵行美食"]}, {"idx": 1, "id": "6b0958a7000000002a00d563", "likes": 3, "vis": "public", "title": "自带这个鸭肠辣酱🌶️去食堂吃拌粉", "date": "2026-11-27", "time": "18:17", "month": 11, "hour": 18, "weekday": 4, "cat": "交大干饭", "canteens": []}, {"idx": 2, "id": "6b06a10a000000002a00e1d0", "likes": 16, "vis": "public", "title": "交大老闵行｜吃过数不清次的东北菜😋", "date": "2026-11-25", "time": "16:49", "month": 11, "hour": 16, "weekday": 2, "cat": "交大干饭", "canteens": ["老闵行/校外"]}, {"idx": 3, "id": "6b03bc83000000002a02dff7", "likes": 36, "vis": "public", "title": "交大闵行附近｜日式拉面🍜好香好香😋", "date": "2026-11-23", "time": "12:09", "month": 11, "hour": 12, "weekday": 0, "cat": "交大干饭", "canteens": ["老闵行/校外"]}, {"idx": 4, "id": "6b001f76000000002a02c390", "likes": 72, "vis": "public", "title": "交大四餐｜二楼新窗口开业怒排半小时", "date": "2026-11-20", "time": "18:22", "month": 11, "hour": 18, "weekday": 4, "cat": "交大干饭", "canteens": ["四餐"], "collects": 33, "comments": 36, "badge": "排队人气王", "summary": "四餐二楼新窗口开业怒排半小时，10元福鼎肉片+8元梅干菜肉饼冬日必冲。", "tags": ["交大四餐", "冬日美食", "食堂打卡"]}, {"idx": 5, "id": "6affc08b000000001803a816", "likes": 6, "vis": "public", "title": "吃上交大的免费biang biang面（附榜单", "date": "2026-11-20", "time": "11:37", "month": 11, "hour": 11, "weekday": 4, "cat": "交大干饭", "canteens": []}, {"idx": 6, "id": "6afecaf70000000018038dab", "likes": 4, "vis": "public", "title": "罗森的新品🍵抹茶铜锣烧浓郁好吃不甜！", "date": "2026-11-19", "time": "18:09", "month": 11, "hour": 18, "weekday": 3, "cat": "甜品饮品", "canteens": []}, {"idx": 7, "id": "6afac9a5000000001802a12d", "likes": 48, "vis": "public", "title": "交大五餐｜新品韩式鱿鱼煲🦑香辣好吃😋", "date": "2026-11-16", "time": "17:15", "month": 11, "hour": 17, "weekday": 0, "cat": "交大干饭", "canteens": ["五餐"], "collects": 58, "comments": 18, "badge": "新品高藏", "summary": "交大五餐韩式鱿鱼煲新品实测，香辣入味配空心年糕与金针菇，收藏反超点赞！", "tags": ["韩式美食", "交大五餐"]}, {"idx": 8, "id": "6af2de10000000002a02c48b", "likes": 134, "vis": "public", "title": "交大又一仙品 吃热热脆脆鸡蛋仔在寒冷的天", "date": "2026-11-10", "time": "17:04", "month": 11, "hour": 17, "weekday": 1, "cat": "甜品饮品", "canteens": ["玉兰苑"], "collects": 49, "comments": 68, "badge": "冬日仙品", "summary": "玉兰苑现烤热脆抹茶芋泥鸡蛋仔，寒风里的温暖甜品晋升交大新晋仙品。", "tags": ["鸡蛋仔", "玉兰苑", "甜品"]}, {"idx": 9, "id": "6aed4d180000000009010cab", "likes": 40, "vis": "public", "title": "交大玉兰苑｜新品香辣虾味道不错👍", "date": "2026-11-06", "time": "11:44", "month": 11, "hour": 11, "weekday": 4, "cat": "交大干饭", "canteens": ["玉兰苑"]}, {"idx": 10, "id": "6ae32ee0000000001503f8b2", "likes": 85, "vis": "public", "title": "交大新开的面包店｜开业打折划算可冲😋", "date": "2026-10-29", "time": "19:32", "month": 10, "hour": 19, "weekday": 3, "cat": "甜品饮品", "canteens": ["五餐"], "collects": 30, "comments": 107, "badge": "校内热议榜", "summary": "五餐旁新开面包店开业半价实测，杏仁曲奇与肉桂卷收获 107 条热评。", "tags": ["面包店", "上交食堂", "烘焙"]}, {"idx": 11, "id": "6ae1a9c300000000340295f8", "likes": 47, "vis": "public", "title": "交大港式牛杂🥘软糯好吃！", "date": "2026-10-28", "time": "15:52", "month": 10, "hour": 15, "weekday": 2, "cat": "交大干饭", "canteens": ["玉兰苑"]}, {"idx": 12, "id": "6ad33da7000000000b0046c2", "likes": 24, "vis": "public", "title": "交大六餐｜蘸水菜🥗糊辣椒和木姜子油香香😋", "date": "2026-10-17", "time": "17:19", "month": 10, "hour": 17, "weekday": 5, "cat": "交大干饭", "canteens": ["六餐"]}, {"idx": 13, "id": "6ad04a5a000000000a0273fe", "likes": 16, "vis": "public", "title": "交大食堂｜我的重庆豌杂拌刀削它复活了？！🍜", "date": "2026-10-15", "time": "11:36", "month": 10, "hour": 11, "weekday": 3, "cat": "交大干饭", "canteens": ["三餐"]}, {"idx": 14, "id": "6acca7590000000014003206", "likes": 38, "vis": "public", "title": "交大惊现生煎主理人！让我尝尝怎么个事儿", "date": "2026-10-12", "time": "17:24", "month": 10, "hour": 17, "weekday": 0, "cat": "交大干饭", "canteens": ["四餐"]}, {"idx": 15, "id": "6acb09d800000000180103cb", "likes": 29, "vis": "public", "title": "交大广式早茶｜我心中的Top 1它出现了！", "date": "2026-10-11", "time": "12:00", "month": 10, "hour": 12, "weekday": 6, "cat": "交大干饭", "canteens": ["四餐"]}, {"idx": 16, "id": "6ac8687400000000140021ec", "likes": 10, "vis": "public", "title": "交大三餐｜蛋白质拉满的一餐呐", "date": "2026-10-09", "time": "12:07", "month": 10, "hour": 12, "weekday": 4, "cat": "交大干饭", "canteens": ["一餐", "三餐"]}, {"idx": 17, "id": "6ac45cf8000000000a023cc9", "likes": 10, "vis": "public", "title": "交大泰餐｜浓郁！咖喱虾香爆了🦐", "date": "2026-10-06", "time": "10:29", "month": 10, "hour": 10, "weekday": 1, "cat": "交大干饭", "canteens": ["老闵行/校外"]}, {"idx": 18, "id": "6abb88bd000000001303f877", "likes": 15, "vis": "public", "title": "交大四餐｜咖喱蛋包饭鸡腿好吃！椰香浓郁🥘", "date": "2026-09-29", "time": "17:45", "month": 9, "hour": 17, "weekday": 1, "cat": "交大干饭", "canteens": ["四餐"]}, {"idx": 19, "id": "6ab8980a000000000b005594", "likes": 129, "vis": "public", "title": "交大三餐｜贵州蘸水菜 我承认之前声音太大了", "date": "2026-09-27", "time": "12:14", "month": 9, "hour": 12, "weekday": 6, "cat": "交大干饭", "canteens": ["三餐"], "collects": 28, "comments": 79, "badge": "真香反转王", "summary": "三餐贵州蘸水菜大型真香现场，麻酱与糊辣椒双蘸料彻底征服味蕾。", "tags": ["贵州蘸水菜", "交大三餐", "食堂打卡"]}, {"idx": 20, "id": "6ab7304200000000180101f3", "likes": 11, "vis": "public", "title": "罗森谁教你这么做的？我就说怎么这么眼熟", "date": "2026-09-26", "time": "10:38", "month": 9, "hour": 10, "weekday": 5, "cat": "甜品饮品", "canteens": []}, {"idx": 21, "id": "6ab504be000000001800636d", "likes": 16, "vis": "public", "title": "在交大 开学两周吃了啥🍜🍱", "date": "2026-09-24", "time": "19:08", "month": 9, "hour": 19, "weekday": 3, "cat": "交大干饭", "canteens": []}, {"idx": 22, "id": "6ab24ca700000000340168b3", "likes": 35, "vis": "public", "title": "在交大吃正宗本帮麻酱拌面🍜（荷兰弟同款", "date": "2026-09-22", "time": "17:38", "month": 9, "hour": 17, "weekday": 1, "cat": "交大干饭", "canteens": []}, {"idx": 23, "id": "6ab0ee0d00000000340143c2", "likes": 2, "vis": "public", "title": "交大面包节最后一天！也是蹭上热度了", "date": "2026-09-21", "time": "16:42", "month": 9, "hour": 16, "weekday": 0, "cat": "甜品饮品", "canteens": []}, {"idx": 24, "id": "6ab0b04f000000000d027087", "likes": 48, "vis": "public", "title": "交大四餐｜广式点心阶段测评（品味过正宗茶点", "date": "2026-09-21", "time": "12:19", "month": 9, "hour": 12, "weekday": 0, "cat": "交大干饭", "canteens": ["四餐"]}, {"idx": 25, "id": "6aab6701000000002802ffea", "likes": 63, "vis": "public", "title": "交大哈乐｜菜煎饼来喽，本山东人认证豪吃！", "date": "2026-09-17", "time": "12:05", "month": 9, "hour": 12, "weekday": 3, "cat": "交大干饭", "canteens": ["哈乐"], "collects": 38, "comments": 36, "badge": "山东人认证", "summary": "交大哈乐 12 元自助菜煎饼，获本山东人亲自盖章“豪吃”，地道家乡味！", "tags": ["菜煎饼", "交大哈乐", "本山东人认证"]}, {"idx": 26, "id": "6aa90c650000000011033a13", "likes": 30, "vis": "public", "title": "交大三餐｜二楼老北京爆肚粉🍜很顶！👍", "date": "2026-09-15", "time": "17:14", "month": 9, "hour": 17, "weekday": 1, "cat": "交大干饭", "canteens": ["三餐"]}, {"idx": 27, "id": "6aa8000f00000000260170a8", "likes": 89, "vis": "public", "title": "交大五餐东南亚菜｜人爆多！附完整菜单展示", "date": "2026-09-14", "time": "22:09", "month": 9, "hour": 22, "weekday": 0, "cat": "交大干饭", "canteens": ["五餐"], "collects": 76, "comments": 68, "badge": "高藏攻略王", "summary": "五餐东南亚菜新开实探，人均 50 元附完整菜单，成为开学季干饭实用攻略。", "tags": ["东南亚菜", "交大五餐", "泰国菜"]}, {"idx": 28, "id": "6aa6affa00000000260141b5", "likes": 3, "vis": "public", "title": "交大三餐｜重庆小面抄手档口（还我豌杂刀削😭", "date": "2026-09-13", "time": "22:15", "month": 9, "hour": 22, "weekday": 6, "cat": "交大干饭", "canteens": ["三餐"]}, {"idx": 29, "id": "6aa519a40000000025035146", "likes": 23, "vis": "public", "title": "返交第一顿｜依旧是四餐小众灵魂单品", "date": "2026-09-12", "time": "17:21", "month": 9, "hour": 17, "weekday": 5, "cat": "交大干饭", "canteens": ["四餐"]}, {"idx": 30, "id": "6aa0fc48000000000d0279ec", "likes": 0, "vis": "public", "title": "重庆Day3: 戴公祠➡️白公馆➡️渣滓洞 路线", "date": "2026-09-09", "time": "14:27", "month": 9, "hour": 14, "weekday": 2, "cat": "旅行足迹", "canteens": []}, {"idx": 31, "id": "6a9a5f7a000000002802c00f", "likes": 35, "vis": "public", "title": "重庆Day2 山城步道➡️十八梯➡️解放碑 路线", "date": "2026-09-04", "time": "14:04", "month": 9, "hour": 14, "weekday": 4, "cat": "旅行足迹", "canteens": []}, {"idx": 32, "id": "6a97982d000000001001d6a0", "likes": 3, "vis": "public", "title": "瑞幸咸法酪泰奶🧋｜对味了！", "date": "2026-09-02", "time": "11:29", "month": 9, "hour": 11, "weekday": 2, "cat": "甜品饮品", "canteens": []}, {"idx": 33, "id": "6a967b56000000002802c46b", "likes": 0, "vis": "public", "title": "重庆Day 1: 防空洞火锅➡️李子坝➡️洪崖洞", "date": "2026-09-01", "time": "15:14", "month": 9, "hour": 15, "weekday": 1, "cat": "旅行足迹", "canteens": []}, {"idx": 34, "id": "6a94f7220000000026005496", "likes": 0, "vis": "public", "title": "瑞幸新品泰奶鸳鸯拿铁 丝滑浓郁☕️🧋", "date": "2026-08-31", "time": "11:38", "month": 8, "hour": 11, "weekday": 0, "cat": "甜品饮品", "canteens": []}, {"idx": 35, "id": "6a8adb2e00000000260386d9", "likes": 0, "vis": "private", "title": "广州吃蚝好地方｜吃过的顶级蚝仔🦪", "date": "2026-08-23", "time": "19:36", "month": 8, "hour": 19, "weekday": 6, "cat": "广府寻味", "canteens": []}, {"idx": 36, "id": "6a89a42100000000280026ce", "likes": 3, "vis": "public", "title": "个人认为朴朴超市坠值得购入的甜品", "date": "2026-08-22", "time": "21:29", "month": 8, "hour": 21, "weekday": 5, "cat": "甜品饮品", "canteens": []}, {"idx": 37, "id": "6a794169000000002403fd08", "likes": 3, "vis": "private", "title": "周末两天一晚珠海记忆🌊🐋", "date": "2026-08-10", "time": "11:11", "month": 8, "hour": 11, "weekday": 0, "cat": "旅行足迹", "canteens": []}, {"idx": 38, "id": "6a768c4000000000220324b1", "likes": 1, "vis": "public", "title": "瑞幸大西瓜椰椰冷萃，好喝的！没有烂西瓜味", "date": "2026-08-08", "time": "09:54", "month": 8, "hour": 9, "weekday": 5, "cat": "甜品饮品", "canteens": []}, {"idx": 39, "id": "6a730f99000000002403f389", "likes": 6, "vis": "public", "title": "煲珠公这一杯抹茶🍵真的浓郁好喝，配料干净", "date": "2026-08-05", "time": "18:25", "month": 8, "hour": 18, "weekday": 2, "cat": "甜品饮品", "canteens": []}, {"idx": 40, "id": "6a71be80000000000600504b", "likes": 25, "vis": "public", "title": "广州斑斓馒头吃到了！好吃好喝好香…", "date": "2026-08-04", "time": "18:27", "month": 8, "hour": 18, "weekday": 1, "cat": "广府寻味", "canteens": []}, {"idx": 41, "id": "6a6f0f14000000002403fd79", "likes": 3, "vis": "public", "title": "广州番禺烧鹅全太顶了！会一直来吃…", "date": "2026-08-02", "time": "17:34", "month": 8, "hour": 17, "weekday": 6, "cat": "广府寻味", "canteens": []}, {"idx": 42, "id": "6a6ac4870000000001033b22", "likes": 4, "vis": "public", "title": "麦麦新品大四角配芥末酱豪吃！😋", "date": "2026-07-30", "time": "11:27", "month": 7, "hour": 11, "weekday": 3, "cat": "甜品饮品", "canteens": []}, {"idx": 43, "id": "6a69cd63000000000301f5d8", "likes": 5, "vis": "public", "title": "每个山东人路过这里都会笑一声的吧🤣", "date": "2026-07-29", "time": "17:52", "month": 7, "hour": 17, "weekday": 2, "cat": "校园与日常", "canteens": []}, {"idx": 44, "id": "6a68803d00000000040284e1", "likes": 0, "vis": "public", "title": "广州番禺真正的农庄桑拿鸡…新鲜", "date": "2026-07-28", "time": "18:11", "month": 7, "hour": 18, "weekday": 1, "cat": "广府寻味", "canteens": []}, {"idx": 45, "id": "6a66e698000000000402beec", "likes": 5, "vis": "public", "title": "朴朴超市三重抹茶虎皮卷是好吃的！🍵", "date": "2026-07-27", "time": "13:03", "month": 7, "hour": 13, "weekday": 0, "cat": "甜品饮品", "canteens": []}, {"idx": 46, "id": "6a6196490000000004029f22", "likes": 3, "vis": "public", "title": "我倒要尝尝天天刷到的农庄柴火鸡好不好吃", "date": "2026-07-23", "time": "12:19", "month": 7, "hour": 12, "weekday": 3, "cat": "广府寻味", "canteens": []}, {"idx": 47, "id": "6a604c5f00000000010314f0", "likes": 13, "vis": "public", "title": "寻味广州第7站滋粥楼｜鱼粥鱼皮好吃，芋泥双", "date": "2026-07-22", "time": "12:51", "month": 7, "hour": 12, "weekday": 2, "cat": "广府寻味", "canteens": []}, {"idx": 48, "id": "6a5cb4b90000000004029643", "likes": 14, "vis": "public", "title": "分享一个广州吃烤黄油鸡的好地方，香拽了！", "date": "2026-07-19", "time": "19:27", "month": 7, "hour": 19, "weekday": 6, "cat": "广府寻味", "canteens": []}, {"idx": 49, "id": "6a5c2494000000000101cf16", "likes": 1, "vis": "public", "title": "我喝这个茶的表情-沈腾皱眉痛苦，但忍不住再", "date": "2026-07-19", "time": "09:12", "month": 7, "hour": 9, "weekday": 6, "cat": "甜品饮品", "canteens": []}, {"idx": 50, "id": "6a5b7b400000000001000009", "likes": 0, "vis": "private", "title": "没人告诉我金银花露水这么好喝，从垃圾桶捡", "date": "2026-07-18", "time": "21:10", "month": 7, "hour": 21, "weekday": 5, "cat": "甜品饮品", "canteens": []}, {"idx": 51, "id": "6a544000000000001702d3cc", "likes": 565, "vis": "public", "title": "神奇的瑞幸乳酸菌美式", "date": "2026-07-13", "time": "09:31", "month": 7, "hour": 9, "weekday": 0, "cat": "甜品饮品", "canteens": [], "collects": 45, "comments": 207, "badge": "年度热议王", "summary": "瑞幸神奇新品乳酸菌美式测评，乳酸菌吸管引发评论区 207 条热烈讨论。", "tags": ["瑞幸新品", "乳酸菌美式", "咖啡续命"]}, {"idx": 52, "id": "6a5223d100000000170097f2", "likes": 8, "vis": "public", "title": "广州大学城吃到超满意的juejue煲，吃到光盘", "date": "2026-07-11", "time": "19:06", "month": 7, "hour": 19, "weekday": 5, "cat": "广府寻味", "canteens": []}, {"idx": 53, "id": "6a4f6a47000000001603f7b9", "likes": 3, "vis": "public", "title": "被遇见小面的新品惊艳了！", "date": "2026-07-09", "time": "17:30", "month": 7, "hour": 17, "weekday": 3, "cat": "广府寻味", "canteens": []}, {"idx": 54, "id": "6a4e147e000000001702f864", "likes": 0, "vis": "private", "title": "会为了这口蛋挞再去一次友诚早茶，没想到最", "date": "2026-07-08", "time": "17:12", "month": 7, "hour": 17, "weekday": 2, "cat": "广府寻味", "canteens": []}, {"idx": 55, "id": "6a4b8d0b000000001c027c6a", "likes": 22, "vis": "public", "title": "广州早茶｜友诚鼎点有啥好吃啊（菜单在最后", "date": "2026-07-06", "time": "19:10", "month": 7, "hour": 19, "weekday": 0, "cat": "广府寻味", "canteens": []}, {"idx": 56, "id": "6a4a3637000000001702d0e5", "likes": 7, "vis": "public", "title": "粥底火锅真是个伟大的发现🥹", "date": "2026-07-05", "time": "18:47", "month": 7, "hour": 18, "weekday": 6, "cat": "广府寻味", "canteens": []}, {"idx": 57, "id": "6a44f4660000000017009496", "likes": 3, "vis": "public", "title": "落地广州第一顿｜番禺B记鱼粥啫鸡", "date": "2026-07-01", "time": "19:05", "month": 7, "hour": 19, "weekday": 2, "cat": "广府寻味", "canteens": []}, {"idx": 58, "id": "6a3f485e000000001503ef19", "likes": 62, "vis": "public", "title": "交大老闵行｜山东人认证的山东菜馆！", "date": "2026-06-27", "time": "11:49", "month": 6, "hour": 11, "weekday": 5, "cat": "交大干饭", "canteens": ["老闵行/校外"], "collects": 58, "comments": 25, "badge": "家乡味认证", "summary": "老闵行红园路宝藏山东菜馆，枣庄辣子鸡与风味茄子收获 58 份高收藏。", "tags": ["山东菜", "辣子鸡", "风味茄子"]}, {"idx": 59, "id": "6a2fcbf6000000001702ad85", "likes": 81, "vis": "public", "title": "有如此美味的拌面进入交大，怎么才发现而连", "date": "2026-06-15", "time": "17:55", "month": 6, "hour": 17, "weekday": 0, "cat": "交大干饭", "canteens": ["三餐"], "collects": 66, "comments": 31, "badge": "灵魂拌面", "summary": "三餐一楼手削重庆豌杂拌刀削，好吃到档口变动后仍念念不忘求“复活”。", "tags": ["拌面", "刀削面", "交大三餐"]}, {"idx": 60, "id": "6a278c2d0000000015025e0b", "likes": 23, "vis": "public", "title": "在交大吃上小龙虾了，四餐蒜蓉、二餐香", "date": "2026-06-09", "time": "11:44", "month": 6, "hour": 11, "weekday": 1, "cat": "交大干饭", "canteens": ["二餐", "四餐"]}, {"idx": 61, "id": "6a224df90000000036018bbf", "likes": 392, "vis": "public", "title": "罗森新品迪拜软曲奇，是酥脆的，好吃！", "date": "2026-06-05", "time": "12:18", "month": 6, "hour": 12, "weekday": 4, "cat": "甜品饮品", "canteens": [], "collects": 58, "comments": 50, "badge": "便利店爆款", "summary": "罗森 9.9 元迪拜软曲奇，开心果与抹茶双味酥脆不腻，精准戳中甜品控。", "tags": ["罗森新品", "迪拜软曲奇", "抹茶", "开心果"]}, {"idx": 62, "id": "6a0455c20000000036019ee1", "likes": 20, "vis": "public", "title": "交大思源门外的披萨店香晕了🍕", "date": "2026-05-13", "time": "18:43", "month": 5, "hour": 18, "weekday": 2, "cat": "交大干饭", "canteens": ["老闵行/校外"]}, {"idx": 63, "id": "6a005531000000003601b53c", "likes": 10, "vis": "public", "title": "分享在广州华工附近的美味：鱼粥鸡煲烧腊…", "date": "2026-05-10", "time": "17:51", "month": 5, "hour": 17, "weekday": 6, "cat": "广府寻味", "canteens": []}, {"idx": 64, "id": "69f47fad000000003701cadd", "likes": 2, "vis": "public", "title": "鲍师傅两款抹茶新品🍵一夯一拉爆了", "date": "2026-05-01", "time": "18:25", "month": 5, "hour": 18, "weekday": 4, "cat": "甜品饮品", "canteens": []}, {"idx": 65, "id": "69e85417000000002102de75", "likes": 0, "vis": "private", "title": "打卡世界地球日", "date": "2026-04-22", "time": "12:52", "month": 4, "hour": 12, "weekday": 2, "cat": "校园与日常", "canteens": []}, {"idx": 66, "id": "69e6195c000000002202768a", "likes": 203, "vis": "public", "title": "御陕坊不要只吃𰻝𰻝面，牛肉拉条子香爆", "date": "2026-04-20", "time": "20:17", "month": 4, "hour": 20, "weekday": 0, "cat": "交大干饭", "canteens": ["老闵行/校外"], "collects": 124, "comments": 67, "badge": "高藏面食王", "summary": "御陕坊隐藏王者——香辣牛肉拉条子，狂揽 124 收藏成为闵行碳水指南。", "tags": ["面条", "新疆菜", "交大食堂"]}, {"idx": 67, "id": "69df5afa000000001a02060b", "likes": 596, "vis": "public", "title": "交大老闵行附近超绝正宗锅包肉，东北同学认", "date": "2026-04-15", "time": "17:31", "month": 4, "hour": 17, "weekday": 2, "cat": "交大干饭", "canteens": ["老闵行/校外"], "collects": 457, "comments": 108, "badge": "年度赞藏双冠", "summary": "老闵行宝藏东北菜，36元超大份锅包肉获东北同学盖章认证，藏赞比高达 76.7%！", "tags": ["东北菜", "锅包肉", "老闵行", "交大食堂"]}, {"idx": 68, "id": "69db647b000000001a033edf", "likes": 18, "vis": "public", "title": "交大｜下雨天来一碗热气腾腾的羊肉烩面", "date": "2026-04-12", "time": "17:23", "month": 4, "hour": 17, "weekday": 6, "cat": "交大干饭", "canteens": []}, {"idx": 69, "id": "69d8cf09000000001a02b528", "likes": 16, "vis": "public", "title": "交大真小吃街｜看着还不错的几家", "date": "2026-04-10", "time": "18:20", "month": 4, "hour": 18, "weekday": 4, "cat": "交大干饭", "canteens": ["七餐"]}, {"idx": 70, "id": "69d8a0b0000000002103adf4", "likes": 4, "vis": "public", "title": "凑一个迟来的热闹，竟成为绝唱", "date": "2026-04-10", "time": "15:03", "month": 4, "hour": 15, "weekday": 4, "cat": "校园与日常", "canteens": []}, {"idx": 71, "id": "69d7831600000000210135d6", "likes": 2, "vis": "public", "title": "近期抹茶记录｜罗森抹茶冰皮月亮蛋糕好好吃", "date": "2026-04-09", "time": "18:44", "month": 4, "hour": 18, "weekday": 3, "cat": "甜品饮品", "canteens": []}, {"idx": 72, "id": "69d502550000000021038c97", "likes": 21, "vis": "public", "title": "在交大两周吃了啥 ｜ Part 4", "date": "2026-04-07", "time": "21:10", "month": 4, "hour": 21, "weekday": 1, "cat": "交大干饭", "canteens": []}, {"idx": 73, "id": "69cf35e9000000001a029862", "likes": 5, "vis": "public", "title": "香迷糊了！在交大吃上红烧肉夹馍了", "date": "2026-04-03", "time": "11:37", "month": 4, "hour": 11, "weekday": 4, "cat": "交大干饭", "canteens": []}, {"idx": 74, "id": "69ce658d0000000021010b1f", "likes": 28, "vis": "public", "title": "在交大两周吃了啥 ｜ Part 3", "date": "2026-04-02", "time": "20:48", "month": 4, "hour": 20, "weekday": 3, "cat": "交大干饭", "canteens": []}, {"idx": 75, "id": "69cdef660000000021039540", "likes": 9, "vis": "public", "title": "交大美食节｜烤乳扇香香！", "date": "2026-04-02", "time": "12:24", "month": 4, "hour": 12, "weekday": 3, "cat": "交大干饭", "canteens": []}, {"idx": 76, "id": "69cce714000000001a028719", "likes": 6, "vis": "public", "title": "130限定全国交大美食 之 北交上交篇", "date": "2026-04-01", "time": "17:36", "month": 4, "hour": 17, "weekday": 2, "cat": "交大干饭", "canteens": []}, {"idx": 77, "id": "69cca987000000001a030747", "likes": 42, "vis": "public", "title": "交大美食节 二餐青团校外人员可以买！", "date": "2026-04-01", "time": "13:13", "month": 4, "hour": 13, "weekday": 2, "cat": "甜品饮品", "canteens": ["二餐"]}, {"idx": 78, "id": "69c9fc96000000001a033e77", "likes": 56, "vis": "public", "title": "前线探报！交大七餐小吃街真的要开起来了", "date": "2026-03-30", "time": "12:31", "month": 3, "hour": 12, "weekday": 0, "cat": "交大干饭", "canteens": ["七餐"], "collects": 21, "comments": 80, "badge": "校园前线报", "summary": "交大七餐小吃街开业前线情报，80 条评论在线蹲守交大新晋夜宵根据地。", "tags": ["小吃街", "交大七餐"]}, {"idx": 79, "id": "69c89f29000000001a02775f", "likes": 122, "vis": "public", "title": "在交大印度人做的咖喱饭 正宗到下不去嘴😂", "date": "2026-03-29", "time": "11:40", "month": 3, "hour": 11, "weekday": 6, "cat": "交大干饭", "canteens": ["一餐"], "collects": 17, "comments": 31, "badge": "幽默测评王", "summary": "一餐印度师傅亲手做的正宗咖喱饭，“正宗到下不去嘴”笑翻评论区。", "tags": ["咖喱饭", "交大一餐", "学校食堂"]}, {"idx": 80, "id": "69c752d0000000002103882b", "likes": 48, "vis": "public", "title": "交大青团上新｜ 紫薯坚果香爆了（附青团地图", "date": "2026-03-28", "time": "12:02", "month": 3, "hour": 12, "weekday": 5, "cat": "甜品饮品", "canteens": []}, {"idx": 81, "id": "69c65c30000000001a023299", "likes": 11, "vis": "public", "title": "晴天的交大真是sha疯了", "date": "2026-03-27", "time": "18:30", "month": 3, "hour": 18, "weekday": 4, "cat": "校园与日常", "canteens": []}, {"idx": 82, "id": "69c60cbd0000000022001b9f", "likes": 8, "vis": "public", "title": "在交大吃一口春天 🌱", "date": "2026-03-27", "time": "12:51", "month": 3, "hour": 12, "weekday": 4, "cat": "交大干饭", "canteens": []}, {"idx": 83, "id": "69c4b1fa000000001a021230", "likes": 62, "vis": "public", "title": "交大三餐牛肉铁锅炖 确实很不错", "date": "2026-03-26", "time": "12:11", "month": 3, "hour": 12, "weekday": 3, "cat": "交大干饭", "canteens": ["三餐"], "collects": 42, "comments": 29, "badge": "硬核暖胃", "summary": "交大三餐牛肉铁锅炖，扎实热乎、配菜吸满汤汁，春季校园干饭高赞推荐。", "tags": ["铁锅炖", "交大三餐"]}, {"idx": 84, "id": "69c264a40000000022000e5a", "likes": 12, "vis": "public", "title": "交大青团｜蛋黄肉松口味小测评", "date": "2026-03-24", "time": "18:17", "month": 3, "hour": 18, "weekday": 1, "cat": "甜品饮品", "canteens": []}, {"idx": 85, "id": "69bf6332000000002102cb92", "likes": 36, "vis": "public", "title": "交大校内韩餐｜鱼饼炒年糕", "date": "2026-03-22", "time": "11:34", "month": 3, "hour": 11, "weekday": 6, "cat": "交大干饭", "canteens": []}, {"idx": 86, "id": "69bcc56800000000210384db", "likes": 295, "vis": "public", "title": "交大青团 ｜ 南瓜黑芝麻豪吃！", "date": "2026-03-20", "time": "11:56", "month": 3, "hour": 11, "weekday": 4, "cat": "甜品饮品", "canteens": ["二餐"], "collects": 63, "comments": 83, "badge": "春季限定王", "summary": "交大二餐秋林阁南瓜黑芝麻青团，糯叽叽星人狂喜，点燃交大春季青团季。", "tags": ["青团", "交大食堂", "糯叽叽"]}, {"idx": 87, "id": "69bc0404000000001a0227e5", "likes": 11, "vis": "public", "title": "交大春日游园会 | 领取绿色烘焙小甜甜", "date": "2026-03-19", "time": "22:11", "month": 3, "hour": 22, "weekday": 3, "cat": "交大干饭", "canteens": []}, {"idx": 88, "id": "69bb6dc3000000001a029069", "likes": 9, "vis": "public", "title": "二餐南瓜泥小圆子又换回板栗了，还有新品", "date": "2026-03-19", "time": "11:30", "month": 3, "hour": 11, "weekday": 3, "cat": "甜品饮品", "canteens": ["二餐"]}, {"idx": 89, "id": "69ba7a61000000001a02b919", "likes": 19, "vis": "public", "title": "雨天的交大校园 ｜ live", "date": "2026-03-18", "time": "18:11", "month": 3, "hour": 18, "weekday": 2, "cat": "校园与日常", "canteens": []}, {"idx": 90, "id": "69b806f6000000001a0293b6", "likes": 25, "vis": "public", "title": "交大｜两周甜品饮品摄入", "date": "2026-03-16", "time": "21:34", "month": 3, "hour": 21, "weekday": 0, "cat": "甜品饮品", "canteens": []}, {"idx": 91, "id": "69b531c3000000001a025058", "likes": 32, "vis": "public", "title": "交大开学两周吃了啥 ｜ Part 2", "date": "2026-03-14", "time": "18:00", "month": 3, "hour": 18, "weekday": 5, "cat": "交大干饭", "canteens": []}, {"idx": 92, "id": "69b40c92000000002102d11a", "likes": 39, "vis": "public", "title": "交大开学两周吃了啥 ｜ Part 1", "date": "2026-03-13", "time": "21:09", "month": 3, "hour": 21, "weekday": 4, "cat": "交大干饭", "canteens": []}, {"idx": 93, "id": "69b1218b000000001b015f13", "likes": 12, "vis": "public", "title": "交大 ｜ 散落校园的一些郁金香🌷附地点定位", "date": "2026-03-11", "time": "16:02", "month": 3, "hour": 16, "weekday": 2, "cat": "校园与日常", "canteens": []}, {"idx": 94, "id": "69af929f000000001b01e128", "likes": 34, "vis": "public", "title": "交大七餐要开小吃街了，大家快去填问卷！", "date": "2026-03-10", "time": "11:40", "month": 3, "hour": 11, "weekday": 1, "cat": "交大干饭", "canteens": ["七餐"]}, {"idx": 95, "id": "69ae44e4000000001b017457", "likes": 7, "vis": "public", "title": "交大青团季开始了…", "date": "2026-03-09", "time": "11:56", "month": 3, "hour": 11, "weekday": 0, "cat": "甜品饮品", "canteens": []}, {"idx": 96, "id": "69abd7a20000000016009f4f", "likes": 10, "vis": "public", "title": "又美了，交大！春天在校园散步简直…", "date": "2026-03-07", "time": "15:45", "month": 3, "hour": 15, "weekday": 5, "cat": "校园与日常", "canteens": []}, {"idx": 97, "id": "69a957a9000000001b0179dc", "likes": 3, "vis": "public", "title": "交大茶梅和二月兰开得正艳🌺", "date": "2026-03-05", "time": "18:15", "month": 3, "hour": 18, "weekday": 3, "cat": "校园与日常", "canteens": []}, {"idx": 98, "id": "69a7eae50000000015031328", "likes": 7, "vis": "public", "title": "交大花开🌸", "date": "2026-03-04", "time": "16:18", "month": 3, "hour": 16, "weekday": 2, "cat": "校园与日常", "canteens": []}, {"idx": 99, "id": "69931a73000000001d01340d", "likes": 0, "vis": "private", "title": "我是春节主理人 交换新春祝福", "date": "2026-02-16", "time": "21:24", "month": 2, "hour": 21, "weekday": 0, "cat": "校园与日常", "canteens": []}];
+    const TOTAL_SLIDES = 8;
+
+    const slidesEl = document.getElementById("slides");
+    const slideNodes = Array.from(document.querySelectorAll(".slide"));
+
+    let currentSlide = 0;
+    const counted = new Set();
+
+    function goSlide(idx) {
+      const clamped = Math.max(0, Math.min(TOTAL_SLIDES - 1, idx));
+      slideNodes[clamped].scrollIntoView({ behavior: "smooth" });
+    }
+
+    function activateSlide(idx) {
+      currentSlide = idx;
+      slideNodes[idx].classList.add("in-view");
+      if (!counted.has(idx)) {
+        counted.add(idx);
+        slideNodes[idx].querySelectorAll(".cu").forEach(el => {
+          const target = +el.dataset.v;
+          const t0 = performance.now();
+          function tick(now) {
+            const p = Math.min(1, (now - t0) / 650);
+            const ease = 1 - Math.pow(1 - p, 3);
+            el.textContent = Math.round(target * ease).toLocaleString();
+            if (p < 1) requestAnimationFrame(tick);
+          }
+          requestAnimationFrame(tick);
+        });
+      }
+    }
+
+    function syncFromScroll() {
+      const h = slidesEl.clientHeight || 1;
+      const idx = Math.max(0, Math.min(TOTAL_SLIDES - 1, Math.round(slidesEl.scrollTop / h)));
+      activateSlide(idx);
+    }
+    slidesEl.addEventListener("scroll", syncFromScroll, { passive: true });
+    activateSlide(0);
+
+    document.addEventListener("keydown", e => {
+      if (document.querySelector(".sheet-mask.open")) {
+        if (e.key === "Escape") {
+          closeSheet("archiveSheet");
+          closeSheet("posterSheet");
+        }
+        return;
+      }
+      if (e.key === "ArrowDown" || e.key === "PageDown" || e.key === " ") {
+        e.preventDefault();
+        if (currentSlide === 4 && viralIndex < viralList.length - 1) {
+          flipViral(1);
+        } else {
+          goSlide(currentSlide + 1);
+        }
+      } else if (e.key === "ArrowUp" || e.key === "PageUp") {
+        e.preventDefault();
+        if (currentSlide === 4 && viralIndex > 0) {
+          flipViral(-1);
+        } else {
+          goSlide(currentSlide - 1);
+        }
+      }
+    });
+
+    // Monthly Pulse interactive switching
+    const MONTH_META = {
+      1: ["蓄力待发", "1月暂歇笔墨，为新一年的百篇美食之旅蓄满胃口。"],
+      2: ["新春启程", "2月16日发下 2026 第一篇春节主理人私密打卡。"],
+      3: ["全年最高产", "连更 21 篇！交大花开、青团季全面爆发，创下连续 5 天日更纪录。"],
+      4: ["年度赞王月", "老闵行锅包肉（596赞）与御陕坊牛肉拉条子（203赞）双双出圈！"],
+      5: ["双城彩蛋", "打卡鲍师傅抹茶新品、思源门外披萨，还种草了广州华工美味。"],
+      6: ["高质精品月", "仅发 4 篇却收 558 赞！罗森迪拜软曲奇（392赞）爆火。"],
+      7: ["寻味老广", "盛夏落地广州连更 16 篇！早茶鱼粥全打卡，瑞幸乳酸菌美式 565 赞。"],
+      8: ["广珠清凉季", "解锁烧鹅全、斑斓馒头、朴朴抹茶甜品与珠海长隆两天一晚。"],
+      9: ["重庆+返交", "月初暴走重庆 3 天，月中返交开启五餐东南亚菜与三餐蘸水菜。"],
+      10: ["新品雷达", "交大新开面包店半价实测、港式牛杂与广式早茶 Top 1。"],
+      11: ["冬日暖胃", "玉兰苑热脆鸡蛋仔（134赞）、四餐新窗口排队半小时与韩式鱿鱼煲。"],
+      12: ["百篇收官", "12月7日老闵行正宗猪杂粥温润收官，圆满凑齐 100 篇！"]
+    };
+    const mStats = Array.from({ length: 12 }, (_, i) => {
+      const m = i + 1;
+      const arr = NOTES.filter(n => n.month === m).sort((a, b) => b.likes - a.likes);
+      return { m, count: arr.length, likes: arr.reduce((s, x) => s + x.likes, 0), top: arr[0] };
+    });
+    let mMode = "count", activeM = 3;
+
+    function renderMonth() {
+      const maxV = Math.max(...mStats.map(d => d[mMode]), 1);
+      document.getElementById("mPeakLabel").textContent = mMode === "count" ? "最高产 3月（21篇）" : "最高赞 4月（950赞）";
+      const wrap = document.getElementById("mChart");
+      wrap.innerHTML = mStats.map(d => {
+        const v = d[mMode];
+        const h = v === 0 ? 4 : Math.max(12, Math.round((v / maxV) * 90));
+        return `
+          <div class="m-col ${d.m === activeM ? "active" : ""}" data-m="${d.m}">
+            <div class="m-val">${v || ""}</div>
+            <div class="m-bar ${mMode === "likes" ? "likes" : ""} ${v === 0 ? "zero" : ""}" style="height:${h}px"></div>
+            <div class="m-lbl">${d.m}</div>
+          </div>
+        `;
+      }).join("");
+      wrap.querySelectorAll(".m-col").forEach(c => c.onclick = () => { activeM = +c.dataset.m; renderMonth(); });
+
+      const d = mStats[activeM - 1];
+      const [tag, desc] = MONTH_META[activeM];
+      document.getElementById("mStoryBox").innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <strong style="font-size:18px;font-family:var(--font-serif);color:var(--xhs);">${activeM}月</strong>
+            <span class="mini-chip green" style="font-size:10px;padding:2px 8px;margin-left:6px;">${tag}</span>
+          </div>
+          <span style="font-size:12px;font-weight:800;color:var(--ink-sub);">${d.count}篇 · ❤️${d.likes}</span>
+        </div>
+        <p style="font-size:12px;color:var(--ink-sub);margin-top:6px;line-height:1.5;">${desc}</p>
+        ${d.top ? `
+          <a href="${PROFILE_URL}/${d.top.id}" target="_blank" rel="noopener" style="margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--cream);border-radius:11px;padding:8px 10px;text-decoration:none;color:var(--ink);font-size:12px;">
+            <span style="font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">🏆 ${d.top.title}</span>
+            <span style="color:var(--xhs);font-weight:800;white-space:nowrap;">❤️${d.top.likes}</span>
+          </a>` : ""}
+      `;
+    }
+    document.querySelectorAll("#mSeg button").forEach(b => b.onclick = () => {
+      document.querySelectorAll("#mSeg button").forEach(x => x.classList.remove("active"));
+      b.classList.add("active");
+      mMode = b.dataset.m;
+      activeM = mMode === "count" ? 3 : 4;
+      renderMonth();
+    });
+    document.querySelectorAll("#mChart .m-col").forEach(c => c.onclick = () => { activeM = +c.dataset.m; renderMonth(); });
+
+    // SLIDE 5: CONFLICT-FREE VERTICAL VIRAL CARD DECK
+    const VIRAL_POOL = NOTES.filter(n => n.collects !== undefined && n.likes >= 48);
+    let vSort = "likes";
+    let viralList = [];
+    let viralIndex = 0;
+
+    function rebuildViralList() {
+      viralList = [...VIRAL_POOL].sort((a, b) => (b[vSort] || 0) - (a[vSort] || 0)).slice(0, 8);
+      viralIndex = 0;
+      renderViralCard(0);
+    }
+
+    function renderViralCard(dir) {
+      const n = viralList[viralIndex];
+      if (!n) return;
+      const i = viralIndex;
+      const medal = i === 0 ? "🥇 TOP 1" : i === 1 ? "🥈 TOP 2" : i === 2 ? "🥉 TOP 3" : "NO." + (i + 1);
+      const animCls = dir > 0 ? "flip-next" : (dir < 0 ? "flip-prev" : "");
+
+      document.getElementById("viralStage").innerHTML = `
+        <article class="v-card ${i === 0 ? "top1" : ""} ${animCls}">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <span class="v-badge">${medal}${n.badge ? " · " + n.badge : ""}</span>
+              <span style="font-size:11px;color:var(--ink-muted);">${n.date.slice(5)}</span>
+            </div>
+            <h3 style="font-size:16.5px;font-weight:900;line-height:1.38;margin-top:10px;">${n.title}</h3>
+            <p style="font-size:12px;color:var(--ink-sub);line-height:1.58;margin-top:7px;">${n.summary || ""}</p>
+            <div class="pill-row" style="margin-top:9px;">
+              ${(n.tags || []).slice(0, 3).map(t => `<span class="mini-chip" style="font-size:10px;padding:3px 8px;">#${t}</span>`).join("")}
+            </div>
+          </div>
+          <div>
+            <div class="v-metrics">
+              <div class="vm"><strong style="color:var(--xhs);">${n.likes}</strong><span>❤️ 点赞</span></div>
+              <div class="vm"><strong style="color:var(--amber);">${n.collects}</strong><span>⭐ 收藏</span></div>
+              <div class="vm"><strong style="color:var(--matcha);">${n.comments}</strong><span>💬 评论</span></div>
+            </div>
+            <a href="${PROFILE_URL}/${n.id}" target="_blank" rel="noopener" style="display:block;text-align:center;margin-top:9px;font-size:12px;font-weight:700;color:var(--xhs);text-decoration:none;">去小红书查看原帖 ↗</a>
+          </div>
+        </article>
+      `;
+
+      document.getElementById("vCounter").textContent = `${i + 1} / ${viralList.length}`;
+      document.getElementById("vPrevBtn").disabled = i === 0;
+      document.getElementById("vNextBtn").textContent = i === viralList.length - 1 ? "去下一页 ↓" : "▼ 下一篇";
+      document.querySelectorAll("#viralRail .v-dot").forEach((d, idx) => d.classList.toggle("active", idx === i));
+    }
+
+    function flipViral(delta) {
+      const next = viralIndex + delta;
+      if (next < 0) {
+        goSlide(3); // Seamless handoff back to Slide 4
+        return;
+      }
+      if (next >= viralList.length) {
+        goSlide(5); // Seamless handoff forward to Slide 6
+        return;
+      }
+      viralIndex = next;
+      renderViralCard(delta);
+    }
+
+    document.getElementById("vPrevBtn").onclick = () => flipViral(-1);
+    document.getElementById("vNextBtn").onclick = () => flipViral(1);
+    document.querySelectorAll("#viralRail .v-dot").forEach(dot => {
+      dot.onclick = () => {
+        const target = +dot.dataset.vi;
+        if (target === viralIndex) return;
+        const dir = target > viralIndex ? 1 : -1;
+        viralIndex = target;
+        renderViralCard(dir);
+      };
+    });
+
+    // Boundary-aware Touch Swipe inside #viralDeck (zero conflict with outer slides!)
+    const viralDeck = document.getElementById("viralDeck");
+    let vTouchY = 0;
+    let vTouchMoved = false;
+
+    viralDeck.addEventListener("touchstart", e => {
+      if (e.touches.length !== 1) return;
+      vTouchY = e.touches[0].clientY;
+      vTouchMoved = false;
+    }, { passive: true });
+
+    viralDeck.addEventListener("touchmove", e => {
+      if (e.touches.length !== 1) return;
+      const dy = e.touches[0].clientY - vTouchY;
+      if (Math.abs(dy) > 8) {
+        vTouchMoved = true;
+        // Always prevent outer scroll jitter while swiping vertically inside the deck
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    }, { passive: false });
+
+    viralDeck.addEventListener("touchend", e => {
+      if (!vTouchMoved || !e.changedTouches.length) return;
+      const dy = e.changedTouches[0].clientY - vTouchY;
+      if (dy < -32) {
+        flipViral(1);   // Swipe up -> next card (or Slide 6 at end)
+      } else if (dy > 32) {
+        flipViral(-1);  // Swipe down -> prev card (or Slide 4 at start)
+      }
+    }, { passive: true });
+
+    // Boundary-aware Mouse Wheel inside #viralDeck on desktop
+    let vWheelLock = 0;
+    viralDeck.addEventListener("wheel", e => {
+      if (Math.abs(e.deltaY) < 12) return;
+      const goingDown = e.deltaY > 0;
+      const atEnd = goingDown && viralIndex >= viralList.length - 1;
+      const atStart = !goingDown && viralIndex <= 0;
+      if (atEnd || atStart) return; // Let outer slides handle boundary transition!
+      e.preventDefault();
+      e.stopPropagation();
+      const now = Date.now();
+      if (now - vWheelLock < 300) return;
+      vWheelLock = now;
+      flipViral(goingDown ? 1 : -1);
+    }, { passive: false });
+
+    document.querySelectorAll("#vSeg button").forEach(b => b.onclick = () => {
+      document.querySelectorAll("#vSeg button").forEach(x => x.classList.remove("active"));
+      b.classList.add("active");
+      vSort = b.dataset.s;
+      rebuildViralList();
+    });
+    rebuildViralList();
+
+    // Canteen interactive chips
+    let activeCt = "老闵行/校外";
+    function renderCanteens() {
+      document.querySelectorAll("#ctChips .ct-chip").forEach(b => b.classList.toggle("active", b.dataset.c === activeCt));
+      const list = NOTES.filter(n => n.canteens && n.canteens.includes(activeCt)).sort((a, b) => b.likes - a.likes).slice(0, 3);
+      document.getElementById("ctList").innerHTML = list.map(n => `
+        <a class="cm-row" href="${PROFILE_URL}/${n.id}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;">
+          <span style="font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${n.title}</span>
+          <span style="color:var(--xhs);font-weight:800;white-space:nowrap;">❤️${n.likes}</span>
+        </a>
+      `).join("");
+    }
+    document.querySelectorAll("#ctChips .ct-chip").forEach(b => b.onclick = () => { activeCt = b.dataset.c; renderCanteens(); });
+
+    // Journey interactive tabs
+    const JOURNEYS = [
+      { id: "sh1", em: "🌸", city: "上海交大", sn: "3–6月", stats: "41篇 · 2,398赞", title: "花开满园的青团季与老闵行硬核碳水", desc: "追郁金香、画青团地图、探七餐小吃街，老闵行正宗锅包肉（596赞）与御陕坊拉条子（203赞）连创高光。", dishes: ["🥟 正宗锅包肉", "🟢 南瓜黑芝麻青团", "🍜 牛肉拉条子", "🍪 罗森迪拜曲奇"] },
+      { id: "gd", em: "🥘", city: "广州珠海", sn: "7–8月", stats: "24篇 · 694赞", title: "食鸡还得是老广！早茶鱼粥与鲸鲨周末", desc: "打卡番禺 B 记鱼粥、友诚鼎点早茶、滋粥楼、烤黄油鸡、烧鹅全与斑斓馒头；瑞幸乳酸菌美式拿下 207 热评。", dishes: ["🫖 友诚鼎点早茶", "🐟 滋粥楼鱼粥", "🍗 烤黄油鸡", "🐋 珠海长隆"] },
+      { id: "cq", em: "🌶️", city: "山城重庆", sn: "9月初", stats: "3篇攻略 · 35赞", title: "防空洞火锅到歌乐山，8D 魔幻三日暴走", desc: "Day1 防空洞火锅+李子坝+洪崖洞；Day2 山城步道+十八梯+解放碑；Day3 戴公祠+白公馆+渣滓洞+烤匠。", dishes: ["🍲 防空洞火锅", "🚝 李子坝洪崖洞", "🪜 山城步道", "⛰️ 歌乐山红岩"] },
+      { id: "sh2", em: "🧇", city: "重返闵行", sn: "9–12月", stats: "31篇 · 1,087赞", title: "食堂大巡礼，热脆鸡蛋仔与猪杂粥暖冬收官", desc: "回交大后化身硬核评委：四餐沙茶金钱肚 6 星 Top 1、哈乐山东菜煎饼认证、三餐六餐蘸水菜真香，第 100 篇猪杂粥圆满收官。", dishes: ["🥗 贵州蘸水菜", "🧇 玉兰苑鸡蛋仔", "🥞 哈乐菜煎饼", "🥣 老闵行猪杂粥"] }
+    ];
+    let activeJ = "sh1";
+    function renderJourney() {
+      document.querySelectorAll("#jPills .j-btn").forEach(b => b.classList.toggle("active", b.dataset.id === activeJ));
+      const cur = JOURNEYS.find(j => j.id === activeJ);
+      document.getElementById("jDetail").innerHTML = `
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="mini-chip red" style="font-size:11px;padding:3px 9px;">${cur.em} ${cur.sn} · ${cur.city}</span>
+            <span style="font-size:11px;font-weight:800;color:var(--ink-muted);">${cur.stats}</span>
+          </div>
+          <h3 style="font-size:17px;font-weight:900;line-height:1.35;margin-top:10px;">${cur.title}</h3>
+          <p style="font-size:12.5px;color:var(--ink-sub);line-height:1.6;margin-top:7px;">${cur.desc}</p>
+        </div>
+        <div>
+          <div style="font-size:11px;font-weight:800;color:var(--ink-muted);margin-bottom:6px;">✨ 本站代表美味</div>
+          <div class="pill-row">
+            ${cur.dishes.map(d => `<span class="mini-chip" style="background:var(--cream);">${d}</span>`).join("")}
+          </div>
+        </div>
+      `;
+    }
+    document.querySelectorAll("#jPills .j-btn").forEach(b => b.onclick = () => { activeJ = b.dataset.id; renderJourney(); });
+
+    // Archive Sheet
+    const AR_CATS = ["全部", "交大干饭", "甜品饮品", "广府寻味", "校园与日常", "旅行足迹"];
+    let arCat = "全部";
+    function openArchive() { document.getElementById("archiveSheet").classList.add("open"); renderArchive(); }
+    function closeSheet(id) { document.getElementById(id).classList.remove("open"); }
+    ["archiveSheet", "posterSheet"].forEach(id => {
+      const el = document.getElementById(id);
+      el.onclick = e => { if (e.target === el) closeSheet(id); };
+    });
+
+    function renderArCats() {
+      const wrap = document.getElementById("arCats");
+      wrap.innerHTML = AR_CATS.map(c => `<button class="sc-pill ${c === arCat ? "active" : ""}" data-c="${c}">${c}</button>`).join("");
+      wrap.querySelectorAll(".sc-pill").forEach(b => b.onclick = () => { arCat = b.dataset.c; renderArCats(); renderArchive(); });
+    }
+    renderArCats();
+
+    function renderArchive() {
+      const q = document.getElementById("arSearch").value.trim().toLowerCase();
+      const list = NOTES.filter(n => {
+        if (arCat !== "全部" && n.cat !== arCat) return false;
+        if (q && !(n.title + " " + n.cat + " " + (n.canteens || []).join(" ")).toLowerCase().includes(q)) return false;
+        return true;
+      });
+      document.getElementById("arCount").textContent = `匹配 ${list.length} / 100 篇 · 点击卡片直达小红书原帖`;
+      document.getElementById("arList").innerHTML = list.map(n => `
+        <a class="ar-item" href="${PROFILE_URL}/${n.id}" target="_blank" rel="noopener">
+          <div style="min-width:0;">
+            <div style="font-size:13px;font-weight:700;line-height:1.4;">${n.title}</div>
+            <div style="font-size:11px;color:var(--ink-muted);margin-top:3px;">${n.date} ${n.time} · ${n.cat}${n.vis === "private" ? " · 🔒私密" : ""}</div>
+          </div>
+          <span style="color:var(--xhs);font-weight:800;font-size:12px;white-space:nowrap;">❤️ ${n.likes}</span>
+        </a>
+      `).join("");
+    }
+    document.getElementById("arSearch").addEventListener("input", renderArchive);
+
+    // Poster Skin & 3:4 PNG Generator
+    let activeSkin = "coral";
+    const SKINS = {
+      coral:   { stops: ["#D81332", "#FF425B", "#FF8C64"], accent: "#FFE4E8" },
+      matcha:  { stops: ["#244F2E", "#4E8C5A", "#8BBE82"], accent: "#E3F5E6" },
+      caramel: { stops: ["#47281B", "#8C4E27", "#DC9046"], accent: "#FCEBD6" }
+    };
+    document.querySelectorAll("#skinRow .skin-dot").forEach(b => b.onclick = () => {
+      document.querySelectorAll("#skinRow .skin-dot").forEach(x => x.classList.remove("active"));
+      b.classList.add("active");
+      activeSkin = b.dataset.skin;
+      document.getElementById("posterCard").className = "poster-card " + activeSkin;
+    });
+
+    let latestDataUrl = "";
+    function buildPosterDataUrl() {
+      const canvas = document.createElement("canvas");
+      canvas.width = 900;
+      canvas.height = 1200;
+      const ctx = canvas.getContext("2d");
+      const s = SKINS[activeSkin];
+
+      const g = ctx.createLinearGradient(0, 0, 900, 1200);
+      g.addColorStop(0, s.stops[0]);
+      g.addColorStop(0.54, s.stops[1]);
+      g.addColorStop(1, s.stops[2]);
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 900, 1200);
+
+      ctx.fillStyle = "rgba(255,255,255,0.08)";
+      ctx.beginPath(); ctx.arc(760, 170, 210, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(130, 1050, 240, 0, Math.PI * 2); ctx.fill();
+
+      ctx.strokeStyle = "rgba(255,255,255,0.28)";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(42, 42, 816, 1116);
+
+      ctx.fillStyle = "rgba(255,255,255,0.86)";
+      ctx.font = "bold 22px 'PingFang SC','Microsoft YaHei',sans-serif";
+      ctx.fillText("XIAOHONGSHU · 2026 ANNUAL FOOD REPORT", 80, 116);
+
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "bold 30px 'PingFang SC','Microsoft YaHei',sans-serif";
+      ctx.fillText("@徐安安吃吃  ·  ID 312192212", 80, 168);
+
+      ctx.font = "900 56px 'PingFang SC','Microsoft YaHei',sans-serif";
+      ctx.fillText("准点开饭的", 80, 276);
+      ctx.fillText("沪广抹茶鉴赏家", 80, 348);
+
+      ctx.fillStyle = "rgba(255,255,255,0.92)";
+      ctx.font = "24px 'PingFang SC','Microsoft YaHei',sans-serif";
+      [
+        "从上海交大十座食堂到广州老字号早茶鱼粥，",
+        "再到重庆防空洞火锅与罗森抹茶新品——",
+        "65% 精准卡在饭点发帖，用 100 篇热气腾腾的笔记，",
+        "认真记录了 2026 年的 92 个干饭日。"
+      ].forEach((ln, i) => ctx.fillText(ln, 80, 418 + i * 38));
+
+      const kpis = [["100 篇", "2026 年度笔记"], ["4,214", "年度累计获赞"], ["92 天", "干饭打卡足迹"]];
+      kpis.forEach((k, i) => {
+        const x = 80 + i * 252;
+        ctx.fillStyle = "rgba(255,255,255,0.16)";
+        ctx.beginPath(); ctx.roundRect(x, 600, 232, 138, 22); ctx.fill();
+        ctx.strokeStyle = "rgba(255,255,255,0.28)"; ctx.stroke();
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = "bold 46px Georgia,serif";
+        ctx.fillText(k[0], x + 22, 666);
+        ctx.fillStyle = "rgba(255,255,255,0.88)";
+        ctx.font = "20px 'PingFang SC','Microsoft YaHei',sans-serif";
+        ctx.fillText(k[1], x + 22, 710);
+      });
+
+      ctx.fillStyle = "rgba(0,0,0,0.16)";
+      ctx.beginPath(); ctx.roundRect(80, 775, 740, 230, 22); ctx.fill();
+      ctx.fillStyle = s.accent;
+      ctx.font = "bold 22px 'PingFang SC','Microsoft YaHei',sans-serif";
+      ctx.fillText("🏆 2026 年度爆款 TOP 3", 110, 822);
+
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "24px 'PingFang SC','Microsoft YaHei',sans-serif";
+      [
+        "🥇 交大老闵行正宗锅包肉（596赞 · 457藏）",
+        "🥈 神奇的瑞幸乳酸菌美式（565赞 · 207评）",
+        "🥉 罗森新品迪拜软曲奇（392赞 · 58藏）"
+      ].forEach((txt, i) => ctx.fillText(txt, 110, 875 + i * 44));
+
+      ctx.fillStyle = "rgba(255,255,255,0.9)";
+      ctx.font = "bold 22px 'PingFang SC','Microsoft YaHei',sans-serif";
+      ctx.fillText("#交大食堂全满贯   #抹茶脑袋   #本山东人认证   #沪广逛吃", 80, 1080);
+      ctx.fillStyle = "rgba(255,255,255,0.68)";
+      ctx.font = "18px 'PingFang SC','Microsoft YaHei',sans-serif";
+      ctx.fillText("2026.12.28 · 祝 2027 继续吃香喝辣！", 80, 1128);
+
+      return canvas.toDataURL("image/png");
+    }
+
+    document.getElementById("makePosterBtn").onclick = () => {
+      latestDataUrl = buildPosterDataUrl();
+      document.getElementById("posterImg").src = latestDataUrl;
+      document.getElementById("posterSheet").classList.add("open");
+    };
+    document.getElementById("directDlBtn").onclick = () => {
+      if (!latestDataUrl) return;
+      const a = document.createElement("a");
+      a.download = `徐安安吃吃_2026小红书年度报告_${activeSkin}.png`;
+      a.href = latestDataUrl;
+      a.click();
+    };
+  </script>
+</body>
+</html>
